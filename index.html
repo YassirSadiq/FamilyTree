@@ -318,7 +318,7 @@ const sheet=h=>{$("sh").innerHTML='<div class="bk" onclick="cl()"></div><div cla
 const cl=()=>{$("sh").hidden=true};
 const srt=a=>a.sort((x,y)=>{const ox=x.ord===99?9998:(x.ord||0),oy=y.ord===99?9998:(y.ord||0);if(ox&&oy&&ox!==oy)return ox-oy;return (x.year||9999)-(y.year||9999)||((x.ord===99?9998:x.ord)||9999)-((y.ord===99?9998:y.ord)||9999)||(x.t||0)-(y.t||0)});const IX2=()=>mcGet("ix2",0,()=>{const K=new Map(),A=new Map(),F=new Map(),Mo=new Map(),add=(m,k,v)=>{if(!k)return;let a=m.get(k);if(!a)m.set(k,a=[]);a.push(v)};for(const p of Object.values(P)){add(K,p.father||p.mother,p);add(A,p.father,p);if(p.mother!==p.father)add(A,p.mother,p);add(F,p.father,p);add(Mo,p.mother,p)}return{K,A,F,Mo}});
 const kids=c=>mcGet("kd",c,()=>srt((IX2().K.get(c)||[]).slice())).slice();const allKids=c=>mcGet("ak",c,()=>srt((IX2().A.get(c)||[]).slice())).slice();const allKO=t=>allKids(t.code);
-const famN=()=>{try{return M.fam!==undefined?M.fam:(localStorage.getItem("fam")||"")}catch(e){return M.fam||""}};const inh=(c,k)=>{let p=P[c],i=0;const sn=new Set();while(p&&i++<80&&!sn.has(p)){sn.add(p);if(p[k])return p[k];p=P[p.father||p.mother]}return""};const full=c=>{let n=[],p=P[c],i=0;while(p&&i++<5){n.push((i>1?"":"")+p.name);const f=P[p.father||p.mother];n.push(f?(bin?(p.sex==="F"?"بنت":"بن"):""):null);p=f}const fx=inh(c,"clan"),fy=inh(c,"lname")||famN();return n.filter(Boolean).join(" ")+(fx?" "+fx:"")+(fy?" "+fy:"")};
+const famN=()=>{try{return M.fam!==undefined?M.fam:(localStorage.getItem("fam")||"")}catch(e){return M.fam||""}};const inh=(c,k)=>{let p=P[c],i=0;const sn=new Set();while(p&&i++<80&&!sn.has(p)){sn.add(p);if(p[k])return p[k];p=P[p.father||p.mother]}return""};const full=c=>{if(P[c]&&P[c].masked)return P[c].name;let n=[],p=P[c],i=0;while(p&&i++<5){n.push((i>1?"":"")+p.name);const f=P[p.father||p.mother];n.push(f&&i<5?(bin?(p.sex==="F"?"بنت":"بن"):""):null);p=f}const fx=inh(c,"clan"),fy=inh(c,"lname")||famN();return n.filter(Boolean).join(" ")+(fx?" "+fx:"")+(fy?" "+fy:"")};
 const roots=()=>Object.values(P).filter(p=>!p.father&&!p.mother&&!(p.sex==="F"&&p.spouses.some(s=>P[s]))).sort((a,b)=>(a.year-b.year)||(a.t-b.t));
 function lay(c,d,seen){seen.add(c);const ch=kids(c).filter(k=>!seen.has(k.code)).map(k=>lay(k.code,d+1,seen));return{c,d,ch,w:ch.length?ch.reduce((a,b)=>a+b.w,0):1}}
 function place(n,x0,o){const x=x0+n.w/2;o.push({c:n.c,d:n.d,x,p:n.p});let a=x0;n.ch.forEach(k=>{k.p=n.c;place(k,a,o);a+=k.w})}
@@ -407,7 +407,7 @@ function detail(c){const p=P[c];if(!p)return;sel=c;
  scr(E(p.name),`<div class="cd"><span class="bg ${p.dead?"dead":"alive"}">${p.dead?(p.sex==="F"?"متوفاة":"متوفى"):p.unk?"غير معروف":"حي"}</span><span class="bg sx">${p.sex==="F"?"أنثى":"ذكر"}</span><span class="mu" dir="ltr">#${c}</span><div class="mu" style="margin-top:8px">الاسم الكامل</div><b style="font-size:17px">${E(full(c))}</b>${extraInfo(p)}</div>${contactCard(p)}${sumCard(c)}${miniCard(c)}${sibCard(SG)}${extraCards(p)}${ch.length?`<div class="cd"><div style="display:flex;justify-content:space-between;align-items:center"><b>الأبناء</b>${ch.length>1?`<button class="btn o" style="width:auto;padding:6px 12px" onclick="ordScr('${c}')">ترتيب الأبناء</button>`:""}</div>${ch.map(k=>`<div class="li" onclick="detail('${k.code}')">${E(k.name)}<span>‹</span></div>`).join("")}</div>`:""}`,`<button class="btn" onclick="edit('${c}')">تعديل البيانات</button><button class="btn o" onclick="home();tab='tree';egoGo('${c}')">عرض في الشجرة</button>`)}
 function et(n){[0,1,2].forEach(i=>{$("q"+i).hidden=i!==n;$("e"+i).className=i===n?"on":""})}
 function edit(c,dr){const p={...P[c],...(dr||{})},st=p.dead?1:p.unk?2:0;
- scr("تعديل بيانات فرد",`<div class="tabs"><span id="e0" class="on" onclick="et(0)">الأساسيات</span><span id="e1" onclick="et(1)">التفاصيل</span><span id="e2" onclick="et(2)">الزوجية</span></div><div id="q0" class="cd"><label>الاسم</label><input id="en" value="${E(p.name)}"><label>الفخذ (اختياري)</label><input id="ek" value="${E(p.clan||"")}" placeholder="${E(inh(c,"clan")||"مثل: رند")}"><label>اسم العائلة (اختياري)</label><input id="el2" value="${E(p.lname||"")}" placeholder="${E(inh(c,"lname")||famN()||"مثل: البلوشي")}"><div class="mu" style="font-size:12px;margin-top:4px">يُضاف في نهاية الاسم الكامل، وينتقل تلقائيًا للأب والجد، ويظهر لأبنائه وأحفاده.</div>${pb("f",p,c)}${pb("m",p,c)}<label>الجنس</label><div class="row">${radio("ex","M","ذكر",p.sex==="M")}${radio("ex","F","أنثى",p.sex==="F")}</div><label>الحالة</label><div class="row">${radio("es","0","حي",st===0)}${radio("es","1","متوفى",st===1)}${radio("es","2","غير معروف",st===2)}</div><div class="row"><button class="btn r" id="dl" onclick="delAsk('${c}')">حذف الفرد</button></div></div><div id="q1" class="cd" hidden><div class="cd" style="margin:0 0 10px"><b>بيانات التواصل والخصوصية</b>${c===ME?`<div class="mu" style="margin:8px 0">الجوال والموقع${p.sex==="F"?"":" والصورة"} تضيفها أنت فقط، وأنت من يحدد من يراها.</div><button class="btn o" type="button" onclick="myData()">إدارة بياناتي وخصوصيتي</button>`:`<div class="mu" style="margin-top:8px">الجوال والموقع${p.sex==="F"?"":" والصورة"} لا يضيفها ولا يعدّلها إلا صاحب الحساب نفسه من حسابه.</div>`}</div><label>تاريخ الميلاد (اختياري)</label><div class="row">${radio("ecal","h","هجري / أم القرى",p.bcal!=="g")}${radio("ecal","g","ميلادي",p.bcal==="g")}</div><input id="eb" placeholder="مثل 1985/3/12 أو 1985" value="${E(p.birth)}"><label>تاريخ الوفاة</label><input id="ev" value="${E(p.death)}">${tierOrd(p)}<label>الدولة (اختياري)</label><input id="ec" value="${E(p.country||"")}"><label>الفرع (اختياري)</label><input id="ef" value="${E(p.branch||"")}"><label>اللقب (اختياري)</label><input id="el" value="${E(p.nick||"")}"><label>النبذة (اختياري)</label><textarea id="eg" rows="4">${E(p.bio||"")}</textarea></div><div id="q2" class="cd" hidden>${spBody(c)}</div>`,`<button class="btn" onclick="review('${c}')">مراجعة التعديلات</button>`)}
+ scr("تعديل بيانات فرد",`<div class="tabs"><span id="e0" class="on" onclick="et(0)">الأساسيات</span><span id="e1" onclick="et(1)">التفاصيل</span><span id="e2" onclick="et(2)">الزوجية</span></div><div id="q0" class="cd"><label>الاسم</label><input id="en" value="${E(p.name)}"><label>الفخذ (اختياري)</label><input id="ek" value="${E(dr?(p.clan||""):(inh(c,"clan")||""))}" placeholder="${E(inh(c,"clan")||"مثل: رند")}"><label>اسم العائلة (اختياري)</label><input id="el2" value="${E(dr?(p.lname||""):(inh(c,"lname")||""))}" placeholder="${E(inh(c,"lname")||famN()||"مثل: البلوشي")}"><div class="mu" style="font-size:12px;margin-top:4px">يُضاف في نهاية الاسم الكامل، وينتقل تلقائيًا للأب والجد، ويظهر لأبنائه وأحفاده. وإذا عدّلته هنا (حتى عند أحد الأبناء) يتعدل عند الجد وكل ذريته الذين يحملونه.</div>${pb("f",p,c)}${pb("m",p,c)}<label>الجنس</label><div class="row">${radio("ex","M","ذكر",p.sex==="M")}${radio("ex","F","أنثى",p.sex==="F")}</div><label>الحالة</label><div class="row">${radio("es","0","حي",st===0)}${radio("es","1","متوفى",st===1)}${radio("es","2","غير معروف",st===2)}</div><div class="row"><button class="btn r" id="dl" onclick="delAsk('${c}')">حذف الفرد</button></div></div><div id="q1" class="cd" hidden><div class="cd" style="margin:0 0 10px"><b>بيانات التواصل والخصوصية</b>${c===ME?`<div class="mu" style="margin:8px 0">الجوال والموقع${p.sex==="F"?"":" والصورة"} تضيفها أنت فقط، وأنت من يحدد من يراها.</div><button class="btn o" type="button" onclick="myData()">إدارة بياناتي وخصوصيتي</button>`:`<div class="mu" style="margin-top:8px">الجوال والموقع${p.sex==="F"?"":" والصورة"} لا يضيفها ولا يعدّلها إلا صاحب الحساب نفسه من حسابه.</div>`}</div><label>تاريخ الميلاد (اختياري)</label><div class="row">${radio("ecal","h","هجري / أم القرى",p.bcal!=="g")}${radio("ecal","g","ميلادي",p.bcal==="g")}</div><input id="eb" placeholder="مثل 1985/3/12 أو 1985" value="${E(p.birth)}"><label>تاريخ الوفاة</label><input id="ev" value="${E(p.death)}">${tierOrd(p)}<label>الدولة (اختياري)</label><input id="ec" value="${E(p.country||"")}"><label>الفرع (اختياري)</label><input id="ef" value="${E(p.branch||"")}"><label>اللقب (اختياري)</label><input id="el" value="${E(p.nick||"")}"><label>النبذة (اختياري)</label><textarea id="eg" rows="4">${E(p.bio||"")}</textarea></div><div id="q2" class="cd" hidden>${spBody(c)}</div>`,`<button class="btn" onclick="review('${c}')">مراجعة التعديلات</button>`)}
 
 /* ===== الأب / الأم: من الشجرة أو من خارجها ===== */
 let PS={f:"",m:""};
@@ -424,11 +424,23 @@ function pPick(k,o){PS[k]=o;$("pl"+k).innerHTML="";$("pq"+k).value=P[o].name;$("
 
 function review(c){const g=n=>document.querySelector(`input[name=${n}]:checked`)?.value,s=g("es"),d={name:$("en").value.trim(),...pRead(),sex:g("ex"),dead:s==="1",unk:s==="2",birth:$("eb").value.trim(),death:$("ev").value.trim(),tier:+$("et").value||0,ord:+$("eo").value||0,country:$("ec").value.trim(),branch:$("ef").value.trim(),nick:$("el").value.trim(),bio:$("eg").value.trim(),clan:$("ek").value.trim(),lname:$("el2").value.trim(),bcal:g("ecal")||"h"};if(!d.name)return toast("اكتب الاسم");DR=d;stk.pop();const r=(l,v)=>`<div class="li"><span class="mu">${l}</span><b>${E(v||"—")}</b></div>`;
  scr("مراجعة التعديلات",`<div class="cd">${r("الاسم",d.name)}${r("الجنس",d.sex==="F"?"أنثى":"ذكر")}${r("الحالة",d.dead?(d.sex==="F"?"متوفاة":"متوفى"):d.unk?"غير معروف":"حي")}${r("الأب",d.fm==="y"?(d.fc&&P[d.fc]?full(d.fc):""):d.fn)}${r("الأم",d.mm==="y"?(d.mc&&P[d.mc]?full(d.mc):""):d.mn)}${r("الميلاد",d.birth)}${r("الوفاة",d.death)}${r("الدولة",d.country)}${r("الفخذ",d.clan)}${r("اسم العائلة",d.lname)}${r("الفرع",d.branch)}${r("اللقب",d.nick)}${r("النبذة",d.bio)}${r("حجم الاسم",["عادي","كبير","أكبر"][d.tier])}${r("الترتيب بين إخوته",d.ord===99?"الأخير":d.ord?ORDN[d.ord]:"")}</div>`,`<button class="btn" onclick="conf('${c}')">تأكيد وحفظ</button><button class="btn o" onclick="stk.pop();edit('${c}',DR)">العودة للتعديل</button>`)}
+async function clanProp(c,k,ov,nv){
+ const ch={};Object.values(P).forEach(p=>{const f=p.father||p.mother;if(f&&P[f])(ch[f]=ch[f]||[]).push(p.code)});
+ let a=c,i=0,top=c;const sn=new Set();
+ while(a&&P[a]&&!sn.has(a)&&i++<100){sn.add(a);const sv=P[a][k]||"";if(sv&&sv!==ov)break;top=a;a=P[a].father||P[a].mother}
+ const R=[],q=[top],seen=new Set([top]);
+ while(q.length){const x=q.shift();R.push(x);(ch[x]||[]).forEach(y=>{if(!seen.has(y)){seen.add(y);q.push(y)}})}
+ for(const x of R){const p=P[x];if(p&&(p[k]||"")===ov)await put(x,{...p,[k]:nv})}}
 async function clanUp(s,o,D){const go={clan:(D.clan||"")!==(o.clan||""),lname:(D.lname||"")!==(o.lname||"")};let a=s;const sn=new Set();while(a&&P[a]&&!sn.has(a)&&(go.clan||go.lname)){sn.add(a);const x=P[a],pt={};for(const k of["clan","lname"]){if(!go[k])continue;const cur=x[k]||"",ov=o[k]||"",nv=D[k]||"";if(cur&&cur!==ov){go[k]=false;continue}if(cur!==nv)pt[k]=nv}if(Object.keys(pt).length)await put(a,{...x,...pt});a=x.father||x.mother}}
 async function conf(c){try{const{fn,mn,fm,mm,fc,mc,...D}=DR;let f,m;
   const side=async(mode,code,nm,sex)=>{if(mode==="y")return P[code]?code:"";if(!nm)return "";const n=gen();await put(n,mk({name:nm,sex}));return n};
   const f0=P[c].father,m0=P[c].mother;f=await side(fm,fc,fn,"M");m=await side(mm,mc,mn,"F");
   if(f&&m&&(f!==f0||m!==m0)){for(const[a,b]of[[f,m],[m,f]])if(P[a]&&!P[a].spouses.includes(b))await put(a,{...P[a],spouses:[...P[a].spouses,b]})}
+  {const ovC=inh(c,"clan"),ovL=inh(c,"lname");
+  if(ovC&&(D.clan||"")!==ovC)await clanProp(c,"clan",ovC,D.clan||"");
+  if(ovL&&(D.lname||"")!==ovL)await clanProp(c,"lname",ovL,D.lname||"");
+  if(!P[c].clan&&(D.clan||"")===inh(c,"clan"))D.clan="";
+  if(!P[c].lname&&(D.lname||"")===inh(c,"lname"))D.lname=""}
   const o0={clan:P[c].clan||"",lname:P[c].lname||""};await put(c,{...P[c],...D,father:f,mother:m,year:parseInt(D.birth)||0});await clanUp(f||m,o0,D);home()}catch(e){toast("ما قدرت أحفظ: "+(e.message||e))}}
 
 function render(){$("bf").style.display=tab==="tree"?"flex":"none";$("b1").className=hi>0?"":"off";$("b2").className=hi<hist.length-1?"":"off";$("cn").textContent=Object.keys(P).length+" من 5000 فرد";$("fnm").textContent=fname();document.querySelectorAll("#nav .tb button").forEach(b=>b.classList.toggle("on",b.dataset.t===tab));const m=$("main");
@@ -440,7 +452,7 @@ function render(){$("bf").style.display=tab==="tree"?"flex":"none";$("b1").class
 let hist=[],hi=-1;
 
 function person(c,k){const p=P[c];if(!p)return;sel=c;if(!k&&hist[hi]!==c){hist=hist.slice(0,hi+1);hist.push(c);hi++}let n=1,q=p;while((q=P[q.father||q.mother])&&n<30)n++;
- sheet(`<h2><span>معلومات الفرد</span><button class="ic">♡</button></h2><div class="cd"><b style="font-size:20px">${E(p.name)}</b><div class="chs"><span class="ch ${p.dead?"dd":"al"}">${p.dead?(p.sex==="F"?"متوفاة":"متوفى"):p.unk?"غير معروف":"حي"}</span><span class="ch sx">${p.sex==="F"?"أنثى":"ذكر"}</span><span class="ch">مستوى ${n}</span><span class="ch" dir="ltr">#${c}</span></div>${p.masked?"":`<div class="nr2"><span class="mu">الاسم</span><span>${E(full(c))}</span></div>${extraInfo(p)}`}</div>${p.masked?mhdCard():contactCard(p)}<div class="cd two"><span class="g" onclick="cl();tab='tree';egoGo('${c}')">👁 عرض في الشجرة</span>${p.masked?"":`<span onclick="cl();detail('${c}')">ⓘ عرض التفاصيل</span>`}</div>`);render()}
+ sheet(`<h2><span>معلومات الفرد</span><button class="ic">♡</button></h2><div class="cd"><b style="font-size:20px">${E(p.name)}</b><div class="chs"><span class="ch ${p.dead?"dd":"al"}">${p.dead?(p.sex==="F"?"متوفاة":"متوفى"):p.unk?"غير معروف":"حي"}</span><span class="ch sx">${p.sex==="F"?"أنثى":"ذكر"}</span><span class="ch">مستوى ${n}</span><span class="ch" dir="ltr">#${c}</span></div>${p.masked?"":`<div class="nr2"><span class="mu">الاسم</span><span>${E(fullAll(c))}</span></div>${extraInfo(p)}`}</div>${p.masked?mhdCard():contactCard(p)}<div class="cd two"><span class="g" onclick="cl();tab='tree';egoGo('${c}')">👁 عرض في الشجرة</span>${p.masked?"":`<span onclick="cl();detail('${c}')">ⓘ عرض التفاصيل</span>`}</div>`);render()}
 const mhdCard=()=>'<div class="cd" style="border-color:#dc2626"><b style="color:#dc2626">🔒 غير محرم لك</b><div class="mu" style="margin-top:8px;line-height:1.8">هذه المرأة ليست من محارمك، ولذلك لا يمكنك الاطلاع على بياناتها.</div></div>';
 function kr(){const i=++rid,d=document.createElement("div");d.className="kr";d.dataset.i=i;d.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><span class="mu" style="font-size:12px">فرد #${i}</span><button class="ic" onclick="this.closest('.kr').remove()">🗑</button></div><input class="kn" placeholder="الاسم" style="margin:8px 0 6px"><div class="row">${radio("x"+i,"M","ذكر",1)}${radio("x"+i,"F","أنثى")}</div><div class="row">${radio("s"+i,"0","حي",1)}${radio("s"+i,"1","متوفى")}${radio("s"+i,"2","غير معروف")}</div>`;$("kl").appendChild(d)}
 (()=>{const L=f=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'><g transform='${f}'><path d='M0 200C40 150 75 105 125 35' fill='none' stroke='#6b8f5a' stroke-width='1.6'/><g fill='#8fbd78' opacity='.7'>${[[22,168,-40],[50,140,-60],[78,112,-70],[104,78,-80],[126,46,-95],[38,178,-15],[70,148,-25],[98,116,-35],[122,84,-45]].map(a=>`<ellipse cx='${a[0]}' cy='${a[1]}' rx='24' ry='8' transform='rotate(${a[2]} ${a[0]} ${a[1]})'/>`).join("")}</g></g></svg>`)}")`,s=document.documentElement.style;s.setProperty("--l1",L(""));s.setProperty("--l2",L("translate(200 0) scale(-1 1)"));s.setProperty("--l3",L("translate(0 200) scale(1 -1)"));s.setProperty("--l4",L("translate(200 200) scale(-1 -1)"))})();
@@ -510,7 +522,7 @@ function outline(c,seen,d){seen.add(c);const p=P[c],sp=p.spouses.map(s=>P[s]).fi
 function nasab(c){const p=P[c];if(!p)return"";const n=[kn(p)+p.name],seen=new Set([c]);let q=p;while(n.length<80){const f=P[q.father||q.mother];if(!f||seen.has(f.code))break;seen.add(f.code);if(bin)n.push(q.sex==="F"?"بنت":"بن");n.push(f.name);q=f}const fx=inh(c,"clan"),fy=inh(c,"lname")||famN();return n.join(" ")+(fx?" "+fx:"")+(fy?" "+fy:"")}
 function setTheme(v){try{localStorage.setItem("theme",v)}catch(e){}const r=document.documentElement;r.removeAttribute("data-tone");if(v==="navy"){r.setAttribute("data-theme","dark");r.setAttribute("data-tone","navy")}else if(v==="light"||v==="dark")r.setAttribute("data-theme",v);else r.removeAttribute("data-theme")}
 function cardsSheet(){scr("تخصيص بطاقات الأسماء",`<div class="cd pkc" data-pk="1"><h3>حجم الخط (من 1 إلى 10)</h3><div style="font-weight:700;margin-top:6px">المستوى: <span id="fzv">${FL+1}</span> من 10</div><input type="range" min="1" max="10" step="1" value="${FL+1}" style="width:100%" oninput="FL=parseInt(this.value)-1;applyFL();$('fzv').textContent=this.value"></div>${window.spPanel?window.spPanel():""}<div class="cd pkc" data-pk="1"><h3>حجم البطاقة</h3><div style="font-weight:700;margin-top:6px">العرض: <span id="csvw">${CWn}</span> من 10</div><input id="csrw" type="range" min="1" max="10" step="1" value="${CWn}" style="width:100%" oninput="$('csvw').textContent=this.value;pkSize('w',this.value)" onchange="pkSize('w',this.value,1)"><div style="font-weight:700;margin-top:10px">الطول: <span id="csvh">${CHn}</span> من 10</div><input id="csrh" type="range" min="1" max="10" step="1" value="${CHn}" style="width:100%" oninput="$('csvh').textContent=this.value;pkSize('h',this.value)" onchange="pkSize('h',this.value,1)"><div style="display:flex;justify-content:space-between;font-size:12px;color:var(--mu);margin-top:2px"><span>1 صغير</span><span>10 كبير</span></div><button class="btn o" style="margin-top:10px" onclick="setCardSize('r')">رجوع للحجم الافتراضي (5 و 5)</button></div><div class="mu" style="margin:6px 4px">حرّك أي شريط وتشوف التغيير مباشرة على الشجرة.</div>`)}
-function themeSheet(){let c="auto";try{c=localStorage.getItem("theme")||"auto"}catch(e){}if(c!=="light"&&c!=="dark"&&c!=="navy")c=matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";cl();scr("المظهر",`<div class="cd"><h3>مظهر التطبيق</h3>${[["light","فاتح"],["navy","كحلي"],["dark","داكن"]].map(x=>`<label class="opt"><input type="radio" name="th" value="${x[0]}"${c===x[0]?" checked":""} onchange="setTheme(this.value)">${x[1]}</label>`).join("")}</div><div class="cd"><h3>شكل بطاقات الأسماء</h3>${[["cl","الكلاسيكي (دائرة وثلاث نقاط)"],["new","بأزرار ظاهرة (عرض / إضافة / تعديل)"]].map(x=>`<label class="opt"><input type="radio" name="cs" value="${x[0]}"${(document.body.classList.contains("cs-cl")?"cl":"new")===x[0]?" checked":""} onchange="setCardStyle(this.value)">${x[1]}</label>`).join("")}</div><div class="cd"><h3>شكل إطار البطاقة</h3>${[["none","عادي"],["cloud","☁️ سحابة"],["leaf","🍃 ورقة"],["pill","💊 كبسولة"]].map(x=>`<label class="opt"><input type="radio" name="sh" value="${x[0]}"${(((document.body.className.match(/\bsh-(\w+)/)||[])[1])||"none")===x[0]?" checked":""} onchange="setShape(this.value)">${x[1]}</label>`).join("")}</div><div class="cd"><h3>بطاقات الأسماء</h3><div class="mu" style="margin-bottom:8px">حجم الخط، المسافة بين الأسماء، وحجم البطاقة</div><button class="btn o" style="width:100%" onclick="cardsSheet()">🗂️ تخصيص بطاقات الأسماء ‹</button></div><div class="cd"><h3>مربع الاسم (أعلى الشجرة)</h3><div class="mu" style="margin-bottom:8px">حجم نص الاسم وصلة القرابة</div><button class="btn o" style="width:100%" onclick="nameBoxSheet()">🔠 تخصيص مربع الاسم ‹</button></div><div class="cd"><label class="opt" style="margin:0"><input type="checkbox" ${window.HKH?"checked":""} onchange="hkhSet(this.checked)"><span><b>مسمى القرابة مرة واحدة لكل مجموعة</b><br><span class="mu" style="font-size:12.5px;line-height:1.8">يُكتب «الأعمام» أو «الأخوال» أو «الإخوان» مرة واحدة فوق المجموعة بدل تكراره على كل بطاقة، فتظهر الأسماء أنظف. وتبقى «بالرضاعة» و«بالتبني» مكتوبة على بطاقات أصحابها.</span></span></label></div><div class="cd"><h3>بطاقات الأسماء</h3><label class="opt"><input type="checkbox"${document.body.classList.contains("hide-sp")?" checked":""} onchange="setHideSp(this.checked)">إخفاء اسم الزوج/الزوجة من بطاقات الأسماء</label></div><div class="cd"><h3>الأفراد في الشجرة</h3><label class="opt"><input type="checkbox"${hideF?" checked":""} onchange="setHideF(this.checked)">إخفاء الإناث من الشجرة</label><div class="mu" style="font-size:12px;margin-top:4px">يخفي كل الإناث، وكل من ينتسب للشجرة عن طريق أمه فقط. البيانات تبقى محفوظة كما هي، وترجع تظهر عند إلغاء الخيار.</div></div><div class="cd"><h3>العرض والشاشة</h3>${li("🌳","عرض الشجرة","viewSet()","الاتجاه وصياغة الاسم الكامل")}${li("📱","ملء الشاشة وتثبيت التطبيق","fsSheet()","يظهر بدون شريط المتصفح")}<label class="opt"><input type="checkbox"${document.body.classList.contains("zb-off")?"":" checked"} onchange="zbSet(!this.checked)">إظهار أزرار التكبير والتصغير الجانبية</label><label class="opt"><input type="checkbox"${document.body.classList.contains("zn-off")?"":" checked"} onchange="znSet(!this.checked)">إظهار أزرار الرجوع والتقدم</label></div>`)}
+function themeSheet(){let c="auto";try{c=localStorage.getItem("theme")||"auto"}catch(e){}if(c!=="light"&&c!=="dark"&&c!=="navy")c=matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";cl();scr("المظهر",`<div class="cd"><h3>مظهر التطبيق</h3>${[["light","فاتح"],["navy","كحلي"],["dark","داكن"]].map(x=>`<label class="opt"><input type="radio" name="th" value="${x[0]}"${c===x[0]?" checked":""} onchange="setTheme(this.value)">${x[1]}</label>`).join("")}</div><div class="cd"><h3>شكل بطاقات الأسماء</h3>${[["cl","الكلاسيكي (دائرة وثلاث نقاط)"],["new","بأزرار ظاهرة (عرض / إضافة / تعديل)"]].map(x=>`<label class="opt"><input type="radio" name="cs" value="${x[0]}"${(document.body.classList.contains("cs-cl")?"cl":"new")===x[0]?" checked":""} onchange="setCardStyle(this.value)">${x[1]}</label>`).join("")}</div><div class="cd"><h3>شكل إطار البطاقة</h3>${[["none","عادي"],["cloud","☁️ سحابة"],["leaf","🍃 ورقة"],["pill","💊 كبسولة"]].map(x=>`<label class="opt"><input type="radio" name="sh" value="${x[0]}"${(((document.body.className.match(/\bsh-(\w+)/)||[])[1])||"none")===x[0]?" checked":""} onchange="setShape(this.value)">${x[1]}</label>`).join("")}</div><div class="cd"><h3>بطاقات الأسماء</h3><div class="mu" style="margin-bottom:8px">حجم الخط، المسافة بين الأسماء، وحجم البطاقة</div><button class="btn o" style="width:100%" onclick="cardsSheet()">🗂️ تخصيص بطاقات الأسماء ‹</button></div><div class="cd"><h3>مربع الاسم (أعلى الشجرة)</h3><div class="mu" style="margin-bottom:8px">حجم نص الاسم وصلة القرابة</div><button class="btn o" style="width:100%" onclick="nameBoxSheet()">🔠 تخصيص مربع الاسم ‹</button></div><div class="cd"><h3>ألوان مربعات المجموعات</h3><div class="mu" style="margin-bottom:8px">لون مربع «الأعمام» و«الإخوان» و«الخالات» وغيرها فوق كل مجموعة</div><button class="btn o" style="width:100%" onclick="pillSheet()">🎨 تخصيص ألوان المربعات ‹</button></div><div class="cd"><h3>ألوان تسميات القرابة</h3><div class="mu" style="margin-bottom:8px">كل التسميات على البطاقات (أخ، عم، ابن أخت…) بلون بني موحّد. وتقدر تغيّر لون «الأب والأم» و«الجد والجدة» و«آباء الأجداد»</div><button class="btn o" style="width:100%" onclick="tgSheet()">🎨 تخصيص ألوان الأب والأجداد ‹</button></div><div class="cd"><label class="opt" style="margin:0"><input type="checkbox" ${window.HKH?"checked":""} onchange="hkhSet(this.checked)"><span><b>مسمى القرابة مرة واحدة لكل مجموعة</b><br><span class="mu" style="font-size:12.5px;line-height:1.8">يُكتب «الأعمام» أو «الأخوال» أو «الإخوان» مرة واحدة فوق المجموعة بدل تكراره على كل بطاقة، فتظهر الأسماء أنظف. وتبقى «بالرضاعة» و«بالتبني» مكتوبة على بطاقات أصحابها.</span></span></label></div><div class="cd"><h3>بطاقات الأسماء</h3><label class="opt"><input type="checkbox"${document.body.classList.contains("hide-sp")?" checked":""} onchange="setHideSp(this.checked)">إخفاء اسم الزوج/الزوجة من بطاقات الأسماء</label></div><div class="cd"><h3>الأفراد في الشجرة</h3><label class="opt"><input type="checkbox"${hideF?" checked":""} onchange="setHideF(this.checked)">إخفاء الإناث من الشجرة</label><div class="mu" style="font-size:12px;margin-top:4px">يخفي كل الإناث، وكل من ينتسب للشجرة عن طريق أمه فقط. البيانات تبقى محفوظة كما هي، وترجع تظهر عند إلغاء الخيار.</div></div><div class="cd"><h3>العرض والشاشة</h3>${li("🌳","عرض الشجرة","viewSet()","الاتجاه وصياغة الاسم الكامل")}${li("📱","ملء الشاشة وتثبيت التطبيق","fsSheet()","يظهر بدون شريط المتصفح")}<label class="opt"><input type="checkbox"${document.body.classList.contains("zb-off")?"":" checked"} onchange="zbSet(!this.checked)">إظهار أزرار التكبير والتصغير الجانبية</label><label class="opt"><input type="checkbox"${document.body.classList.contains("zn-off")?"":" checked"} onchange="znSet(!this.checked)">إظهار أزرار الرجوع والتقدم</label></div>`)}
 function setHideSp(v){try{localStorage.setItem("hsp",v?"1":"")}catch(e){}document.body.classList.toggle("hide-sp",!!v)}
 try{if(localStorage.getItem("hsp"))document.body.classList.add("hide-sp")}catch(e){}
 function setCardStyle(v){try{localStorage.setItem("cs",v)}catch(e){}document.body.classList.toggle("cs-cl",v!=="new")}
@@ -561,7 +573,7 @@ async function boardCanvas(sc){
   else{x.beginPath();x.arc(px,py,Math.max(5,w*.42),0,7);x.fill();x.stroke();x.setLineDash([])}});
  return cv}
 (()=>{try{const v=localStorage.getItem("theme");if(v==="navy"){document.documentElement.setAttribute("data-theme","dark");document.documentElement.setAttribute("data-tone","navy")}else if(v==="light"||v==="dark")document.documentElement.setAttribute("data-theme",v)}catch(e){}})();
-function menu(){sheet(`<h2><span></span><button class="ic" onclick="cl()">✕</button></h2><div class="avw" style="text-align:center"><div class="avl"><svg width="44" height="44" viewBox="0 0 40 40" aria-hidden="true"><rect x="18" y="24" width="4" height="12" rx="1.5" fill="#8a5a2b"/><circle cx="20" cy="15" r="9" fill="#2f9e57"/><circle cx="12" cy="21" r="6.5" fill="#3fb86a"/><circle cx="28" cy="21" r="6.5" fill="#3fb86a"/></svg></div><b style="display:block;margin-top:8px">${E(fname())}</b><small class="mu" data-orph="1">${Object.keys(P).length} فرد</small></div><div class="mu" style="margin-top:10px">أدوات العائلة</div><div class="cd">${li("📖","نبذة عن العائلة","cl();aboutFam()","نبذة عن القبيلة المسجّلة في الشجرة")}${li("🕌","صلة الرحم","rahmScr()","الأقارب الواجب والمستحب صلتهم")}${li("\u{1F465}","حاسبة القرابة","cl();relCalc()","اعرف صلة القرابة بين أي فردين")}${li("\u{1F558}","سجل التعديلات","logs()","آخر الإضافات والتعديلات والحذف")}${li("\u{1F332}","مشجرة العائلة","cl();orgOpen()","الأب والأم وصلة القرابة بينهما")}${li("\u{1F4CA}","الإحصائيات","cl();stats()","الأجيال وأكثر الأفراد أبناءً")}${li("📰","أخبار العائلة <span class=\"soonb\">قريباً</span>","cl();newsSoon()","مناسبات العائلة وأخبارها")}${(window.myPendCount&&window.myPendCount())?li("⏳","تعديلاتي المنتظرة ("+window.myPendCount()+")","cl();pendSheet()","تعديلات بانتظار موافقة المشرف"):""}</div>${ME&&P[ME]?'<div class="mu">الخصوصية</div><div class="cd">'+li("🔐","بياناتي وخصوصيتي","cl();myData()","جوالك وموقعك"+(P[ME].sex==="F"?"":" وصورتك")+" ومن يراها")+'</div>':""}<div class="mu">التصدير والنسخ</div><div class="cd">${li("📸","تصدير الشجرة إلى صورة","awSheet()","شجرة شخص أو فرد وذريته بدقة عالية")}${li("\u{1F5BC}","تصدير الشجرة إلى لوحة","posterSheet()","شجرة مزخرفة للطباعة والتعليق: الفرد في الجذع وذريته أوراق")}</div><div class="mu">الإعدادات</div><div class="cd">${li("🎨","المظهر","themeSheet()","الألوان وعرض الشجرة وملء الشاشة")}${li("\u{1F4A1}","إرشادات سريعة","cl();qGuide()","طريقة الاستخدام في دقيقة")}${li("📘","دليل الاستخدام","helpSheet()","جولة تعريفية بكل مميزات التطبيق")}</div>`)}
+function menu(){sheet(`<h2><span></span><button class="ic" onclick="cl()">✕</button></h2><div class="avw" style="text-align:center"><div class="avl"><svg width="44" height="44" viewBox="0 0 40 40" aria-hidden="true"><rect x="18" y="24" width="4" height="12" rx="1.5" fill="#8a5a2b"/><circle cx="20" cy="15" r="9" fill="#2f9e57"/><circle cx="12" cy="21" r="6.5" fill="#3fb86a"/><circle cx="28" cy="21" r="6.5" fill="#3fb86a"/></svg></div><b style="display:block;margin-top:8px">${E(fname())}</b><small class="mu" data-orph="1">${Object.keys(P).length} فرد</small></div><div class="mu" style="margin-top:10px">أدوات العائلة</div><div class="cd">${li("📖","نبذة عن العائلة","cl();aboutFam()","نبذة عن القبيلة المسجّلة في الشجرة")}${li("🤝","فضل صلة الرحم","cl();fadlScr()","آيات وأحاديث في عِظَم صلة الرحم")}${li("🕌","صلة الرحم","rahmScr()","الأقارب الواجب والمستحب صلتهم")}${li("\u{1F465}","حاسبة القرابة","cl();relCalc()","اعرف صلة القرابة بين أي فردين")}${li("\u{1F558}","سجل التعديلات","logs()","آخر الإضافات والتعديلات والحذف")}${li("\u{1F332}","مشجرة العائلة","cl();orgOpen()","الأب والأم وصلة القرابة بينهما")}${li("\u{1F4CA}","الإحصائيات","cl();stats()","الأجيال وأكثر الأفراد أبناءً")}${li("📰","أخبار العائلة <span class=\"soonb\">قريباً</span>","cl();newsSoon()","مناسبات العائلة وأخبارها")}${(window.myPendCount&&window.myPendCount())?li("⏳","تعديلاتي المنتظرة ("+window.myPendCount()+")","cl();pendSheet()","تعديلات بانتظار موافقة المشرف"):""}</div>${ME&&P[ME]?'<div class="mu">الخصوصية</div><div class="cd">'+li("🔐","بياناتي وخصوصيتي","cl();myData()","جوالك وموقعك"+(P[ME].sex==="F"?"":" وصورتك")+" ومن يراها")+'</div>':'<div class="mu">الخصوصية</div><div class="cd">'+li("🔐","بياناتي وخصوصيتي","cl();showWel()","اختر اسمك أولاً لتتحكم بجوالك وموقعك وصورتك")+'</div>'}<div class="mu">التصدير والنسخ</div><div class="cd">${li("📸","تصدير الشجرة إلى صورة","awSheet()","شجرة شخص أو فرد وذريته بدقة عالية")}${li("\u{1F5BC}","تصدير الشجرة إلى لوحة","posterSheet()","شجرة مزخرفة للطباعة والتعليق: الفرد في الجذع وذريته أوراق")}</div><div class="mu">الإعدادات</div><div class="cd">${li("🎨","المظهر","themeSheet()","الألوان وعرض الشجرة وملء الشاشة")}${li("\u{1F4A1}","إرشادات سريعة","cl();qGuide()","طريقة الاستخدام في دقيقة")}${li("📘","دليل الاستخدام","helpSheet()","جولة تعريفية بكل مميزات التطبيق")}</div>`)}
 let RA=null,RB=null;
 function relCalc(){RA=RB=null;scr("حاسبة القرابة",`<div class="cd"><label>الفرد الأول</label><input id="ra" placeholder="ابحث بالاسم" oninput="rp('a',this.value)"><div id="la"></div><label>الفرد الثاني</label><input id="rb" placeholder="ابحث بالاسم" oninput="rp('b',this.value)"><div id="lb"></div></div><div id="rr"></div>`)}
 function rp(w,v){const l=$("l"+w);v=v.trim();if(!v){l.innerHTML="";return}l.innerHTML=Object.values(P).filter(p=>NM(p,v)).sort(rk(v)).slice(0,8).map(p=>`<div class="li" onclick="rs('${w}','${p.code}')"><span>${E(full(p.code))}</span></div>`).join("")||'<div class="mu" style="padding:8px">لا نتائج</div>'}
@@ -627,8 +639,8 @@ function csVars(){const r=document.documentElement.style;r.setProperty("--csw",C
 const csW=v=>Math.round(v*CWc),csH=v=>Math.round(v*CHc);
 let OW1=csW(250),OH1=csH(172),OW2=csW(236),OH2=csH(140),OIND=csW(30),OV=26;
 function colOf(t,e){const u=[{p:t,cx:OW1/2,y:0,w:OW1,h:OH1,d:1}],a=[];let s=OW1;
- const o=(h,v,d,i,n)=>{const l=kidsX(h).filter(f=>!e.has(f.code));if(!l.length)return i;const p=v-d/2+8;let w=i+OV+10,E=i;
-  l.forEach(f=>{e.add(f.code);const z=v+OIND,B=w;u.push({p:f,cx:z,y:B,w:OW2,h:OH2,d:n,...(f.father!==h.code&&f.mother!==h.code?{tag:f.sex==="F"?"ابنة بالرضاعة":"ابن بالرضاعة",col:f.sex==="F"?"--m":"--f",dash:1}:{})});a.push([p,B+OH2/2,z-OW2/2,B+OH2/2,n]);E=B+OH2/2;s=Math.max(s,z+OW2/2);w=o(f,z,OW2,B+OH2,n+1)+OV});
+ const o=(h,v,d,i,n)=>{const MM=f=>f.father!==h.code&&f.mother!==h.code&&!!(P[f.father]||P[f.mother]);const l=kidsX(h).filter(f=>!e.has(f.code)||MM(f));if(!l.length)return i;const p=v-d/2+8;let w=i+OV+10,E=i;
+  l.forEach(f=>{const mm=MM(f);if(!mm)e.add(f.code);const z=v+OIND,B=w;u.push({p:f,cx:z,y:B,w:OW2,h:OH2,d:n,...(f.father!==h.code&&f.mother!==h.code?{tag:f.sex==="F"?"ابنة بالرضاعة":"ابن بالرضاعة",col:f.sex==="F"?"--m":"--f",dash:1}:{})});a.push([p,B+OH2/2,z-OW2/2,B+OH2/2,n]);E=B+OH2/2;s=Math.max(s,z+OW2/2);w=(mm?B+OH2:o(f,z,OW2,B+OH2,n+1))+OV});
   a.push([p,i,p,E,n]);return w-OV};
  const r=o(t,OW1/2,OW1,OH1,2);return{w:s,h:Math.max(OH1,r),items:u,lines:a}}
 
@@ -642,27 +654,27 @@ function egoLayout(e){
  const z=(pp,x,y,tag,col,dash,wd,ht)=>o.push({p:pp,x,y,w:wd||n,h:ht||l,tag,col,dash});
  const B=(c,x,col,ph)=>{ph=[...(ph||[]),c.code];const y={q:c,L:x,col,par:[],sibs:x>3?[]:E([...sibsOf(c),...(x>=2?mkSibs(c):[])])};if(x<40)[P[c.father],P[c.mother]].forEach((S,j)=>{if(S&&!ph.includes(S.code))y.par.push(B(S,x+1,j===0?-1:1,ph))});return y};
  const X=c=>{const x={q:c,L:1,col:0,par:[],sibs:[]};[P[c.father],P[c.mother]].forEach((b,y)=>{if(b&&b.code!==u.code)x.par.push(B(b,2,y===0?-1:1,[u.code,c.code]))});return x};
- const Y=c=>n+(c.sibs.length?w:0)+30;
- const L=(c,x)=>{if(!c.par.length){const y=Y(c);if(c.col<0){c.u=x+(c.sibs.length?w:0)+n/2+15;c.cu=x+w/2+8}else{c.u=x+n/2+15;c.cu=x+n+20+w/2}return x+y}
-  let b=x;c.par.forEach(y=>{b=L(y,b)});c.u=c.par.reduce((y,S)=>y+S.u,0)/c.par.length;c.cu=c.col<0?c.u-n/2-20-w/2:c.u+n/2+20+w/2;return Math.max(b,c.u+n/2+(c.col>=0&&c.sibs.length?w+20:0)+20)};
+ const W=c=>{if(!c.sibs.length)return 0;const a=c.sibs.filter(male).length;return a&&a<c.sibs.length?2*w+18:w};const Y=c=>n+W(c)+30;
+ const L=(c,x)=>{if(!c.par.length){const y=Y(c);if(c.col<0){c.u=x+W(c)+n/2+15;c.cu=x+W(c)/2+8}else{c.u=x+n/2+15;c.cu=x+n+20+W(c)/2}return x+y}
+  let b=x;c.par.forEach(y=>{b=L(y,b)});c.u=c.par.reduce((y,S)=>y+S.u,0)/c.par.length;c.cu=c.col<0?c.u-n/2-20-W(c)/2:c.u+n/2+20+W(c)/2;if(c.col<0&&c.sibs.length){const dx=x-(c.cu-W(c)/2);if(dx>0){const sh=q=>{q.u+=dx;q.cu+=dx;q.par.forEach(sh)};sh(c);b+=dx}}return Math.max(b,c.u+n/2+(c.col>=0&&c.sibs.length?W(c)+20:0)+20)};
  const T={};[["f",a],["m",s]].forEach(([c,x])=>{if(x)T[c]=X(x)});
  const I=c=>[c,...c.par.flatMap(I)];
- Object.keys(T).forEach(c=>{const x=T[c];if(x.par.length)L(x,0);else x.u=150;const b=I(x);let y=1e9;b.forEach(j=>{y=Math.min(y,j.u-n/2,j.sibs.length&&j.col!==0?j.cu-w/2:1e9)});const S=60-y;b.forEach(j=>{j.u+=S;j.cu+=S});x.sg=c==="f"?1:-1});
- const Z=c=>c.sibs.length?Math.max(l,l/2+30+c.sibs.length*(l+p)):l;
+ Object.keys(T).forEach(c=>{const x=T[c];if(x.par.length)L(x,0);else x.u=150;const b=I(x);let y=1e9;b.forEach(j=>{y=Math.min(y,j.u-n/2,j.sibs.length&&j.col!==0?j.cu-W(j)/2:1e9)});const S=60-y;b.forEach(j=>{j.u+=S;j.cu+=S});x.sg=c==="f"?1:-1});
+ const Z=c=>{if(!c.sibs.length)return l;const a=c.sibs.filter(male).length,b2=c.sibs.length-a;return Math.max(l,l/2+36+Math.max(a,b2)*(l+Math.max(p,26)))};
  const Q={};Object.values(T).forEach(c=>I(c).forEach(x=>{if(x.L>1)(Q[x.L]||(Q[x.L]=[])).push(x)}));
  let J=0;const U={};Object.keys(Q).map(Number).sort((a,b)=>b-a).forEach(c=>{if(Q[c].length){U[c]=J;J+=Math.max(...Q[c].map(Z))+(CMP?40:90)*SPH}});
  const g=J;U[1]=g;
  Object.values(T).forEach(c=>{const x=c.sg;const b=y=>{const S=x*y.u,j=U[y.L];
   if(y.L===1)z(y.q,S,j,y.q.sex==="F"?"الأم":"الأب","--gd");
   else{z(y.q,S,j,y.q.sex==="F"?(y.L===2?"جدة":"جدة أعلى"):(y.L===2?"جد":"جد أعلى"),"--gd");
-   if(y.sibs.length){const C=x*y.cu,K=j+l/2,N=C>S?1:-1,tx=y.q.sex==="F"?"إخوانها وأخواتها":"إخوانه وأخواته",tt=tx.length*7.2+26;
-    h.push({x:C,y:K,text:tx,col:"--mt"});f(S+N*n/2,K,C-N*tt/2,K,"--mt");
-    y.sibs.forEach((O,G)=>z(O,C,K+30+G*(l+p),KT((male(O)?"أخو ":"أخت ")+(y.q.sex==="F"?"الجدة":"الجد")+(MKS.has(O.code)?" بالرضاعة":"")),"--mt",MKS.has(O.code)?1:0))}}
+   if(y.sibs.length){const C=x*y.cu,K=j+l/2,N=C>S?1:-1,fq=y.q.sex==="F",pp=Math.max(p,26),gs=[[y.sibs.filter(male),fq?"إخوانها":"إخوانه"],[y.sibs.filter(O=>!male(O)),fq?"أخواتها":"أخواته"]].filter(g=>g[0].length);
+    gs.forEach((g,gi)=>{const cx2=gs.length===2?C+(gi===0?-N:N)*(w+18)/2:C,tx=g[1],tt=tx.length*7.2+26;h.push({x:cx2,y:K,text:tx,col:"--mt"});if(gi===0)f(S+N*n/2,K,cx2-N*tt/2,K,"--mt");
+     g[0].forEach((O,G)=>z(O,cx2,K+36+G*(l+pp),KT((male(O)?"أخو ":"أخت ")+(fq?"الجدة":"الجد")+(MKS.has(O.code)?" بالرضاعة":"")),"--mt",MKS.has(O.code)?1:0))})}}
   y.par.forEach(C=>{b(C);f(S,j,x*C.u,U[C.L]+l,"--gd")});
   if(y.par.length===2){const C=x*y.par[0].u,K=x*y.par[1].u,N=K>C?1:-1;f(C+N*n/2,U[y.par[0].L]+l/2,K-N*n/2,U[y.par[1].L]+l/2,"--gd",0,2)}};b(c)});
  if(RM&&(RM.gp||[]).length){const gps=RM.gp.map(c=>P[c]).filter(c=>c&&c.code!==u.code),rowY=U[2]!==undefined?U[2]:g-l-90,ex={"1":n/2,"-1":n/2};
    o.forEach(c=>{if(c.y<rowY+l&&c.y+c.h>rowY){ex["1"]=Math.max(ex["1"],c.x+c.w/2);ex["-1"]=Math.max(ex["-1"],-(c.x-c.w/2))}});
-   let cr=ex["1"]+40*SPH+n/2,cl=ex["-1"]+40*SPH+n/2;gps.forEach(c=>{const mm=male(c),tg=(mm?"جد":"جدة")+" بالرضاعة",N=mm?1:-1,S0=mm?cr:-cl;z(c,S0,rowY,tg,"--gd",1);let adv=n+34*SPH;const sb=(RM.un3||[]).map(q=>P[q]).filter(q=>q&&q.code!==u.code&&((c.father&&q.father===c.father)||(c.mother&&q.mother===c.mother))&&!o.some(w=>w.p.code===q.code));if(sb.length){const C=S0+N*(n+110*SPH),K=rowY+l/2,tx=c.sex==="F"?"إخوانها وأخواتها":"إخوانه وأخواته",tt=tx.length*7.2+26;h.push({x:C,y:K,text:tx,col:"--mt"});f(S0+N*n/2,K,C-N*tt/2,K,"--mt");sb.forEach((O,G)=>z(O,C,K+30+G*(l+p),(male(O)?"أخو ":"أخت ")+(c.sex==="F"?"الجدة":"الجد")+" بالرضاعة","--mt",1));adv=2*n+144}if(mm)cr+=adv;else cl+=adv})}
+   let cr=ex["1"]+40*SPH+n/2,cl=ex["-1"]+40*SPH+n/2;gps.forEach(c=>{const mm=male(c),tg=(mm?"جد":"جدة")+" بالرضاعة",N=mm?1:-1,S0=mm?cr:-cl;z(c,S0,rowY,tg,"--gd",1);let adv=n+34*SPH;const sb=(RM.un3||[]).map(q=>P[q]).filter(q=>q&&q.code!==u.code&&((c.father&&q.father===c.father)||(c.mother&&q.mother===c.mother))&&!o.some(w=>w.p.code===q.code));if(sb.length){const C=S0+N*(n+110*SPH),K=rowY+l/2,tx=c.sex==="F"?"إخوانها وأخواتها":"إخوانه وأخواته",tt=tx.length*7.2+26;h.push({x:C,y:K,text:tx,col:"--mt"});f(S0+N*n/2,K,C-N*tt/2,K,"--mt");sb.forEach((O,G)=>z(O,C,K+36+G*(l+Math.max(p,26)),(male(O)?"أخو ":"أخت ")+(c.sex==="F"?"الجدة":"الجد")+" بالرضاعة","--mt",1));adv=2*n+144}if(mm)cr+=adv;else cl+=adv})}
 
  const m=T.f?T.f.sg*T.f.u:0,M=T.m?T.m.sg*T.m.u:0;let k=J,F=0,D=0;
  if(a&&s){f(M+n/2,g+l/2,m-n/2,g+l/2,"--gd",0,2);h.push({x:(m+M)/2,y:g+l/2-14,text:"زواج",col:"--gd",nobox:1})}
@@ -671,8 +683,8 @@ function egoLayout(e){
    K.forEach((O,G)=>{const lt=b*(Math.abs(y)+n/2+40*SPH+n/2+G*(n+34*SPH));_.push(lt);h.push({x:lt,y:N,text:O.pill,col:C});O.items.forEach(($t,yt)=>z($t.p,lt,N+30+yt*(l+p),$t.tag,C,$t.dash))});
    const tt=K[K.length-1];f(y+b*n/2,N,_[_.length-1]-b*((tt.pill.length*7.2+26)/2),N,C);return N+30+Math.max(...K.map(O=>O.items.length))*(l+p)};
   const x=(b,y,S)=>[b.filter(j=>male(j)).map(j=>({p:j,tag:y})),b.filter(j=>!male(j)).map(j=>({p:j,tag:S}))];
-  if(a){const[b,y]=x(sibsOf(a),KHT("عم"),KHT("عمة"));MKX(b,y,RM&&RM.am,"عم","عمة");(RM?RM.fathers||[]:[]).map(c=>P[c]).filter(c=>c&&c.code!==u.code&&c.code!==u.father&&!b.some(k=>k.p.code===c.code)).forEach(c=>b.push({p:c,tag:"أب بالرضاعة",dash:1}));usedAm=1;F=c(1,m,{items:b,pill:"الأعمام (إخوة الأب)"},{items:y,pill:"العمات (أخوات الأب)"},"--wj")}
-  if(s){const[b,y]=x(sibsOf(s),KHT("خال"),KHT("خالة"));MKX(b,y,RM&&RM.kh,"خال","خالة");(RM?RM.M||[]:[]).map(c=>P[c]).filter(c=>c&&c.code!==u.code&&c.code!==u.mother&&!y.some(k=>k.p.code===c.code)).forEach(c=>y.push({p:c,tag:"أم بالرضاعة",dash:1}));usedKh=1;D=c(-1,M,{items:b,pill:"الأخوال (إخوة الأم)"},{items:y,pill:"الخالات (أخوات الأم)"},"--wj")}
+  if(a){const[b,y]=x(sibsOf(a),KHT("عم"),KHT("عمة"));MKX(b,y,RM&&RM.am,"عم","عمة");(RM?RM.fathers||[]:[]).map(c=>P[c]).filter(c=>c&&c.code!==u.code&&c.code!==u.father&&!b.some(k=>k.p.code===c.code)).forEach(c=>b.push({p:c,tag:"أب بالرضاعة",dash:1}));usedAm=1;F=c(1,m,{items:b,pill:"الأعمام"},{items:y,pill:"العمات"},"--wj")}
+  if(s){const[b,y]=x(sibsOf(s),KHT("خال"),KHT("خالة"));MKX(b,y,RM&&RM.kh,"خال","خالة");(RM?RM.M||[]:[]).map(c=>P[c]).filter(c=>c&&c.code!==u.code&&c.code!==u.mother&&!y.some(k=>k.p.code===c.code)).forEach(c=>y.push({p:c,tag:"أم بالرضاعة",dash:1}));usedKh=1;D=c(-1,M,{items:b,pill:"الأخوال"},{items:y,pill:"الخالات"},"--wj")}
   k=Math.max(g+l+(CMP?60:130)*SPV,F+30,D+30);if(a)f(60,k,m,g+l,"--gd");if(s)f(-60,k,M,g+l,"--gd")}
  if(RM){const pr=[...(RM.fathers||[]),...(RM.M||[])].map(c=>P[c]).filter((c,ix,ar)=>c&&c.code!==u.code&&c.code!==u.father&&c.code!==u.mother&&ar.indexOf(c)===ix&&!o.some(q=>q.p.code===c.code));if(pr.length){const ex={"1":n/2,"-1":n/2};o.forEach(c=>{if(c.y<g+l&&c.y+c.h>g){ex["1"]=Math.max(ex["1"],c.x+c.w/2);ex["-1"]=Math.max(ex["-1"],-(c.x-c.w/2))}});let ri=0,li=0;pr.forEach(c=>{const tg=(male(c)?"أب":"أم")+" بالرضاعة";if(male(c)){z(c,ex["1"]+40*SPH+n/2+ri*(n+34*SPH),g,tg,"--gd",1);ri++}else{z(c,-(ex["-1"]+40*SPH+n/2+li*(n+34*SPH)),g,tg,"--gd",1);li++}})}}
  o.push({p:u,x:0,y:k,w:d,h:i,kind:"c",col:"--gd"});
@@ -687,14 +699,14 @@ function egoLayout(e){
      const co=colOf(c,cs),it0=co.items[0];it0.tag=c.sex==="F"?"ابنة بالرضاعة":"ابن بالرضاعة";it0.col=c.sex==="F"?"--m":"--f";it0.dash=1;tg.cols.push(co)})}
  let gy=0;grp.forEach(O=>{O.x0=gy;O.cols.forEach(G=>{G.x=gy;gy+=G.w+30*SPH});if(O.cols.length)gy-=30;else{O.x0=gy;gy+=et}O.x1=gy;if(!O.cols.length)O.x1=O.x0+et;gy=O.x1+44*SPH});
  const gS=grp.length?gy-44:0,gj=-gS/2;grp.forEach(O=>{O.cx=(O.x0+O.x1)/2+gj});
- const HW=grp.length?Math.max(...grp.map(O=>Math.abs(O.cx)+Math.max(et,O.x1-O.x0)/2)):0,SW=d/2+(CMP?30:60)*SPH+n/2,St=SW,zt=-SW;
+ const HW=grp.length?Math.max(...grp.map(O=>Math.abs(O.cx)+Math.max(et,O.x1-O.x0)/2)):0,SW=d/2+(CMP?52:72)*SPH+n/2,St=SW,zt=-SW;
  const Ft=sibsOf(u),ht=Ft.filter(c=>u.mother?c.mother===u.mother:(!c.mother&&u.father&&c.father===u.father)),wt=Ft.filter(c=>u.father&&c.father===u.father&&c.mother!==u.mother);
  const NM=new Map();if(RM&&(RM.nie||[]).length){RM.nie.map(c=>P[c]).filter(c=>c&&c.code!==u.code&&!Ft.some(N=>allKO(N).includes(c))).forEach(q=>{let hit=null;for(const N of Ft){let ok=false;try{ok=(milkRel(N).ks||[]).includes(q.code)||allKO(N).some(X=>(milkRel(X).sibs||[]).includes(q.code)||(milkRel(X).ks||[]).includes(q.code)||(q.milk||[]).some(w=>(X.milk||[]).includes(w)))}catch(e){}if(ok){hit=N;break}}if(hit){if(!NM.has(hit.code))NM.set(hit.code,[]);NM.get(hit.code).push(q)}})}
  const MS=(RM&&RM.sibs||[]).map(c=>P[c]).filter((c,ix,ar)=>c&&c.code!==u.code&&!Ft.some(q=>q.code===c.code)&&ar.indexOf(c)===ix),mi=c=>({p:c,tag:(male(c)?"أخ":"أخت")+" بالرضاعة",dash:1}),MSm=MS.filter(male),MSf=MS.filter(c=>!male(c));const Ht=u.sex==="F"?"إخوانها":"إخوانه",bt=(c,x)=>(male(c)?"أخ":"أخت")+x;
  const PL=t=>Math.max(...t.split("\n").map(q=>q.length))*7.2+26,mt=(c,x,b,y,j0)=>{const S=c>0?1:-1;let j=j0!==undefined?j0:k+12;
-  y.forEach((K,gi)=>{const lb=K.label||(gi===0?x:null);if(lb){const two=lb.includes("\n"),py=j+(two?6:0);h.push({x:c,y:py,text:lb,col:b});if(gi===0&&j0===undefined)f(S*d/2,py,c-S*PL(lb)/2,py,b);j+=(two?44:32)*SPV}
-   K.items.forEach(N=>{z(N.p,c,j,KT(N.tag),b,N.dash);const _=N.nk?[]:[...allKO(N.p),...(NM.get(N.p.code)||[]).filter(q=>!allKO(N.p).includes(q))];if(_.length)f(c+S*n/2,j+l/2,c+S*(n+50*SPH+(_.length-1)*(n+34*SPH))-S*n/2,j+l/2,b,0,0);
-    _.forEach((tt,O)=>{const G=c+S*(n+50*SPH+O*(n+34*SPH)),mk2=(NM.get(N.p.code)||[]).includes(tt);z(tt,G,j,(male(tt)?"ابن ":"ابنة ")+(male(N.p)?"أخ":"أخت")+(N.tag&&N.tag.indexOf("بالتبني")>-1?" بالتبني":mk2?" بالرضاعة":""),b,mk2?1:0)});j+=l+p+8});j+=8});return j};
+  y.forEach((K,gi)=>{const lb=K.label||(gi===0?x:null);if(lb){const two=lb.includes("\n"),py=j+(two?6:0);h.push({x:c,y:py,text:lb,col:b});if(gi===0&&j0===undefined)f(S*d/2,py,c-S*PL(lb)/2,py,b);j+=(two?56:46)*SPV}
+   K.items.forEach(N=>{z(N.p,c,j,KT(N.tag),b,N.dash);const _=N.nk?[]:[...allKO(N.p),...(NM.get(N.p.code)||[]).filter(q=>!allKO(N.p).includes(q))];if(_.length)f(c+S*n/2,j+l/2,c+S*(n+72*SPH+(_.length-1)*(n+48*SPH))-S*n/2,j+l/2,b,0,0);
+    _.forEach((tt,O)=>{const G=c+S*(n+72*SPH+O*(n+48*SPH)),mk2=(NM.get(N.p.code)||[]).includes(tt);z(tt,G,j,(male(tt)?"ابن ":"ابنة ")+(male(N.p)?"أخ":"أخت")+(N.tag&&N.tag.indexOf("بالتبني")>-1?" بالتبني":mk2?" بالرضاعة":""),b,mk2?1:0)});j+=l+Math.max(p,28)+10});j+=10});return j};
  let kt=k+i,Et=k+i;const Tt={};
  wt.forEach(c=>{if(c.mother)Tt[c.mother]=1});
  if(wt.length){
@@ -723,18 +735,18 @@ function egoLayout(e){
    gR=GS.filter(g=>g.m.length).map(g=>({label:g.pm,items:g.m})),gL=GS.filter(g=>g.f.length).map(g=>({label:g.pf,items:g.f}));
    if(gR.length)kt=mt(St,"","--f",gR,hasR?kt:undefined);
    if(gL.length)Et=mt(zt,"","--m",gL,hasL?Et:undefined)}
- let Dt=k+i,BY=Math.max(Dt+28,Math.max(kt,Et)+24),pt=Math.max(Dt+64,kt+30,Et+30);const Mt=[],SPY=BY+28,hasSp=grp.some(O=>P[O.k]);
+ let Dt=k+i,BY=Math.max(Dt+28,Math.max(kt,Et)+24),pt=Math.max(Dt+64,kt+30,Et+30);const Mt=[],SPY=BY+28,hasSp=grp.some(O=>P[O.k]&&!u.div.includes(O.k));
  if(grp.length){
   const K=Math.max(hasSp?SPY+Kt+46:BY+36,kt+30,Et+30),N=K+44,_=K+84,C=grp.length>1;let tt=0;
-  const sp=grp.filter(O=>P[O.k]);
+  const sp=grp.filter(O=>P[O.k]&&!u.div.includes(O.k));
   if(sp.length){const by=BY,xl=Math.min(0,...sp.map(O=>O.cx)),xr=Math.max(0,...sp.map(O=>O.cx));f(0,Dt,0,by,"--s",0,0);if(xl<xr)f(xl,by,xr,by,"--s",0,0);sp.forEach(O=>{f(O.cx,by,O.cx,SPY,"--s",O.k&&u.div.includes(O.k)?1:0,1)})}
-  grp.forEach(O=>{const G=O.cx,lt=P[O.k];
+  grp.forEach(O=>{const G=O.cx,EX=!!(P[O.k]&&u.div.includes(O.k)),lt=EX?null:P[O.k];
    if(lt){z(lt,G,SPY,(lt.sex==="F"?"زوجة":"زوج")+(u.div.includes(O.k)?" سابق"+(lt.sex==="F"?"ة":""):""),"--s",u.div.includes(O.k)?1:0,et,Kt)}
    if(!O.cols.length)return;
-   const $t=O.milk?"الأبناء بالرضاعة":C?"أبناء "+(lt?lt.name:"غير محدد"):"الأبناء والبنات";
-   h.push({x:G,y:K,text:$t,col:"--hm"});
+   const $t=O.milk?"الأبناء بالرضاعة":EX?"زواج سابق":C?"أبناء "+(lt?lt.name:"غير محدد"):"الأبناء والبنات";
+   h.push({x:G,y:K,text:$t,col:"--hm",...(EX?{f:.8}:{})});
    if(lt)f(G,SPY+Kt,G,K-11,"--hm",0,undefined,3.4);
-   else{if(sp.length){f(G,BY,G,K-11,"--hm",0,undefined,3.4)}else{f(0,Dt,0,BY,"--hm",0,0,3.4);if(G)f(0,BY,G,BY,"--hm",0,0,3.4);f(G,BY,G,K-11,"--hm",0,undefined,3.4)}}
+   else{if(sp.length&&!EX){f(G,BY,G,K-11,"--hm",0,undefined,3.4)}else{f(0,Dt,0,BY,"--hm",0,0,3.4);if(G)f(0,BY,G,BY,"--hm",0,0,3.4);f(G,BY,G,K-11,"--hm",0,undefined,3.4)}}
    const yt=O.cols.map(dt=>dt.x+gj+OW1/2);f(G,K+11,G,N,"--hm",0,0,3.4);f(Math.min(G,...yt),N,Math.max(G,...yt),N,"--hm",0,0,3.4);
    O.cols.forEach(dt=>{const ft=dt.x+gj;f(ft+OW1/2,N,ft+OW1/2,_,"--hm",0,0,3.4);dt.items.forEach(st=>Mt.push({...st,cx:st.cx+ft,y:st.y+_}));dt.lines.forEach(st=>f(st[0]+ft,st[1]+_,st[2]+ft,st[3]+_,"--hm",0,0,st[4]<=2?2.2:st[4]===3?1.6:1.2));tt=Math.max(tt,dt.h)})});
   pt=_+tt+60}else if(hasSp)pt=SPY+Kt+60;
@@ -754,7 +766,7 @@ function egoLayout(e){
  return{o,r:r2,h,Mt,it,vt,ot,rt:gt-q,ct:gt-at,W:ut-q+gt*2,H:nt-at+gt*2}}
 
 function egoCard(t,rt,ct,mini){const p=t.p,tr=p.tier|0,fm=p.sex==="F",cen=t.kind==="c";
- const sps=p.spouses.map(s=>P[s]).filter(s=>s&&!s.masked&&!p.div.includes(s.code)).slice(0,2).map(s=>s.name).join(" و ");
+ const sps=p.spouses.map(s=>P[s]).filter(s=>s&&!s.masked&&!p.div.includes(s.code)&&!(t.hideSp&&t.hideSp.has(s.code))).slice(0,2).map(s=>s.name).join(" و ");
  const fs=cen?[19,21,23][tr]:[16,18,20][tr]||16;
  return `<div data-i="${E(badge(p))}" class="nd en ${p.sex}${sel===p.code?" sel":""}${p.dead?" dd":""}${tr?" t"+tr:""}${t.dash||p.dead&&false?" hs":""}${cen?" cen":""}${mini?" mini":""}${t.col==="--s"?" sps":""}" style="left:${t.x!==undefined?t.x-t.w/2+rt:t.cx-t.w/2+rt}px;top:${t.y+ct}px;width:${t.w}px;height:${t.h}px" onclick="egoGo('${p.code}')">${t.tag?`<span class="tg2" style="background:${COL[t.col]}">${E(t.tag)}</span>`:""}${tr?'<span class="cr">👑</span>':""}<span class="dt" onclick="event.stopPropagation();cardMenu('${p.code}')">⋮</span><div class="nm"><span class="ui">${I.user}<small>${p.dead?(p.sex==="F"?"متوفاة":"متوفى"):p.unk?"غير معروف":"حي"}</small></span><b style="font-size:${nmFs(p.name,fs)}px">${E(p.name)}${sps?` <small class="sp2">💍 ${E(sps)}</small>`:""}${p.dead?`<small class="sp" style="font-size:${nmFs(p.name,fs)-2}px">ادعو ${fm?"لها":"له"} بالرحمة</small>`:""}</b></div>${mini?"":`<div class="bl"><span class="bt" onclick="event.stopPropagation();person('${p.code}')">${I.eye} عرض</span><span class="bt" onclick="event.stopPropagation();addMenu('${p.code}')">＋ إضافة</span><span class="bt" onclick="event.stopPropagation();edit('${p.code}')">✎ تعديل</span></div>`}</div>`}
 
@@ -762,10 +774,17 @@ function egoHTML(){
  const e=P[egoOf]?egoOf:P[sel]?sel:defEgo();egoOf=e;
  if(!egoZ){egoZ=true;zoom=egoZoom(e)||Math.min(zoom,.7)}
  const G=egoLayout(e),rt=G.rt,ct=G.ct;
+  /* زوجان معروضان وجهاً لوجه ويربطهما سهم: لا نكرر اسم الزوج/الزوجة تحت الاسم */
+  try{const hs=G.r.filter(q=>Math.abs(q[1]-q[3])<.5&&Math.abs(q[0]-q[2])>1);G.o.forEach(a=>{a.hideSp=new Set()});
+   for(let i=0;i<G.o.length;i++)for(let j=i+1;j<G.o.length;j++){const a=G.o[i],b=G.o[j];
+    if(!(a.p.spouses.includes(b.p.code)||b.p.spouses.includes(a.p.code)))continue;
+    const ya=a.y+a.h/2,yb=b.y+b.h/2;if(Math.abs(ya-yb)>3)continue;
+    const Lc=a.x<b.x?a:b,Rc=a.x<b.x?b:a,gl=Lc.x+Lc.w/2,gr=Rc.x-Rc.w/2;
+    if(hs.some(q=>Math.abs(q[1]-ya)<3&&Math.min(q[0],q[2])<=gl+4&&Math.max(q[0],q[2])>=gr-4)){a.hideSp.add(b.p.code);b.hideSp.add(a.p.code)}}}catch(e){}
  const defs="<defs>"+Object.entries(COL).map(([k,v])=>`<marker id="mk${k.slice(2)}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="${v}"/></marker>`).join("")+"</defs>";
  const mk=k=>`url(#mk${k.slice(2)})`;
  const ln=G.r.map(c=>`<line x1="${c[0]+rt}" y1="${c[1]+ct}" x2="${c[2]+rt}" y2="${c[3]+ct}" stroke="${COL[c[4]]}" stroke-width="${c[7]||2}" stroke-linecap="round" opacity=".85"${c[5]?' stroke-dasharray="6 5"':""}${c[6]?` marker-end="${mk(c[4])}"`:""}${c[6]===2?` marker-start="${mk(c[4])}"`:""}/>`).join("");
- const KP=Math.max(.95,(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--cz"))||1)*.95),pl=(window.PLfit&&PLfit(G.h,KP),G.h).map(c=>{const K2=KP*(c.f||1),x=c.x+rt,b=c.y+ct;if(c.nobox)return`<text x="${x}" y="${b+4*K2}" style="font:700 ${12*K2}px Tajawal,system-ui,sans-serif" fill="${COL[c.col]}" text-anchor="middle">${E(c.text)}</text>`;const tl=c.text.split("\n"),y=(Math.max(...tl.map(q=>q.length))*7.2+26)*K2,hh=(tl.length>1?38:22)*K2;return`<rect x="${x-y/2}" y="${b-hh/2}" width="${y}" height="${hh}" rx="${11*K2}" fill="#fff" stroke="${COL[c.col]}" stroke-dasharray="3 3"/>`+tl.map((q,i)=>`<text x="${x}" y="${b+4*K2+(i-(tl.length-1)/2)*15*K2}" style="font:600 ${12*K2}px Tajawal,system-ui,sans-serif" fill="${COL[c.col]}" text-anchor="middle">${E(q)}</text>`).join("")}).join("");
+ const KP=Math.max(.95,(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--cz"))||1)*.95),pl=(window.PLfit&&PLfit(G.h,KP),G.h).map(c=>{const K2=KP*(c.f||1),x=c.x+rt,b=c.y+ct;if(c.nobox)return`<text x="${x}" y="${b+4*K2}" style="font:700 ${12*K2}px Tajawal,system-ui,sans-serif" fill="${COL[c.col]}" text-anchor="middle">${E(c.text)}</text>`;const tl=c.text.split("\n"),y=(Math.max(...tl.map(q=>q.length))*7.2+26)*K2,hh=(tl.length>1?38:22)*K2,ps=pillSty(c.text,COL[c.col]);return`<rect x="${x-y/2}" y="${b-hh/2}" width="${y}" height="${hh}" rx="${11*K2}" fill="${ps.f}" stroke="${ps.s}"${ps.d}/>`+tl.map((q,i)=>`<text x="${x}" y="${b+4*K2+(i-(tl.length-1)/2)*15*K2}" style="font:600 ${12*K2}px Tajawal,system-ui,sans-serif" fill="${ps.t}" text-anchor="middle">${E(q)}</text>`).join("")}).join("");
  const cards=G.o.map(t=>egoCard(t,rt,ct,false)).join("")+G.Mt.map(t=>egoCard(t,rt,ct,t.d>=2)).join("");
  const note=G.it?`<div class="note" style="left:${G.it.x+rt}px;top:${G.it.y+ct}px;width:${G.vt}px;height:${G.it.h}px"><b>📝 على الهامش (رضاعة / مطلّقات / وفاة)</b>${G.ot.map(t=>`<div>${E(t)}</div>`).join("")}</div>`:"";
  const W=G.W,H=G.H;
@@ -819,7 +838,7 @@ function relKind(x,y){try{const A=P[x],B=P[y];if(!A||!B)return"";if((A.spouses.i
 function relCompare(){const a=ME,b=egoOf;if(!P[a]||!P[b])return;relCalc();RA=a;RB=b;$("ra").value=P[a].name;$("rb").value=P[b].name;rel()}
 const MSK=(()=>{const kids=kidsO,allKidsO=t=>Object.values(P).filter(p=>p.father===t.code||p.mother===t.code);
 function mahramSet(t){const e=new Set,u=d=>d.forEach(i=>i&&e.add(i.code)),a=[],s=[],o=(d,i)=>{i>10||[P[d.father],P[d.mother]].forEach(n=>{n&&!a.includes(n)&&(a.push(n),o(n,i+1))})};o(t,0),u(a);const r=(d,i)=>{i>10||allKidsO(d).forEach(n=>{s.includes(n)||(s.push(n),r(n,i+1))})};r(t,0),u(s);const h=sibsOf(t);u(h),h.forEach(d=>{const i=[],n=(l,p)=>{p>10||allKidsO(l).forEach(w=>{i.push(w),n(w,p+1)})};n(d,0),u(i)}),a.forEach(d=>u(sibsOf(d))),t.spouses.map(d=>P[d]).filter(Boolean).forEach(d=>{t.div.includes(d.code)||(e.add(d.code),allKidsO(d).filter(i=>i.father!==t.code).forEach(i=>e.add(i.code))),P[d.mother]&&e.add(d.mother)}),a.forEach(d=>d.spouses.forEach(i=>e.add(i))),s.forEach(d=>d.spouses.forEach(i=>e.add(i)));const v=milkRel(t);return[...v.M,...v.sibs,...v.ks].forEach(d=>e.add(d)),e}
-function kunya(t){const e=allKidsO(t),u=e.find(r=>male(r)),a=e.find(r=>!male(r));if(u)return"أم "+u.name;if(a)return"أم "+a.name;const s=P[t.father];if(s)return"بنت "+(allKidsO(s).filter(h=>!male(h)&&h.father===s.code).findIndex(h=>h.code===t.code)+1||1)+" (ابنة "+s.name+")";const o=t.spouses.map(r=>P[r]).find(r=>r&&male(r));return o?"زوجة "+o.name:"امرأة"}
+function kunya(t){const e=allKidsO(t),u=e.find(r=>male(r)),a=e.find(r=>!male(r));if(u)return"أم "+u.name;if(a)return"أم "+a.name;const s=P[t.father];if(s)return"ابنة "+s.name+" ("+(allKidsO(s).filter(h=>!male(h)&&h.father===s.code).findIndex(h=>h.code===t.code)+1||1)+")";const o=t.spouses.map(r=>P[r]).find(r=>r&&male(r));return o?"زوجة "+o.name:"امرأة"}
 function rahmLv(t){const e={};if(!t)return e;const u=(n,l)=>n.forEach(p=>{p&&!e[p.code]&&p.code!==t.code&&(e[p.code]=l)}),a=[],s=[],o=(n,l)=>{l>8||[P[n.father],P[n.mother]].forEach(p=>{p&&!a.includes(p)&&(a.push(p),o(p,l+1))})};o(t,0);const r=(n,l)=>{l>8||allKidsO(n).forEach(p=>{s.includes(p)||(s.push(p),r(p,l+1))})};r(t,0);const h=sibsOf(t),v=P[t.father],d=P[t.mother],i=[...v?sibsOf(v):[],...d?sibsOf(d):[]];return u(a,1),u(s,1),u(h,1),h.forEach(n=>{const l=[],p=(w,E)=>{E>8||allKidsO(w).forEach(f=>{l.push(f),p(f,E+1)})};p(n,0),u(l,1)}),u(i,1),i.forEach(n=>u(allKidsO(n),2)),[v,d].forEach(n=>{n&&[P[n.father],P[n.mother]].filter(Boolean).forEach(l=>sibsOf(l).forEach(p=>{u([p],2);const w=(E,f)=>{f>6||allKidsO(E).forEach(z=>{u([z],2),w(z,f+1)})};w(p,0)}))}),e}
 return{mahramSet,kunya,rahmLv}})();
 let RAW=null,PM=null,maskOn=true;try{maskOn=localStorage.getItem("mask")!=="0"}catch(e){}
@@ -849,7 +868,7 @@ function rahmDraw(){const e=$("scr"),sb=e&&e.querySelector(".sb"),st=sb?sb.scrol
 function rahmScr(){cl();const mp=ME&&P[ME];if(!mp){scr("صلة الرحم",'<div class="cd mu">اكتب اسمك أولاً من القائمة (تغيير الاسم).</div>');return}const h=hijriNow();RS.y=h.y;RS.mon=h.m;RS.half=h.m>6?1:0;RS.top="w";scr("صلة الرحم","");rahmDraw()}
 const RT_ACT={"زيارة":["loc","📍 الموقع"],"اتصال":["call","📞 اضغط للاتصال"],"رسالة":["wa","واتساب"]};
 async function rahmAct(c,k){const p=P[c];if(!p)return;
- let dd;try{dd=pvEff(p,await pvGet(c,c===ME))}catch(e){return toast("تعذر تحميل بيانات التواصل")}if(!pvAllowed(p,ME,dd))return toast("بيانات التواصل غير متاحة لك");
+ let dd;try{dd=pvEff(p,await pvGet(c,c===ME))}catch(e){return toast("تعذر تحميل بيانات التواصل")}if(c!==ME&&!pvSee(p,ME,dd,k==="loc"?"h":"p"))return toast(k==="loc"?"الموقع غير متاح لك":"الرقم غير متاح لك");
  if(k==="loc"){const hm=(dd.home||"").trim();if(!hm)return toast("الموقع غير موجود");
   const ur=/^https?:\/\//i.test(hm)||/^(www\.|maps\.|goo\.gl|g\.page|maps\.app)/i.test(hm),u=ur?(/^https?:/i.test(hm)?hm:"https://"+hm):"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(hm);
   window.open(u,"_blank","noopener");return}
@@ -1034,8 +1053,8 @@ async function delDo(c){const p=P[c];if(!p)return;const nm=p.name,b=$("dyes");if
 
 /* ===== الزوجية والطلاق ===== */
 function spBody(c){const p=P[c],f=p.sex==="F";
- let dn=0;const dt=p.spouses.filter(s=>P[s]&&p.div.includes(s)).length;const rows=p.spouses.filter(s=>P[s]).map(s=>{const o=P[s],d=p.div.includes(s),fo=o.sex==="F",n=allKids(c).filter(k=>k.father===s||k.mother===s).length;
-  return`<div class="kr"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>${d?"زواج سابق"+(dt>1?" "+(++dn):""):E(o.name)}</b><span class="bg ${d?"dead":"alive"}">${d?(fo?"مطلّقة":"مطلّق"):(fo?"زوجة":"زوج")}</span></div>${n?`<div class="mu" style="font-size:12px">${n} من الأبناء منهما</div>`:""}<div class="row"><button class="btn o" onclick="togDiv('${c}','${s}')">${d?"إلغاء الطلاق":"تسجيل طلاق"}</button><button class="btn o" onclick="rmSp('${c}','${s}',this)">إزالة الزواج</button></div></div>`}).join("");
+ let dn=0;const dt=p.spouses.filter(s=>P[s]&&p.div.includes(s)).length;const mkr=s=>{const o=P[s],d=p.div.includes(s),fo=o.sex==="F",n=allKids(c).filter(k=>k.father===s||k.mother===s).length;
+  return`<div class="kr"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>${d?"زواج سابق"+(dt>1?" "+(++dn):""):E(o.name)}</b><span class="bg ${d?"dead":"alive"}">${d?(fo?"مطلّقة":"مطلّق"):(fo?"زوجة":"زوج")}</span></div>${n?`<div class="mu" style="font-size:12px">${n} من الأبناء منهما</div>`:""}<div class="row"><button class="btn o" onclick="togDiv('${c}','${s}')">${d?"إلغاء الطلاق":"تسجيل طلاق"}</button><button class="btn o" onclick="rmSp('${c}','${s}',this)">إزالة الزواج</button></div></div>`};const exs=p.spouses.filter(s=>P[s]&&p.div.includes(s)),rows=p.spouses.filter(s=>P[s]&&!p.div.includes(s)).map(mkr).join("")+(exs.length?`<details class="cd"><summary style="cursor:pointer;font-weight:700">زيجات سابقة (${exs.length})</summary>${exs.map(mkr).join("")}</details>`:"");
  return(rows||'<div class="mu">لا يوجد أزواج مسجّلون</div>')+`<div class="row"><button class="btn" onclick="addSp('${c}')">+ إضافة ${f?"زوج":"زوجة"}</button></div>`}
 function spRefresh(c){const e=$("q2");if(e&&P[c])e.innerHTML=spBody(c)}
 async function togDiv(c,s){const p=P[c];if(!p||!P[s])return;const d=p.div.includes(s),fx=(x,y)=>d?x.div.filter(z=>z!==y):[...new Set([...x.div,y])];
@@ -1192,12 +1211,12 @@ function orgSvg(rt,kf,links,hl,showSp,art){art=art??-1;const Sc=art<0?1:[1,.8,.6
  const lv=[],col=g=>{(lv[g.d]??(lv[g.d]=[])).push(g);g.kids.forEach(col)};col(o);
  const R=[0];for(let g=1;g<lv.length;g++){const a=lv[g].map(k=>k.ang).sort((x,y)=>x-y);let m=9;for(let k=0;k<a.length;k++){const f=k?a[k]-a[k-1]:a.length>1?a[0]+2*Math.PI-a[a.length-1]:9;f<m&&(m=f)}R[g]=Math.max(R[g-1]+(g===1?175:150)*K,a.length>1?122*K/Math.max(m,.001):0)}
  const nodes=[],pos={},st=g=>{g.x=Math.cos(g.ang)*R[g.d];g.y=Math.sin(g.ang)*R[g.d];nodes.push(g);pos[g.p.code]=g;g.kids.forEach(st)};st(o);
- nodes.forEach(g=>{const p=g.p,sp=showSp?p.spouses.map(s=>P[s]).filter(Boolean).filter(s=>!p.div.includes(s.code)).map(s=>s.name).slice(0,2).join(" و "):"";g.l3=sp?"💍 "+sp:"";g.l2=p.dead?"ادعوا له بالرحمة":"";const r=g.d===0,F=(r?22:13)*Sc;g.fs=F;g.h=((r?46:30)+(g.l2?14:0)+(g.l3?14:0))*Sc;g.w=Math.max((r?120:76)*Sc,p.name.length*F*.66+24*Sc,(g.l3.length*6+18)*Sc,(g.l2.length*6+18)*Sc)});
+ nodes.forEach(g=>{const p=g.p,sp=showSp?p.spouses.map(s=>P[s]).filter(Boolean).filter(s=>!p.div.includes(s.code)).map(s=>s.name).slice(0,2).join(" و "):"";g.l3=sp?"💍 "+sp:"";g.l2="";const r=g.d===0,F=(r?22:13)*Sc;g.fs=F;g.h=((r?46:30)+(g.l2?14:0)+(g.l3?14:0))*Sc;g.w=Math.max((r?120:76)*Sc,p.name.length*F*.66+24*Sc,(g.l3.length*6+18)*Sc,(g.l2.length*6+18)*Sc)});
  const ln=[],ArtL=(g,c,m)=>{const x1=Math.cos(g.ang)*m,y1=Math.sin(g.ang)*m,x2=Math.cos(c.ang)*m,y2=Math.sin(c.ang)*m,lw=[9,7,5][art]||0;for(let i=0;i<LN;i++){const t=(i+.5)/LN,u=1-t,bx=u*u*u*g.x+3*u*u*t*x1+3*u*t*t*x2+t*t*t*c.x,by=u*u*u*g.y+3*u*u*t*y1+3*u*t*t*y2+t*t*t*c.y,sg=i%2?1:-1,cx=bx+sg*lw*1.3;ln.push(`<ellipse cx="${cx}" cy="${by}" rx="${lw}" ry="${lw*.5}" transform="rotate(${(i*47+g.d*35)%180-90} ${cx} ${by})" fill="${LC[(i+g.d)%3]}" opacity=".85"/>`)}},ed=g=>g.kids.forEach(c=>{const m=(R[g.d]+R[c.d])/2;ArtL(g,c,m);ln.push(`<path d="M${g.x},${g.y} C${Math.cos(g.ang)*m},${Math.sin(g.ang)*m} ${Math.cos(c.ang)*m},${Math.sin(c.ang)*m} ${c.x},${c.y}" fill="none" stroke="#8b5a2b" stroke-width="${Math.max(art<0?2:1.5,(13-3*g.d)*Sc)}" stroke-linecap="round" opacity=".85"/>`);ed(c)});if(art>=0)ln.push('<path d="M-16,170 C-10,90 -8,40 -6,0 L6,0 C8,40 10,90 16,170 Z" fill="#6b3f1d"/>');ed(o);
  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;nodes.forEach(g=>{x0=Math.min(x0,g.x-g.w/2);x1=Math.max(x1,g.x+g.w/2);y0=Math.min(y0,g.y-g.h/2);y1=Math.max(y1,g.y+g.h/2)});
  if(art>=0)y1=Math.max(y1,170);const I=50,Z=I-x0,Q=I-y0,TW=x1-x0+I*2,TH=y1-y0+I*2;
  const th=links.map(([a,b])=>{const A=pos[a],B=pos[b];if(!A||!B)return"";return`<path d="M${A.x+Z},${A.y+Q} Q${(A.x+B.x)/2*.55+Z},${(A.y+B.y)/2*.55+Q} ${B.x+Z},${B.y+Q}" fill="none" stroke="#e08a1e" stroke-width="3" stroke-dasharray="7 5"/>`}).join("");
- const cd=nodes.map(g=>{const p=g.p,c=art<0?(p.sex==="F"?"var(--m)":"var(--f)"):(p.sex==="F"?"#e08fc0":"#6fb860"),k=g.x+Z,y=g.y+Q-g.h/2,me=p.code===orgP,h=hl.includes(p.code);let a=y+(g.d===0?27:19)*Sc,s=`<g data-oc="${E(p.code)}" style="cursor:pointer"><rect x="${k-g.w/2}" y="${y}" width="${g.w}" height="${g.h}" rx="${art<0?(g.d===0?16:11):g.h/2}" style="fill:color-mix(in srgb,var(--card) 88%,${c})" stroke="${me?"var(--g)":h?"var(--s)":c}" stroke-width="${me||h?4:2}"${p.dead?' stroke-dasharray="4 3"':""}/><text x="${k}" y="${a}" style="font-size:${g.fs}px;font-weight:700;fill:var(--tx);text-anchor:middle">${E(p.name)}</text>`;a+=13*Sc;if(g.l2){s+=`<text x="${k}" y="${a}" style="font-size:${10.5*Sc}px;fill:var(--mu);text-anchor:middle">${g.l2}</text>`;a+=14*Sc}if(g.l3)s+=`<text x="${k}" y="${a}" style="font-size:${10.5*Sc}px;fill:var(--mu);text-anchor:middle">${E(g.l3)}</text>`;return s+"</g>"}).join("");
+ const cd=nodes.map(g=>{const p=g.p,c=art<0?(p.sex==="F"?"var(--m)":"var(--f)"):(p.sex==="F"?"#e08fc0":"#6fb860"),k=g.x+Z,y=g.y+Q-g.h/2,me=p.code===orgP,h=hl.includes(p.code);let a=y+(g.d===0?27:19)*Sc,s=`<g data-oc="${E(p.code)}" style="cursor:pointer"><rect x="${k-g.w/2}" y="${y}" width="${g.w}" height="${g.h}" rx="${art<0?(g.d===0?16:11):g.h/2}" style="fill:color-mix(in srgb,var(--card) 88%,${c})" stroke="${me?"var(--g)":h?"var(--s)":c}" stroke-width="${me||h?4:2}"${p.dead?' stroke-dasharray="4 3"':""}/><text x="${k}" y="${a}" style="font-size:${g.fs}px;font-weight:700;fill:${p.dead?"#7b8190":"var(--tx)"};text-anchor:middle">${E(p.name)}</text>`;a+=13*Sc;if(g.l2){s+=`<text x="${k}" y="${a}" style="font-size:${10.5*Sc}px;fill:var(--mu);text-anchor:middle">${g.l2}</text>`;a+=14*Sc}if(g.l3)s+=`<text x="${k}" y="${a}" style="font-size:${10.5*Sc}px;fill:var(--mu);text-anchor:middle">${E(g.l3)}</text>`;return s+"</g>"}).join("");
  return{TW,TH,Z,Q,h:`<g transform="translate(${Z},${Q})">${ln.join("")}</g>${th}${cd}`}}
 function orgModel(){const p=P[orgP];if(!p)return null;const f=P[p.father],m=P[p.mother];if(!f||!m)return{err:"هذا الشخص ما له أب وأم مسجّلين، اختر شخصاً آخر."};
  const A=orgAnc(f.code),B=orgAnc(m.code),C=[...A].filter(x=>B.has(x)),top=C.filter(c=>!C.includes(P[c].father)&&!C.includes(P[c].mother));let c=null;
@@ -1296,6 +1315,7 @@ async function expGo(t){t="pdf";try{toast("جاري التجهيز…");const cu
    const xo=o;ad(en.encode("xref\n0 6\n0000000000 65535 f \n"+[1,2,3,4,5].map(n=>String(of[n]).padStart(10,"0")+" 00000 n \n").join("")+`trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${xo}\n%%EOF`));expBlob=new Blob(pr,{type:"application/pdf"});expName="شجرة-"+rt.name+".pdf"}
   const u=URL.createObjectURL(expBlob);scr("المعاينة",t==="png"?`<img src="${u}" style="width:100%;border-radius:12px">`:`<div class="cd">تم إنشاء ملف PDF (${Math.round(expBlob.size/1024)} ك.ب).</div><img src="${cv.toDataURL("image/jpeg",.6)}" style="width:100%;border-radius:12px">`,'<button class="btn" onclick="expSave()">⬇ حفظ / مشاركة</button>')}catch(e){toast("ما قدرت أجهّز: "+(e.message||e))}}
 async function expSave(){try{const f=new File([expBlob],expName,{type:expBlob.type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==="AbortError")return}
+ try{const dl=await claude.use("downloads");await dl.save({filename:expName,data:expBlob});return}catch(e){}
  const a=document.createElement("a");a.href=URL.createObjectURL(expBlob);a.download=expName;document.body.appendChild(a);a.click();a.remove();toast("بدأ التحميل. لو ما نزل، اضغط مطولاً على الصورة واحفظها",1)}
 /* ===== إضافة أخ / أخت: السؤال عن صلة القرابة ===== */
 function sibl(c){const p=P[c];if(!p)return;
@@ -1337,16 +1357,14 @@ async function saveMilkG(c){const g=n=>document.querySelector(`input[name=${n}]:
   if(y&&!P[P[MP].mother])await put(MP,{...P[MP],mother:mc});
   let i=0;for(const r of rows)await put(gen(),mk({name:r.n,sex:r.x,dead:r.s==="1",unk:r.s==="2",mother:mc,t:Date.now()+i++}));
   await put(c,{...P[c],milk:[...new Set([...(P[c].milk||[]),mc])]});home();toast("تمت الإضافة",1)}catch(e){toast("ما قدرت أحفظ: "+(e.message||e))}}
-function mmKids(o){const e=$("mmk");if(!e)return;const p=P[MC];if(!o||!P[o]){e.innerHTML="";return}const ks=allKO(P[o]).filter(x=>x.code!==MC);
- if(p.sex!=="M"){e.innerHTML=ks.length?`<div class="mu" style="margin-top:8px">كل أبنائها وبناتها (${ks.length}) سيصيرون إخوتك بالرضاعة تلقائيًا.</div>`:"";return}
- e.innerHTML=ks.length?`<label>أي واحد من أولادها هو أخوك بالرضاعة؟</label>${ks.map(x=>`<label class="opt"><input type="checkbox" class="mmc" value="${x.code}">${E(full(x.code))}</label>`).join("")}`:""}
+function mmKids(o){const e=$("mmk");if(!e)return;if(!o||!P[o]){e.innerHTML="";return}const ks=allKO(P[o]).filter(x=>x.code!==MC);
+ e.innerHTML=ks.length?`<div class="mu" style="margin-top:8px">كل أبنائها وبناتها (${ks.length}) سيصيرون إخوتك بالرضاعة تلقائيًا.</div>`:""}
 function addMilkMom(c){cl();MC=c;const p=P[c];
  scr(`إضافة أم بالرضاعة لـ ${E(p.name)}`,`<div class="cd">${pickBox("mm2","F","هل الأم بالرضاعة موجودة في الشجرة؟",[c],mmKids)}<div id="mmk"></div></div>`,`<button class="btn" onclick="saveMilkMom('${c}')">إضافة</button>`)}
 async function saveMilkMom(c){const p=P[c],v=pbVal("mm2");if(!v.ok)return toast("اختر الأم من القائمة أو اكتب اسمها");
- const ks=v.code?allKO(P[v.code]).filter(x=>x.code!==c):[],ch=[...document.querySelectorAll(".mmc:checked")].map(x=>x.value);
- if(p.sex==="M"&&ks.length&&!ch.length)return toast("اختر أخاك بالرضاعة من أولادها");
+ const ks=v.code?allKO(P[v.code]).filter(x=>x.code!==c):[];
  try{let mc=v.code;if(!mc){mc=gen();await put(mc,mk({name:v.name,sex:"F"}))}
-  const d={...P[c],milk:[...new Set([...(P[c].milk||[]),mc])]};if(p.sex==="M"&&ks.length)d.ms=[...new Set([...(p.ms||[]),...ch])];
+  const d={...P[c],milk:[...new Set([...(P[c].milk||[]),mc])]};if(p.sex==="M"&&p.ms&&ks.length)d.ms=[...new Set([...p.ms,...ks.map(x=>x.code)])];
   await put(c,d);home();toast("تمت الإضافة",1)}catch(e){toast("ما قدرت أحفظ: "+(e.message||e))}}
 async function saveSibs(c,k){const p=P[c];
  if(k==="milk")return saveMilk2(c);
@@ -1402,7 +1420,7 @@ function awBuild(root,hideF,seen,kf){const own=!kf||kf===allKids;kf=kf||allKids;
  /* الأبناء يُوضعون تحت الأب إذا كان موجوداً في هذه الشجرة، وإلا فتحت الأم */
  let R=null;if(own){R=new Set([root.code]);const q=[root.code];while(q.length){const x=q.shift();allKids(x).forEach(k=>{if(R.has(k.code)||(hideF&&k.sex==="F"))return;R.add(k.code);q.push(k.code)})}}
  const mk=(p,d)=>{const n={p,d,kids:[]};kf(p.code).forEach(k=>{if(seen.has(k.code)||(hideF&&k.sex==="F"))return;if(own&&k.mother===p.code&&k.father&&k.father!==p.code&&R.has(k.father))return;seen.add(k.code);n.kids.push(mk(k,d+1))});
-  if(own&&!MILKOFF&&!p.virt){let mkk=[];try{mkk=kidsMilk(p)}catch(e){}mkk.forEach(k=>{if(!k||seen.has(k.code)||(hideF&&k.sex==="F"))return;seen.add(k.code);n.kids.push(mk(Object.assign({},k,{name:k.name+" (رضاعة)"}),d+1))})}n.lv=n.kids.length?n.kids.reduce((a,b)=>a+b.lv,0):1;return n};return mk(root,0)}
+  if(own&&!MILKOFF&&!p.virt){let mkk=[];try{mkk=kidsMilk(p)}catch(e){}mkk.forEach(k=>{if(!k||(hideF&&k.sex==="F"))return;const rp=!!(P[k.father]||P[k.mother]);if(seen.has(k.code)&&!rp)return;if(!rp)seen.add(k.code);const kk=Object.assign({},k,{name:k.name+" (رضاعة)"});n.kids.push(rp?{p:kk,d:d+1,kids:[],lv:1}:mk(kk,d+1))})}n.lv=n.kids.length?n.kids.reduce((a,b)=>a+b.lv,0):1;return n};return mk(root,0)}
 async function awTreeCanvas(mode,c,hideF){
  const seen=new Set();let root,virt=false;
  if(mode==="all"){const rs=roots().filter(r=>r&&kids(r.code).length&&!(hideF&&r.sex==="F")).sort((a,b)=>descOf(b.code).length-descOf(a.code).length);
@@ -1436,11 +1454,12 @@ async function awTreeCanvas(mode,c,hideF){
    n.kids.forEach((k,i)=>{x.moveTo(mx2,ys2[i]);x.lineTo(cx0+S.xc[k.dd]-sg*S.cw[k.dd]/2,ys2[i])});x.stroke();n.kids.forEach(rec)};ns.forEach(rec)};
  linkSide(R,rR,sR);linkSide(Lf,rL,sL);
  const names=(ns,rs,S)=>{const rec=n=>{const X=cx0+S.xc[n.dd],Y=yOf(n,rs),f=n.p.sex==="F";x.textAlign="center";x.fillStyle=n.p.dead?"#6b7280":f?"#8a3a63":AWC.gd;x.font=`700 ${fs}px Tajawal,system-ui,sans-serif`;x.fillText(n.p.name,X,Y+fs*.34,S.cw[n.dd]);if(n.p.dead){const w0=Math.min(x.measureText(n.p.name).width,S.cw[n.dd]);x.fillStyle=f?"#ec4899":"#3b82f6";x.beginPath();x.arc(X+w0/2+9,Y+fs*.34-fs*.3,Math.max(4,fs*.2),0,7);x.fill()}
-   if(n.p.dead){x.fillStyle=AWC.mu;x.font=`400 ${Math.round(fs*.5)}px Tajawal,system-ui,sans-serif`;x.fillText("رحمه الله",X,Y+fs*.34+fs*.62)}n.kids.forEach(rec)};ns.forEach(rec)};
+   n.kids.forEach(rec)};ns.forEach(rec)};
  names(R,rR,sR);names(Lf,rL,sL);
  awRR(x,cx0-rootW/2,my-rootH/2,rootW,rootH,14);x.fillStyle="#eaf6ee";x.fill();x.strokeStyle=AWC.gr;x.lineWidth=3.2;x.stroke();
  x.textAlign="center";x.fillStyle=AWC.gd;x.font=`700 ${Math.round(fs*1.15)}px Tajawal,system-ui,sans-serif`;x.fillText(root.p.name,cx0,my+fs*.4,rootW-20);
  return{cv,name:virt?fname():root.p.name,lw:W}}
+let AWNS=true,AWUP=true,AWNK=false,AWDD=false;/* خيارات صورة «شجرة شخص»: إخفاء الإخوان / الأجداد الأعلى / أبناء الإخوان / المتوفين بلا ذرية */
 function awEgoTree(c){const u=P[c];if(!u)return null;
  const ml=q=>q.sex!=="F",mkn=(p,tag,kids)=>({p,tag:tag||"",kids:kids||[]}),seen=new Set([u.code]);
  let RM=null;try{RM=MILKOFF?null:milkRel(u)}catch(e){RM=null}
@@ -1455,23 +1474,23 @@ function awEgoTree(c){const u=P[c];if(!u)return null;
  const par=[P[u.father],P[u.mother]].filter(Boolean);par.forEach(q=>seen.add(q.code));
  const Rn=par.map(q=>anc(q,1));
  const S=[];
- sibsOf(u).forEach(s=>{if(seen.has(s.code))return;seen.add(s.code);
+ sibsOf(u).forEach(s=>{if(seen.has(s.code))return;seen.add(s.code);if(AWNS)return;
   const sf=u.father&&s.father===u.father,sm=u.mother&&s.mother===u.mother,suf=sf&&sm?"":sf?" لأب":" لأم";
   S.push(mkn(s,(ml(s)?"أخ":"أخت")+suf))});
  S.forEach(n=>{allKO(n.p).forEach(k=>{if(seen.has(k.code))return;seen.add(k.code);n.kids.push(mkn(k,(ml(k)?"ابن ":"ابنة ")+(ml(n.p)?"أخ":"أخت")))})});
- const dtree=(k,pp)=>{const n=mkn(k,pp&&k.father!==pp.code&&k.mother!==pp.code?(k.sex==="F"?"ابنة بالرضاعة":"ابن بالرضاعة"):"");seen.add(k.code);
-  kidsX(k).forEach(x=>{if(!seen.has(x.code))n.kids.push(dtree(x,k))});return n};
+ const dtree=(k,pp)=>{const ism=!!pp&&k.father!==pp.code&&k.mother!==pp.code,mm=ism&&!!(P[k.father]||P[k.mother]);const n=mkn(k,ism?(k.sex==="F"?"ابنة بالرضاعة":"ابن بالرضاعة"):"");if(mm)return n;seen.add(k.code);
+  kidsX(k).forEach(x=>{if(!seen.has(x.code)||(x.father!==k.code&&x.mother!==k.code&&(P[x.father]||P[x.mother])))n.kids.push(dtree(x,k))});return n};
  const Ot=allKO(u),xs={};Ot.forEach(O=>{const G=(O.father===u.code?O.mother:O.father)||"";(xs[G]??(xs[G]=[])).push(O)});
  const keys=Object.keys(xs);u.spouses.forEach(s=>{if(P[s]&&!keys.includes(s)&&!u.div.includes(s))keys.push(s)});
  keys.sort((a,b)=>{const ia=u.spouses.indexOf(a),ib=u.spouses.indexOf(b);return(ia<0?999:ia)-(ib<0?999:ib)});
  const D=[];
  keys.forEach(k=>{const sp=P[k],kk=(xs[k]||[]).filter(x=>!seen.has(x.code)).map(x=>dtree(x,u));
-  if(sp&&!seen.has(sp.code)){seen.add(sp.code);const dv=u.div.includes(k);D.push(mkn(sp,(sp.sex==="F"?"زوجة":"زوج")+(dv?" سابق"+(sp.sex==="F"?"ة":""):""),kk))}
+  if(sp&&!seen.has(sp.code)){seen.add(sp.code);const dv=u.div.includes(k);if(dv){if(kk.length)D.push(mkn({name:"زواج سابق",sex:"M",lab:1},"",kk))}else D.push(mkn(sp,(sp.sex==="F"?"زوجة":"زوج"),kk))}
   else if(keys.length===1||sp)D.push(...kk);
   else if(kk.length)D.push(mkn({name:"أبناء آخرون",sex:"M",lab:1},"",kk))});
  let MK=null;
  if(RM){const ch=[],add=(codes,tm,tf)=>(codes||[]).map(x=>P[x]).filter(q=>q&&!seen.has(q.code)).forEach(q=>{seen.add(q.code);ch.push(mkn(q,ml(q)?tm:tf))});
-  add(RM.fathers,"أب بالرضاعة","أم بالرضاعة");add(RM.M,"أب بالرضاعة","أم بالرضاعة");add(RM.sibs,"أخ بالرضاعة","أخت بالرضاعة");add(RM.ad,"أخ بالتبني","أخت بالتبني");
+  add(RM.fathers,"أب بالرضاعة","أم بالرضاعة");add(RM.M,"أب بالرضاعة","أم بالرضاعة");if(!AWNS){add(RM.sibs,"أخ بالرضاعة","أخت بالرضاعة");add(RM.ad,"أخ بالتبني","أخت بالتبني")}
   add(RM.ks,"ابن بالرضاعة","ابنة بالرضاعة");add(RM.gp,"جد بالرضاعة","جدة بالرضاعة");add(RM.am,"عم بالرضاعة","عمة بالرضاعة");add(RM.kh,"خال بالرضاعة","خالة بالرضاعة");
   add(RM.un3,"أخو أحد الأجداد","أخت أحد الأجداد");add(RM.nie,"ابن أخ/أخت بالرضاعة","ابنة أخ/أخت بالرضاعة");add(RM.gk,"حفيد بالرضاعة","حفيدة بالرضاعة");
   (RM.ex||[]).forEach(e=>add(e[1],e[0],e[0]));
@@ -1516,8 +1535,7 @@ async function awEgoCanvasFull(c){const T=awEgoTree(c);if(!T)return toast("اخ�
  const names=(ns,rs,S)=>{const rec=n=>{const X=cx0+S.xc[n.dd],Y=yOf(n,rs),f=n.p.sex==="F";x.textAlign="center";
   if(n.p.lab){x.fillStyle=AWC.mu;x.font=`700 ${Math.round(fs*.85)}px ${FF}`;x.fillText(n.p.name,X,Y+fs*.3,S.cw[n.dd])}
   else{x.fillStyle=n.p.dead?"#6b7280":f?"#8a3a63":AWC.gd;x.font=`700 ${fs}px ${FF}`;x.fillText(n.p.name,X,Y+fs*.34,S.cw[n.dd]);
-   if(n.p.dead){const w0=Math.min(x.measureText(n.p.name).width,S.cw[n.dd]);x.fillStyle=f?"#ec4899":"#3b82f6";x.beginPath();x.arc(X+w0/2+9,Y+fs*.34-fs*.3,Math.max(4,fs*.2),0,7);x.fill();
-    x.fillStyle=AWC.mu;x.font=`400 ${Math.round(fs*.5)}px ${FF}`;x.fillText("رحمه الله",X,Y+fs*.34+fs*.62)}
+   if(n.p.dead){const w0=Math.min(x.measureText(n.p.name).width,S.cw[n.dd]);x.fillStyle=f?"#ec4899":"#3b82f6";x.beginPath();x.arc(X+w0/2+9,Y+fs*.34-fs*.3,Math.max(4,fs*.2),0,7);x.fill()}
    if(n.tag){x.fillStyle=AWC.mu;x.font=`400 ${Math.round(fs*.5)}px ${FF}`;x.fillText(n.tag,X,Y-fs*.52,S.cw[n.dd])}}
   n.kids.forEach(rec);(n.ups||[]).forEach(rec)};ns.forEach(rec)};
  names(R,rR,sR);names(Lf,rL,sL);
@@ -1531,7 +1549,7 @@ async function awPosterCanvas(c,hideF){
  const seen=new Set([c]),root=awBuild(u,hideF,seen,allKids);
  if(!root.kids.length)return toast("ما لهذا الفرد أبناء مسجّلون"),null;
  await awFont();
- const FF="Tajawal,system-ui,sans-serif",PI=Math.PI,A0=-.07*PI,A1=1.07*PI;
+ const FF="Tajawal,system-ui,sans-serif",PI=Math.PI,A0=-.3*PI,A1=1.3*PI;
  const all=[];(function col(n){all.push(n);n.kids.forEach(col)})(root);
  const real=all.map(n=>n.p),N=all.length-1,maxD=Math.max(...all.map(n=>n.d));
  const cm=document.createElement("canvas").getContext("2d");cm.direction="rtl";
@@ -1563,13 +1581,13 @@ async function awPosterCanvas(c,hideF){
   const Rl2=Math.min(3600,Math.max(L0.R*1.3,780));for(const c of[2,1.75,1.5,1.3,1.15]){if(lay(fs,S1,c).R<=Rl2){S2=c;break}}}
  {const LF=lay(fs,S1,S2);medR=LF.mR;rad=LF.rd;Rmax=LF.R}
  const th=fs*1.75;
- const tw=Math.max(medR*1.35,Math.min(.04*Rmax,medR*1.6)),rows=Math.min(anc.length,26),secMin=Math.max(58,fs*2.2),secMax=Math.max(secMin,tw*1.5),rootZ=Math.max(150,tw*1.2);
+ const tw=.72*Math.max(medR*1.35,Math.min(.04*Rmax,medR*1.6)),rows=Math.min(anc.length,26),secMin=Math.max(58,fs*2.2),secMax=Math.max(secMin,tw*1.5),rootZ=Math.max(150,tw*1.2);
  /* الجذع أقسام: الفرد في الأعلى (الأصغر)، وكل جد أكبر من اللي فوقه، وأكبرها الجد الأقدم في الأسفل */
- const Ht0=Math.max(520,(rows+1)*secMin+rootZ+60,Rmax*.5),secH=Math.max(secMin,Math.min(secMax,(Ht0-rootZ)/(rows+1))),Ht=Math.max(Ht0,(rows+1)*secH+rootZ),rowH=secH;
+ const Ht0=Math.max(520,(rows+1)*secMin+rootZ+60,Rmax*.3),secH=Math.max(secMin,Math.min(secMax,(Ht0-rootZ)/(rows+1))),Ht=Math.max(Ht0,(rows+1)*secH+rootZ),rowH=secH;
  const secW=q=>tw*(1+1.1*(1-Math.exp(-q/3.5)));
  const W0=2*Rmax+520,kt=Math.max(1,Math.min(2.6,W0/1700)),W=Math.max(1500,Math.ceil(2*Rmax+300*kt));
- const HD=Math.round(300*kt),cy0=HD+Rmax+70*kt,cx=W/2,baseY=cy0+Ht,FT=Math.round(150*kt);
- const H=Math.ceil(Math.max(baseY+190*kt,cy0+Rmax*.45+130*kt)+FT),s=awScale(W,H);
+ const HD=Math.round(300*kt),Dc=Rmax*Math.sin(.3*PI)+th*.4,cyC=HD+Rmax+70*kt,cy0=cyC+Dc,cx=W/2,baseY=cy0+Ht,FT=Math.round(150*kt);
+ const H=Math.ceil(Math.max(baseY+190*kt,cy0+Rmax*.2+130*kt)+FT),s=awScale(W,H);
  const cv=document.createElement("canvas");cv.width=Math.ceil(W*s);cv.height=Math.ceil(H*s);
  const x=cv.getContext("2d");x.scale(s,s);x.direction="rtl";x.textBaseline="alphabetic";
  let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
@@ -1590,25 +1608,37 @@ async function awPosterCanvas(c,hideF){
   awRR(x,cx0+12*kt,cy1+12*kt,cw-24*kt,ch-24*kt,ch/2.6);x.strokeStyle="#c79a4a";x.lineWidth=2*kt;x.stroke();
   x.textAlign="center";x.fillStyle="#5a1f2b";x.font=`800 ${62*kt}px ${FF}`;x.fillText(/^\s*شجرة/.test(fname())?fname():"شجرة "+fname(),W/2,cy1+ch*.5,cw-120*kt);
   x.fillStyle="#7a5524";x.font=`700 ${30*kt}px ${FF}`;x.fillText("ذرية "+u.name,W/2,cy1+ch*.5+46*kt,cw-120*kt)}
- const pos=(r,a)=>[cx+r*Math.cos(a),cy0-r*Math.sin(a)];
+ const pos=(r,a)=>[cx+r*Math.cos(a),cyC-r*Math.sin(a)];
  /* الجذع والجذور */
  const hw=t=>{const y=t*Ht,sf=y/secH-.5,yE=(rows+1)*secH;let w;if(sf<=0)w=tw;else{const a=Math.min(rows,Math.floor(sf)),b=Math.min(rows,a+1),f=Math.min(1,sf-a);w=secW(a)*(1-f)+secW(b)*f}
   if(y>yE){const q=Math.min(1,(y-yE)/Math.max(1,Ht-yE));w=secW(rows)+tw*1.3*q*q}return w};
+  const Zt=Math.min(Dc*.42,tw*3.4),yT=cy0-Zt,thw=y=>{if(y>=cy0)return hw((y-cy0)/Ht);const v=Math.max(0,(y-yT)/Zt);return hw(0)*(.3+.7*Math.sin(v*PI/2))};
  {const g=x.createLinearGradient(cx-tw*2.8,0,cx+tw*2.8,0);g.addColorStop(0,"#4b1722");g.addColorStop(.5,"#85303f");g.addColorStop(1,"#4b1722");
   x.lineCap="round";x.strokeStyle="#4b1722";for(const sg of[-1,1])for(let i=0;i<4;i++){const ox=cx+sg*hw(1)*(.3+i*.28),ex=cx+sg*(hw(1)+tw*(.5+i*.75)),ey=baseY+(30+i*26)*kt;x.lineWidth=Math.max(8,tw*.32-i*tw*.06);x.beginPath();x.moveTo(ox,baseY-30*kt);x.bezierCurveTo(ox+sg*tw*.3,baseY+10*kt,ex-sg*tw*.4,ey,ex,ey);x.stroke()}
-  x.beginPath();x.moveTo(cx-hw(0),cy0);for(let t=0;t<=1.0001;t+=.02)x.lineTo(cx-hw(t),cy0+Ht*t);for(let t=1;t>=-.0001;t-=.02)x.lineTo(cx+hw(t),cy0+Ht*t);x.closePath();x.fillStyle=g;x.fill();x.strokeStyle="#33101a";x.lineWidth=4*kt;x.stroke();
+  x.beginPath();x.moveTo(cx-thw(yT),yT);for(let y=yT+Zt/14;y<cy0;y+=Zt/14)x.lineTo(cx-thw(y),y);for(let t=0;t<=1.0001;t+=.02)x.lineTo(cx-hw(t),cy0+Ht*t);for(let t=1;t>=-.0001;t-=.02)x.lineTo(cx+hw(t),cy0+Ht*t);for(let y=cy0-Zt/14;y>=yT;y-=Zt/14)x.lineTo(cx+thw(y),y);x.closePath();x.fillStyle=g;x.fill();x.strokeStyle="#33101a";x.lineWidth=4*kt;x.stroke();
   x.strokeStyle="rgba(30,8,14,.28)";x.lineWidth=2*kt;for(let i=-3;i<=3;i++){if(!i)continue;x.beginPath();for(let t=0;t<=1.0001;t+=.05){const px=cx+i*hw(t)*.27+Math.sin(t*9+i)*tw*.03;t?x.lineTo(px,cy0+Ht*t):x.moveTo(px,cy0)}x.stroke()}}
  /* الأغصان */
  const bw=d=>Math.max(2,fs*.72*Math.pow(.74,d-1)*(kt>1.4?1.15:1));
  /* الأغصان: تخرج من الجذع بنفس سماكته ثم تصغر شيئاً فشيئاً مع كل جيل حتى تصير خطاً رفيعاً */
- {const WT=d=>Math.max(2.4,1.75*tw*Math.pow(.27,d));
+ /* تزيين الأغصان: أوراق خضراء صغيرة ورفيعة على طول الغصن (أصغر وأنحف من ورقة الاسم) */
+  const gl=["#5f9e3c","#74b043","#86c04d","#4f8c37"],dRnd=(a,b)=>{const v=Math.sin(a*127.1+b*311.7)*43758.5453;return v-Math.floor(v)};
+  const dleaf=(px,py,ang,L,Wd,fill)=>{x.save();x.translate(px,py);x.rotate(ang);x.beginPath();x.moveTo(0,0);x.quadraticCurveTo(L*.45,-Wd,L,0);x.quadraticCurveTo(L*.45,Wd,0,0);x.closePath();x.fillStyle=fill;x.fill();x.strokeStyle="rgba(30,60,20,.5)";x.lineWidth=Math.max(1,kt);x.stroke();x.beginPath();x.moveTo(L*.06,0);x.lineTo(L*.86,0);x.strokeStyle="rgba(255,255,255,.3)";x.lineWidth=Math.max(.8,kt*.8);x.stroke();x.restore()};
+  const deco=(X0,Y0,c1x,c1y,c2x,c2y,X1,Y1,key)=>{const len=Math.hypot(X1-X0,Y1-Y0)*1.1,step=th*1.05;let ns=Math.min(7,Math.floor(len/step));if(ns<1)return;const L0=Math.max(22*kt,th*.56);
+   const at=(t,k)=>{const m=1-t,px=m*m*m*X0+3*m*m*t*c1x+3*m*t*t*c2x+t*t*t*X1,py=m*m*m*Y0+3*m*m*t*c1y+3*m*t*t*c2y+t*t*t*Y1,dx=3*m*m*(c1x-X0)+6*m*t*(c2x-c1x)+3*t*t*(X1-c2x),dy=3*m*m*(c1y-Y0)+6*m*t*(c2y-c1y)+3*t*t*(Y1-c2y);return[px,py,Math.atan2(dy,dx)]};
+   const put=(t,side,k)=>{const[px,py,ba]=at(t,k),r1=dRnd(key,k),r2=dRnd(k,key+5),L=L0*(.8+.4*r1);dleaf(px,py,ba+side*(.65+.5*r2),L,L*.36,gl[(k+key)%4])};
+   for(let i=0;i<ns;i++){const t=.16+.68*(i+.5)/ns,sd=(i+key)%2?1:-1;put(t,sd,i*2);if(i%2===0||ns<3)put(t,-sd,i*2+1)}
+   put(.9,1,90);put(.9,-1,91)};
+  {const K1b=Math.max(1,root.kids.length),WT1=Math.max(.24*tw,Math.min(.8*tw,1.0*tw/Math.sqrt(K1b))),WT=d=>Math.max(2,WT1*Math.pow(.4,d));
   const taper=(X0,Y0,c1x,c1y,c2x,c2y,X1,Y1,w0,w1)=>{const NN=26,Lp=[],Rp=[];for(let i=0;i<=NN;i++){const t=i/NN,m=1-t,px=m*m*m*X0+3*m*m*t*c1x+3*m*t*t*c2x+t*t*t*X1,py=m*m*m*Y0+3*m*m*t*c1y+3*m*t*t*c2y+t*t*t*Y1,
     dx=3*m*m*(c1x-X0)+6*m*t*(c2x-c1x)+3*t*t*(X1-c2x),dy=3*m*m*(c1y-Y0)+6*m*t*(c2y-c1y)+3*t*t*(Y1-c2y),l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,w=(w0+(w1-w0)*(t*t*(3-2*t)))/2;
     Lp.push([px+nx*w,py+ny*w]);Rp.push([px-nx*w,py-ny*w])}
    x.beginPath();Lp.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));for(let i=NN;i>=0;i--)x.lineTo(Rp[i][0],Rp[i][1]);x.closePath();x.fill()};
-  const br=(n,pr,pa)=>{const r=n.r,[X0,Y0]=pos(pr,pa),[X1,Y1]=pos(r,n.a),rm=pr+(r-pr)*.5,[c1x,c1y]=pos(rm,pa),[c2x,c2y]=pos(rm,n.a);
-   const w0=WT(n.d-1),w1=n.kids.length?WT(n.d):Math.max(2.4,Math.min(WT(n.d),th*(n.sc||1)*.3));
-   x.fillStyle=n.d%2?"#6d2a44":"#7b3550";taper(X0,Y0,c1x,c1y,c2x,c2y,X1,Y1,w0,Math.min(w0,w1));n.kids.forEach(k=>br(k,r,n.a))};
+  const br=(n,pr,pa)=>{const r=n.r,[X1,Y1]=pos(r,n.a);let X0,Y0,c1x,c1y,c2x,c2y;
+  if(!pr){const sa=Math.sin(n.a),ca=Math.cos(n.a),u=Math.pow(Math.min(1,Math.max(0,1-sa*.9)),1.15);Y0=yT+(cy0-.1*secH-yT)*u;X0=cx+Math.sign(ca||1)*thw(Y0)*.8*Math.min(1,Math.abs(ca)*1.6);
+   const up=Math.max(70*kt,(Y0-Y1)*.38);c1x=X0+(X1-X0)*.06;c1y=Y0-up;[c2x,c2y]=pos(r*.7,n.a)}
+  else{[X0,Y0]=pos(pr,pa);const da=n.a-pa;[c1x,c1y]=pos(pr+(r-pr)*.42,pa-da*.45);[c2x,c2y]=pos(pr+(r-pr)*.78,n.a+da*.3)}
+  const w0=WT(n.d-1),w1=n.kids.length?WT(n.d):Math.max(2.4,Math.min(WT(n.d),th*(n.sc||1)*.3));
+   x.fillStyle=n.d%2?"#6d2a44":"#7b3550";taper(X0,Y0,c1x,c1y,c2x,c2y,X1,Y1,w0,Math.min(w0,w1));deco(X0,Y0,c1x,c1y,c2x,c2y,X1,Y1,n.d*97+Math.round(X1+Y1));n.kids.forEach(k=>br(k,r,n.a))};
   root.kids.forEach(k=>br(k,0,PI/2))}
  /* الأوراق */
  const COL=["","#2ea6e6","#f3aa8c","#c8d332","#a6c43c"];
@@ -1632,23 +1662,22 @@ async function awPosterCanvas(c,hideF){
    mx=rr;ring++}
   x.fillStyle="#5a1f2b";x.font=`800 ${24*kt}px ${FF}`;x.textAlign="center";x.fillText(label,bx+dir*mx*.55,by-mx-cr-14*kt,cr*7)};
  /* غصن جانبي يخرج من الجذع عند صف الأب (للإخوة) أو الجد (للأعمام)، والأسماء أوراق عليه؛ وكل ما قل عددهم كبرت أوراقهم */
- const sideBr=(names,dir,ri,fill,tc,label)=>{if(!names.length)return;if(!rows)return cluster(names,dir,fill,tc,label);names=names.slice(0,30);
-  const nn=names.length,sf=nn===1?2.1:nn<=3?1.75:nn<=6?1.45:nn<=12?1.2:1,fz=fs*sf,thz=fz*1.75;
-  const idx=Math.min(ri,rows-1),yR=cy0+(idx+1.5)*secH,tR=Math.min(1,(yR-cy0)/Ht);
-  x.font=`700 ${fz}px ${FF}`;const ws=names.map(n=>x.measureText(n).width+fz*1.3);
-  const S=[cx+dir*(hw(tR)-4*kt),yR],Lh=130*kt,Ey=yR+Math.min(150*kt,Ht*.14),tE=Math.min(1,(Ey-cy0)/Ht),Ex=cx+dir*(hw(tE)+Lh+60*kt);
-  const span=.6*PI,aC=-.2*PI,gap=thz*1.25,rings=[];let i=0,inner=54*kt;
-  while(i<names.length&&rings.length<9){let cnt=1;const rem=names.length-i;
-   while(cnt<rem){const l2=Math.max(...ws.slice(i,i+cnt+1)),r2=inner+l2/2;if(Math.floor(r2*span/gap)>=cnt+1)cnt++;else break}
-   const lk=Math.max(...ws.slice(i,i+cnt)),r=inner+lk/2;rings.push({r,i,cnt});inner=r+lk/2+10*kt;i+=cnt}
-  const sh=a=>dir===1?a:PI-a;
-  const c1=[S[0]+dir*Lh*.8,S[1]],c2=[Ex,Ey-(Ey-S[1])*.55];
-  x.lineCap="round";x.strokeStyle="#6d2a44";x.lineWidth=Math.max(9*kt,tw*.2);x.beginPath();x.moveTo(S[0],S[1]);x.bezierCurveTo(c1[0],c1[1],c2[0],c2[1],Ex,Ey);x.stroke();
-  rings.forEach(rg=>{for(let j=0;j<rg.cnt;j++){const k=rg.i+j,a0=aC+(rg.cnt===1?0:(j/(rg.cnt-1)-.5)*span),a=sh(a0),X=Ex+rg.r*Math.cos(a),Y=Ey-rg.r*Math.sin(a);
-    x.strokeStyle="#6d2a44";x.lineWidth=Math.max(3*kt,bw(2)*.9);x.beginPath();x.moveTo(Ex,Ey);x.lineTo(X,Y);x.stroke();
-    const len=ws[k]+fz*.4,hh=thz/2;let ra=-a;
-    x.save();x.translate(X,Y);x.rotate(ra);x.beginPath();x.moveTo(-len/2,0);x.quadraticCurveTo(-len*.1,-hh*1.95,len/2,0);x.quadraticCurveTo(-len*.1,hh*1.95,-len/2,0);x.closePath();x.fillStyle=fill;x.fill();x.strokeStyle="rgba(60,50,10,.45)";x.lineWidth=1.2;x.stroke();x.restore();
-    x.save();x.translate(X,Y);if(Math.cos(ra)<0)ra+=PI;x.rotate(ra);x.font=`700 ${fz}px ${FF}`;x.textAlign="center";x.fillStyle=tc;x.fillText(names[k],0,fz*.33,ws[k]);x.restore()}})};
+ const tpr=(X0,Y0,c1x,c1y,c2x,c2y,X1,Y1,w0,w1)=>{const NN=22,Lp=[],Rp=[];for(let i=0;i<=NN;i++){const t=i/NN,m=1-t,px=m*m*m*X0+3*m*m*t*c1x+3*m*t*t*c2x+t*t*t*X1,py=m*m*m*Y0+3*m*m*t*c1y+3*m*t*t*c2y+t*t*t*Y1,dx=3*m*m*(c1x-X0)+6*m*t*(c2x-c1x)+3*t*t*(X1-c2x),dy=3*m*m*(c1y-Y0)+6*m*t*(c2y-c1y)+3*t*t*(Y1-c2y),l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,w=(w0+(w1-w0)*(t*t*(3-2*t)))/2;Lp.push([px+nx*w,py+ny*w]);Rp.push([px-nx*w,py-ny*w])}x.beginPath();Lp.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));for(let i=NN;i>=0;i--)x.lineTo(Rp[i][0],Rp[i][1]);x.closePath();x.fill()};
+  const sideBr=(names,dir,ri,fill,tc,label)=>{if(!names.length)return;if(!rows)return cluster(names,dir,fill,tc,label);names=names.slice(0,30);
+  /* غصن جانبي واحد منحنٍ، والأوراق تخرج منه بالتناوب (أعلى / أسفل) بزاوية 45° — يتكيّف حجم الأوراق مع العدد */
+  const nn=names.length,PHI=.78,tL=.5,yL=cy0+Ht*tL,Sx=cx+dir*(hw(tL)-4*kt);let sf=.82,G;
+  for(let it=0;it<9;it++){const fz=fs*sf,thz=fz*1.75;x.font=`700 ${fz}px ${FF}`;const ws=names.map(n=>x.measureText(n).width+fz*1.3),lens=ws.map(w=>w+fz*.4),mx=Math.max(...lens),ds=thz*.78,L=ds*(nn+.6),hb=mx*Math.sin(PHI)+thz*.5*Math.cos(PHI);
+   G={fz,thz,ws,lens,L,hb};if((hw(tL)+L+mx*Math.cos(PHI)+70*kt<=W/2-50*kt&&yL-hb>=cy0+10*kt&&yL+.08*L+hb<=baseY-10*kt)||sf<=.5)break;sf*=.9}
+  const{fz,thz,ws,lens,L,hb}=G,m=(lx,ly)=>[Sx+dir*lx,yL+ly],P0=m(0,0),P1=m(L*.33,0),P2=m(L*.68,L*.03),P3=m(L,L*.06);
+  x.fillStyle="#6d2a44";tpr(P0[0],P0[1],P1[0],P1[1],P2[0],P2[1],P3[0],P3[1],Math.max(9*kt,tw*.17),Math.max(3*kt,tw*.04));
+  deco(P0[0],P0[1],P1[0],P1[1],P2[0],P2[1],P3[0],P3[1],41+ri*13);
+  const bz=t=>{const q=1-t,lx=3*q*q*t*(L*.33)+3*q*t*t*(L*.68)+t*t*t*L,ly=3*q*t*t*(L*.03)+t*t*t*(L*.06),dx=3*q*q*(L*.33)+6*q*t*(L*.35)+3*t*t*(L*.32),dy=6*q*t*(L*.03)+3*t*t*(L*.03);return[lx,ly,Math.atan2(dy,dx)]};
+  x.font=`700 ${fz}px ${FF}`;x.textAlign="center";
+  for(let i=0;i<nn;i++){const t=(i+.6)/(nn+.6),[bx,by,ang]=bz(t),up=i%2===0,al=ang+(up?-PHI:PHI),st=7*kt,len=lens[i],hh=thz/2,
+    ex=bx+(st+len/2)*Math.cos(al),ey=by+(st+len/2)*Math.sin(al),bs=m(bx,by),X=m(ex,ey)[0],Y=m(ex,ey)[1],ra0=dir===1?al:PI-al,tw2=m(bx+st*Math.cos(al),by+st*Math.sin(al));
+   x.strokeStyle="#6d2a44";x.lineCap="round";x.lineWidth=Math.max(2.4*kt,bw(2)*.65);x.beginPath();x.moveTo(bs[0],bs[1]);x.lineTo(tw2[0],tw2[1]);x.stroke();
+   let ra=ra0;x.save();x.translate(X,Y);x.rotate(ra);x.beginPath();x.moveTo(-len/2,0);x.quadraticCurveTo(-len*.1,-hh*1.95,len/2,0);x.quadraticCurveTo(-len*.1,hh*1.95,-len/2,0);x.closePath();x.fillStyle=fill;x.fill();x.strokeStyle="rgba(60,50,10,.45)";x.lineWidth=1.2;x.stroke();x.restore();
+   x.save();x.translate(X,Y);if(Math.cos(ra)<0)ra+=PI;x.rotate(ra);x.font=`700 ${fz}px ${FF}`;x.textAlign="center";x.fillStyle=tc;x.fillText(names[i],0,fz*.33,ws[i]);x.restore()}};
  {const f=u.father?P[u.father]:null,sb=sibsOf(u).filter(q=>!hideF||q.sex!=="F").map(q=>q.name),un=f?sibsOf(f).filter(q=>!hideF||q.sex!=="F").map(q=>q.name):[];
   sideBr(sb,1,0,"#2aa198","#10201e","إخوة "+u.name);sideBr(un,-1,1,"#9a5a3c","#fff7e6","أعمامه وعمّاته")}
  /* شريط الاسم الكامل عند الجذور */
@@ -1667,27 +1696,28 @@ function awSheet(){cl();let m="";try{m=localStorage.getItem("meP")||""}catch(e){
 function posterSheet(){cl();let m="";try{m=localStorage.getItem("meP")||""}catch(e){}AWP=[m,typeof ME!=="undefined"?ME:"",egoOf,sel].find(c=>c&&P[c])||defEgo();AWM="poster";
  scr("تصدير الشجرة إلى لوحة",awBody(),'<button class="btn" onclick="awGo()">🖼️ إنشاء اللوحة</button>')}
 function awBody(){const o=(v,t,d)=>`<label class="opt" style="align-items:flex-start"><input type="radio" name="awm" value="${v}"${AWM===v?" checked":""} onchange="awMode('${v}')"><span style="flex:1"><b>${t}</b><div class="mu" style="font-size:12.5px;margin-top:2px">${d}</div></span></label>`;
- return`<div class="cd"><h3>${AWM==="poster"?"محتوى اللوحة":"محتوى الصورة"}</h3>${AWM==="poster"?o("poster","لوحة (شجرة مزخرفة)","الفرد في رأس الجذع وأجداده داخل الجذع، وذريته أوراق على أغصان شجرة كبيرة بإطار مزخرف، مناسبة للطباعة والتعليق"):o("ego","شجرة شخص","الشخص في الوسط: أجداده وأعمامه وأخواله على جهة، وإخوانه وزوجه وأبناؤه وأحفاده على الجهة الأخرى، والرضاعة في فرع خاص")+o("desc","فرد محدد وذريته","الفرد في الوسط وأبناؤه وأحفاده على الجانبين")}</div>
+ return`<div class="cd"><h3>${AWM==="poster"?"محتوى اللوحة":"محتوى الصورة"}</h3>${AWM==="poster"?o("poster","لوحة (شجرة مزخرفة)","الفرد في رأس الجذع وأجداده داخل الجذع، وذريته أوراق على أغصان شجرة كبيرة بإطار مزخرف، مناسبة للطباعة والتعليق"):o("ego","شجرة شخص","الأجداد والأعمام والأخوال في الأعلى، ثم الشخص وإخوانه في الوسط، وتحتهم أبناؤهم وأحفادهم، والرضاعة في أسفل الصورة")+o("desc","فرد محدد وذريته","الفرد في الوسط وأبناؤه وأحفاده على الجانبين")}</div>
  <div class="cd" id="awpk"><b>اختر الاسم</b><input id="awq" placeholder="ابحث بالاسم" oninput="awFind(this.value)" style="margin-top:8px"><div id="awl"></div><div id="awc" class="mu" style="margin-top:8px">${AWP?"المحدد: "+E(fullAll(AWP)):"لم يُختر أحد بعد"}</div></div>
  <div class="cd" id="awhf"${AWM==="ego"?" hidden":""}><label class="opt"><input type="checkbox" id="awf"${AWH?" checked":""} onchange="AWH=this.checked"><span><b>إخفاء الإناث</b><div class="mu" style="font-size:12.5px">تُستبعد الإناث من هذه الصورة فقط، ولا يتغير شيء في الشجرة.</div></span></label></div>
+ <div class="cd" id="awns"${AWM==="ego"?"":" hidden"}><h3>خيارات الشجرة</h3><label class="opt" style="align-items:flex-start"><input type="checkbox" id="awup"${AWUP?" checked":""} onchange="AWUP=this.checked"><span><b>إظهار الأجداد الأعلى</b><div class="mu" style="font-size:12.5px">جد وجدة أعلى (آباء الأجداد). إذا ألغيتها تقف الشجرة عند الأجداد.</div></span></label><label class="opt" style="align-items:flex-start"><input type="checkbox" id="awsb"${AWNS?"":" checked"} onchange="AWNS=!this.checked;if(AWNS){AWNK=false;const k=$('awnk');if(k)k.checked=false}"><span><b>إظهار إخوانه وأخواته</b><div class="mu" style="font-size:12.5px">بجانب الشخص في الصف نفسه.</div></span></label><label class="opt" style="align-items:flex-start"><input type="checkbox" id="awnk"${AWNK?" checked":""} onchange="AWNK=this.checked;if(AWNK){AWNS=false;const k=$('awsb');if(k)k.checked=true}"><span><b>إظهار أبناء إخوانه وأخواته</b><div class="mu" style="font-size:12.5px">أسماء أبناء الإخوان تحت كل واحد منهم (يُظهر الإخوان تلقائياً).</div></span></label><label class="opt" style="align-items:flex-start"><input type="checkbox" id="awdd"${AWDD?" checked":""} onchange="AWDD=this.checked"><span><b>إخفاء المتوفين الذين ليس لهم ذرية</b><div class="mu" style="font-size:12.5px">يبقى الآباء والأجداد، ويُستبعد من توفي ولم يترك أبناءً.</div></span></label></div>
  <div class="cd" id="awmk"${AWM==="desc"||AWM==="all"?"":" hidden"}><label class="opt"><input type="checkbox" id="awk"${AWK?" checked":""} onchange="AWK=this.checked"><span><b>إظهار أبناء الرضاعة</b><div class="mu" style="font-size:12.5px">يظهرون بجانب الأبناء بعلامة (رضاعة)، مثل ما يظهرون في الشجرة داخل التطبيق.</div></span></label></div>`}
 function awZ(k){const im=$("awimg"),bx=$("awbox");if(!im)return;const cur=parseFloat(im.style.width)||100;
  let fx=.5,fy=.5;if(bx){const a=im.getBoundingClientRect(),b=bx.getBoundingClientRect();if(a.width&&a.height){fx=(b.left+b.width/2-a.left)/a.width;fy=(b.top+b.height/2-a.top)/a.height}}
  im.style.width=(k?Math.max(100,Math.min(900,cur*k)):100)+"%";
  if(bx){const a=im.getBoundingClientRect(),b=bx.getBoundingClientRect();bx.scrollLeft+=(a.left+fx*a.width)-(b.left+b.width/2);bx.scrollTop+=(a.top+fy*a.height)-(b.top+b.height/2)}}
-function awMode(v){AWM=v;const a=$("awpk"),b=$("awhf"),c=$("awmk");if(a)a.hidden=v==="all";if(b)b.hidden=v==="ego";if(c)c.hidden=!(v==="desc"||v==="all")}
-const fullAll=c=>{let n=[],p=P[c],i=0;const sn=new Set();while(p&&i++<100&&!sn.has(p)){sn.add(p);n.push(p.name);const f=P[p.father||p.mother];n.push(f?(bin?(p.sex==="F"?"بنت":"بن"):""):null);p=f}const fx=inh(c,"clan"),fy=inh(c,"lname")||famN();return n.filter(Boolean).join(" ")+(fx?" "+fx:"")+(fy?" "+fy:"")};
+function awMode(v){AWM=v;{const d=$("awns");if(d)d.hidden=v!=="ego"}const a=$("awpk"),b=$("awhf"),c=$("awmk");if(a)a.hidden=v==="all";if(b)b.hidden=v==="ego";if(c)c.hidden=!(v==="desc"||v==="all")}
+const fullAll=c=>{if(P[c]&&P[c].masked)return P[c].name;let n=[],p=P[c],i=0;const sn=new Set();while(p&&i++<100&&!sn.has(p)){sn.add(p);n.push(p.name);const f=P[p.father||p.mother];n.push(f?(bin?(p.sex==="F"?"بنت":"بن"):""):null);p=f}const fx=inh(c,"clan"),fy=inh(c,"lname")||famN();return n.filter(Boolean).join(" ")+(fx?" "+fx:"")+(fy?" "+fy:"")};
 function awFind(v){const e=$("awl");if(!e)return;v=(v||"").trim();if(!v){e.innerHTML="";return}
  const l=Object.values(P).filter(x=>NM(x,v)).sort(rk(v)).slice(0,40);
  e.innerHTML=l.map(x=>`<div class="li" onclick="awPick('${x.code}')"><span style="white-space:normal;word-break:break-word">${E(fullAll(x.code))}</span></div>`).join("")||'<div class="mu" style="padding:8px">لا نتائج</div>'}
 function awPick(c){AWP=c;$("awl").innerHTML="";$("awq").value="";$("awc").textContent="المحدد: "+fullAll(c)}
 async function awGo(){try{toast("جاري التجهيز…");if(AWM!=="all"&&!P[AWP])return toast("اختر الاسم أولاً");
- MILKOFF=AWM==="ego"?false:!AWK;let r;try{r=AWM==="ego"?await awEgoCanvasFull(AWP):AWM==="poster"?await awPosterCanvas(AWP,AWH):await awTreeCanvas(AWM,AWP,AWH)}finally{MILKOFF=false}if(!r)return;pgSet(65,"جاري ترميز الصورة");
+ MILKOFF=AWM==="ego"?false:!AWK;let r;try{r=AWM==="ego"?await awEgoCanvasFull(AWP):AWM==="poster"?await awPosterCanvas(AWP,AWH):await awTreeCanvas(AWM,AWP,AWH)}finally{MILKOFF=false}if(!r)return;awCv=r.cv;pgSet(65,"جاري ترميز الصورة");
  expBlob=await new Promise(o=>r.cv.toBlob(o,"image/png"));expName="شجرة-"+r.name+".png";pgSet(85,"جاري تجهيز المعاينة");
  let u="";try{u=r.cv.toDataURL("image/png")}catch(e){}
  if(!u||u.length<100){const t=document.createElement("canvas"),k=Math.min(1,1600/r.cv.width);t.width=Math.round(r.cv.width*k);t.height=Math.round(r.cv.height*k);t.getContext("2d").drawImage(r.cv,0,0,t.width,t.height);u=t.toDataURL("image/jpeg",.9)}
  const zw=100;
- scr("المعاينة",`<div class="row" style="margin:0 0 8px"><button class="btn o" onclick="awZ(1.4)">＋ تكبير</button><button class="btn o" onclick="awZ(.7)">－ تصغير</button><button class="btn o" onclick="awZ(0)">ملاءمة</button></div><div class="mu" style="font-size:12.5px;margin:0 4px 8px">هذه الصورة كاملة بكل الأفراد. اضغط ＋ تكبير لقراءة الأسماء ثم اسحب لتتحرك. إذا ما نزلت بزر الحفظ اضغط عليها مطولاً.</div><div id="awbox" style="overflow:auto;max-height:66vh;border-radius:12px;border:1px solid var(--ln);background:#fff"><img id="awimg" src="${u}" style="width:${zw}%;display:block" onerror="this.outerHTML='<div class=cd>تعذّر عرض المعاينة، لكن الصورة جاهزة: اضغط حفظ / مشاركة.</div>'"></div>`,'<button class="btn" onclick="expSave()">⬇ حفظ / مشاركة</button>')}catch(e){toast("ما قدرت أجهّز: "+(e.message||e))}}
+ scr("المعاينة",`<div class="row" style="margin:0 0 8px"><button class="btn o" onclick="awZ(1.4)">＋ تكبير</button><button class="btn o" onclick="awZ(.7)">－ تصغير</button><button class="btn o" onclick="awZ(0)">ملاءمة</button></div><div class="mu" style="font-size:12.5px;margin:0 4px 8px">هذه الصورة كاملة بكل الأفراد. اضغط ＋ تكبير لقراءة الأسماء ثم اسحب لتتحرك. إذا ما نزلت بزر الحفظ اضغط عليها مطولاً. واتساب يضغط الصور ويقلل دقتها، فللحفاظ على الدقة استخدم «إرسال كملف».</div><div id="awbox" style="overflow:auto;max-height:66vh;border-radius:12px;border:1px solid var(--ln);background:#fff"><img id="awimg" src="${u}" style="width:${zw}%;display:block" onerror="this.outerHTML='<div class=cd>تعذّر عرض المعاينة، لكن الصورة جاهزة: اضغط حفظ / مشاركة.</div>'"></div>`,'<button class="btn" onclick="expSave()">⬇ حفظ / مشاركة كصورة</button><button class="btn o" style="margin-top:8px" onclick="awFile(\'pdf\')">📎 إرسال كملف PDF (بدون ضغط)</button><button class="btn o" style="margin-top:8px" onclick="awFile(\'png\')">📎 إرسال الصورة كملف (PNG أصلي)</button>')}catch(e){toast("ما قدرت أجهّز: "+(e.message||e))}}
 
 /* ===== شكل إطار البطاقة ===== */
 function setShape(v){try{localStorage.setItem("shape",v)}catch(e){}document.body.className=document.body.className.replace(/\bsh-\w+/g,"").trim();if(v&&v!=="none")document.body.classList.add("sh-"+v)}
@@ -2479,16 +2509,16 @@ function bfSet(v){document.body.classList.toggle("bf-off",!!v);try{if(v)localSto
   return false}
  const errTxt=m=>/EMAIL_EXISTS/.test(m)?"هذا البريد مسجّل من قبل، اضغط دخول":/WEAK_PASSWORD/.test(m)?"كلمة السر ضعيفة (6 أحرف على الأقل)":/EMAIL_NOT_FOUND|INVALID_PASSWORD|INVALID_LOGIN|INVALID_EMAIL/.test(m)?"البريد أو كلمة السر غير صحيحة":/API_KEY|keyInvalid/i.test(m)?"مفتاح API غير صحيح":/TOO_MANY/.test(m)?"محاولات كثيرة، انتظر قليلًا":"تعذر الدخول: "+m;
  /* ===== بيانات دخول المشرف الثابتة: اكتب البريد وكلمة السر هنا مرة وحدة، والصفحة ما تطلب إلا مفتاح الـ API ===== */
- const AD_EMAIL="",AD_PASS="";
+ const AD_KEY="AIzaSyBRoEe1PQLz8RtpLyMiFTDIp5dFalJQcEo",AD_EMAIL="052332176@dana.com",AD_PASS="";
  window.admLogin=function(){
-  const FIX=!!(AD_EMAIL&&AD_PASS);
+  const FIX=!!(AD_EMAIL&&AD_PASS),PO=!!(AD_KEY&&AD_EMAIL&&!AD_PASS);
   sheet(`<h2>دخول المشرف<button class="ic" onclick="cl()">✕</button></h2><div class="cd">
-   ${ADK&&!FIX?"":`<div class="mu">مفتاح Web API (من إعدادات مشروع Firebase)</div><input id="ak" dir="ltr" placeholder="AIza..." autocomplete="off">`}
-   ${FIX?"":`<div class="mu" style="margin-top:8px">البريد</div><input id="ae" type="email" dir="ltr" value="${E(ADE)}" autocomplete="username">
-   <div class="mu" style="margin-top:8px">كلمة السر</div><input id="ap" type="password" dir="ltr" autocomplete="current-password">`}</div>
-   <button class="btn" onclick="admGo()">دخول</button>${FIX?"":`<button class="btn o" style="margin-top:8px" onclick="admGo(1)">إنشاء حساب مشرف جديد</button>
+   ${AD_KEY||(ADK&&!FIX)?"":`<div class="mu">مفتاح Web API (من إعدادات مشروع Firebase)</div><input id="ak" dir="ltr" placeholder="AIza..." autocomplete="off">`}
+   ${FIX?"":`${AD_EMAIL?"":`<div class="mu" style="margin-top:8px">البريد</div><input id="ae" type="email" dir="ltr" value="${E(ADE)}" autocomplete="username">`}
+   <div class="mu" style="margin-top:8px">كلمة السر</div><input id="ap" type="password" dir="ltr" autocomplete="current-password" onkeydown="if(event.key==='Enter')admGo()">`}</div>
+   <button class="btn" onclick="admGo()">دخول</button>${FIX||PO?"":`<button class="btn o" style="margin-top:8px" onclick="admGo(1)">إنشاء حساب مشرف جديد</button>
    <div class="mu" style="font-size:12px;margin:8px 4px">الحساب الجديد لا يصير مشرفًا حتى يفعّله مشرف قائم برقم حسابك. وأول حساب في الشجرة يصير المشرف الأول تلقائيًا.</div>`}`)};
- window.admGo=async function(isNew){const key=(g("ak")?g("ak").value:ADK).trim(),em=AD_EMAIL||(g("ae")?g("ae").value.trim():""),pw=AD_PASS||(g("ap")?g("ap").value:"");
+ window.admGo=async function(isNew){const key=(AD_KEY||(g("ak")?g("ak").value:ADK)).trim(),em=AD_EMAIL||(g("ae")?g("ae").value.trim():""),pw=AD_PASS||(g("ap")?g("ap").value:"");
   if(!key||!em||!pw){toast("اكتب المفتاح والبريد وكلمة السر");return}
   try{const r=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:"+(isNew?"signUp":"signInWithPassword")+"?key="+encodeURIComponent(key),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:em,password:pw,returnSecureToken:true})});
    const j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||"فشل");
@@ -3160,8 +3190,8 @@ async function pvGet(c,force){const k=PVC.d[c];if(k&&(!col||(!force&&Date.now()-
 async function pvPhoto(c,force){const k=PVC.p[c];if(k&&(!col||(!force&&Date.now()-k.t<60000)))return k.v;let v=await pvReq("GET","photos/"+c);if(typeof v!=="string"||!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(v))v=null;PVC.p[c]={t:Date.now(),v};return v}
 /* القيم الفعلية: إن لم يحفظ صاحب الحساب شيئاً بعد نستخدم القديم (الرجال: لمحارمهم إن كانت ظاهرة سابقاً وإلا مخفية) */
 function pvEff(p,pr){
- if(pr&&typeof pr==="object")return{phone:pr.phone||"",home:pr.home||"",mode:pr.mode==="mahram"?"mahram":"none",hid:Array.isArray(pr.hid)?pr.hid:[]};
- return{phone:p.phone||"",home:p.home||"",mode:p.chide?"none":"mahram",hid:[],legacy:1}}
+ if(pr&&typeof pr==="object")return{phone:pr.phone||"",home:pr.home||"",mode:pr.mode==="mahram"?"mahram":"none",hid:Array.isArray(pr.hid)?pr.hid:[],hp:!!pr.hp,hh:!!pr.hh,hf:!!pr.hf,sp:!!pr.sp,sh:!!pr.sh};
+ return{phone:p.phone||"",home:p.home||"",mode:p.chide?"none":"mahram",hid:[],legacy:1,sp:false,sh:false}}
 function pvMahramOf(o){const t=RAW||P,u=P;P=t;try{return MSK.mahramSet(t[o.code]||o)}finally{P=u}}
 function pvAllowed(o,v,d){
  if(!o||!v)return false;
@@ -3170,18 +3200,25 @@ function pvAllowed(o,v,d){
  if(mode!=="mahram")return false;
  if((d.hid||[]).includes(v))return false;
  try{return pvMahramOf(o).has(v)}catch(e){return false}}
+/* k: p=الجوال، h=الموقع، f=الصورة. «إظهار للجميع» = لكل من يشاركه الجنس حتى لو لم يكن محرماً. الصورة للمحارم فقط */
+function pvSee(o,v,d,k){if(!o||!v)return false;if(o.code===v)return true;const w=P[v];
+ if(w&&w.sex===o.sex&&((k==="p"&&d.sp)||(k==="h"&&d.sh)))return true;
+ if(!pvAllowed(o,v,d))return false;return !(k==="p"?d.hp:k==="h"?d.hh:d.hf)}
 const pvMap=h=>{h=(h||"").trim();if(!h)return"";const ur=/^https?:\/\//i.test(h)||/^(www\.|maps\.|goo\.gl|g\.page|maps\.app)/i.test(h);return{ur,u:ur?(/^https?:/i.test(h)?h:"https://"+h):"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(h)}};
-function pvSummary(p,d){
+function pvHidTxt(p,d){const a=[p.sex!=="F"&&d.hf?"الصورة":"",d.hp?"الجوال":"",d.hh?"الموقع":""].filter(Boolean),b=[d.sp?"الجوال":"",d.sh?"الموقع":""].filter(Boolean),sx=p.sex==="F"?"الإناث":"الذكور";return(a.length?"<br>🙈 مخفي عن الجميع: "+a.join("، "):"")+(b.length?"<br>👥 يظهر لكل "+sx+": "+b.join("، "):"")}
+function pvSummary(p,d){return pvSummary0(p,d)+pvHidTxt(p,d)}
+function pvSummary0(p,d){
  const n=d.hid.length,ex=n?" (عدا "+n+")":"";
  if(p.sex==="F")return"👥 تظهر لمحارمك المحدّدين"+ex;
  return d.mode==="mahram"?"👥 تظهر لمحارمك"+ex:"🔒 مخفية عن الجميع"}
 function pvBody(p,d,ph,own){
  let h="";
- if(ph)h+=`<img class="pvph" src="${ph}" alt="" onclick="pvZoom('${p.code}')">`;
- if(d.phone)h+=`<div style="margin-top:10px">📞 <span class="mu">رقم التواصل:</span> <a href="tel:${E(d.phone)}" dir="ltr" style="font-weight:700;color:inherit">${E(d.phone)}</a></div>`;
- const m=pvMap(d.home);
+ if(ph&&(own||!d.hf))h+=`<img class="pvph" src="${ph}" alt="" onclick="pvZoom('${p.code}')">`;
+ if(d.phone&&(own||!d.hp))h+=`<div style="margin-top:10px">📞 <span class="mu">رقم التواصل:</span> <a href="tel:${E(d.phone)}" dir="ltr" style="font-weight:700;color:inherit">${E(d.phone)}</a></div>`;
+ const m=(own||!d.hh)?pvMap(d.home):"",hx=!own&&!d.nohx&&(d.hp||d.hh||d.hf);
  if(m)h+=`<div style="margin-top:10px">📍 <span class="mu">موقع البيت</span>${m.ur?"":` · <b>${E(d.home)}</b>`}</div><a class="btn o" style="margin-top:8px" href="${E(m.u)}" target="_blank" rel="noopener">فتح الموقع في خرائط قوقل</a>`;
- if(!d.phone&&!m&&!ph)h+=`<div class="mu" style="margin-top:8px">${own?"لم تضف بياناتك بعد.":"لم يضف صاحب الحساب بياناته بعد."}</div>`;
+ if(hx)h+=`<div class="mu" style="margin-top:10px">🙈 أخفى صاحب الحساب: ${[p.sex!=="F"&&d.hf?"الصورة":"",d.hp?"الجوال":"",d.hh?"الموقع":""].filter(Boolean).join("، ")}</div>`;
+  if(!d.phone&&!m&&!ph&&!hx)h+=`<div class="mu" style="margin-top:8px">${own?"لم تضف بياناتك بعد.":"لم يضف صاحب الحساب بياناته بعد."}</div>`;
  if(own)h+=`<div class="pvn">${pvSummary(p,d)}${d.legacy?"<br>هذه إعدادات مبدئية، احفظ بياناتك لتثبيتها.":""}</div><button class="btn o" style="margin-top:10px" onclick="myData()">تعديل بياناتي وخصوصيتي</button>`;
  return h}
 async function pvFill(c){
@@ -3191,8 +3228,9 @@ async function pvFill(c){
   if(!ME)h='<div class="mu" style="margin-top:8px">🔒 اختر اسمك أولاً لعرض بيانات التواصل</div>';
   else{
    const d=pvEff(p,await pvGet(c,own));
-   if(!pvAllowed(p,ME,d))h='<div class="mu" style="margin-top:8px">🔒 '+(p.sex==="F"?"بيانات التواصل متاحة لمحارمها المصرّح لهم فقط":"صاحب الحساب لم يسمح بإظهار بياناته لك")+'</div>';
-   else{const ph=p.sex==="F"?null:await pvPhoto(c,own).catch(()=>null);h=pvBody(p,d,ph,own)}}
+   const al=pvAllowed(p,ME,d),sP=pvSee(p,ME,d,"p"),sH=pvSee(p,ME,d,"h"),sF=pvSee(p,ME,d,"f");
+   if(!al&&!sP&&!sH)h='<div class="mu" style="margin-top:8px">🔒 '+(p.sex==="F"?"بيانات التواصل متاحة لمحارمها المصرّح لهم فقط":"صاحب الحساب لم يسمح بإظهار بياناته لك")+'</div>';
+   else{const ph=(p.sex==="F"||!sF)?null:await pvPhoto(c,own).catch(()=>null);h=pvBody(p,own?d:{...d,hp:!sP,hh:!sH,hf:!sF,nohx:!al},ph,own)}}
  }catch(e){h='<div class="mu" style="margin-top:8px">تعذر تحميل بيانات التواصل</div>'}
  document.querySelectorAll('.cc[data-c="'+c+'"]').forEach(e=>{e.innerHTML="<b>بيانات التواصل</b>"+h})}
 function pvZoom(c){const v=PVC.p[c]&&PVC.p[c].v;if(!v)return;const d=document.createElement("div");d.id="pvz";d.style.cssText="position:fixed;inset:0;z-index:300;background:#000d;display:grid;place-items:center";d.onclick=()=>d.remove();const i=document.createElement("img");i.src=v;i.style.cssText="max-width:92%;max-height:86%;border-radius:14px";d.appendChild(i);document.body.appendChild(d)}
@@ -3207,13 +3245,14 @@ async function myData(){
  if(!ME||!P[ME])return toast("اختر اسمك أولاً من شاشة الدخول");
  const p=P[ME],F=p.sex==="F";let pr,ph=null;
  try{pr=await pvGet(ME,true);if(!F)ph=await pvPhoto(ME,true)}catch(e){return toast("تعذر تحميل بياناتك: "+(e.message||e))}
- const d=pvEff(p,pr),ms=pvMahrams();MYPH=undefined;
+ const d=pvEff(p,pr),ms=pvMahrams().filter(x=>!x.dead);MYPH=undefined;
  const list=ms.length?ms.map(x=>{let rl="";try{rl=relTxt(ME,x.code)}catch(e){}return`<label class="opt"><input type="checkbox" class="pvc" value="${x.code}"${d.hid.includes(x.code)?"":" checked"}><span>${E(full(x.code))}${rl?`<br><small class="mu">${E(rl)}</small>`:""}</span></label>`}).join(""):'<div class="mu" style="padding:8px 2px">لا يوجد محارم مسجّلون لك في الشجرة حالياً.</div>';
  const lstBox=`<div id="pvlb"${!F&&d.mode!=="mahram"?" hidden":""}><div class="mu" style="margin-top:10px">${F?"اختاري من يرى جوالك وموقعك من محارمك. الجميع محدّدون، أزيلي العلامة عمّن لا تريدين ظهورها له.":"الجميع من محارمك محدّدون، أزل العلامة عمّن لا تريد ظهورها له."}</div>${ms.length?'<div class="pvs"><button type="button" onclick="pvAll(1)">تحديد الكل</button><button type="button" onclick="pvAll(0)">إلغاء الكل</button></div>':""}<div class="pvl">${list}</div></div>`;
  const photoBox=F?"":`<div class="cd"><b>الصورة الشخصية</b><div id="pvpw"></div><div class="row"><button class="btn o" type="button" onclick="$('pvf').click()">اختيار صورة</button><button class="btn o" type="button" onclick="pvPhotoRm()">حذف الصورة</button></div><input id="pvf" type="file" accept="image/*" hidden onchange="pvPick(this)"></div>`;
  const privBox=F?`<div class="cd"><b>الخصوصية</b><div class="mu" style="margin-top:6px;line-height:1.8">جوالك وموقعك يظهران لمحارمك فقط، ولا يراهما أي أحد غيرهم.</div>${lstBox}</div>`
   :`<div class="cd"><b>الخصوصية</b><div class="mu" style="margin-top:6px">من يرى صورتك وجوالك وموقعك؟</div><label class="opt"><input type="radio" name="pvmode" value="none" onchange="pvMode()"${d.mode==="mahram"?"":" checked"}><span>لا تظهر لأحد<br><small class="mu">أنت فقط تراها</small></span></label><label class="opt"><input type="radio" name="pvmode" value="mahram" onchange="pvMode()"${d.mode==="mahram"?" checked":""}><span>تظهر لمحارمي فقط<br><small class="mu">ويمكنك استثناء من تشاء منهم</small></span></label>${lstBox}</div>`;
- scr("بياناتي وخصوصيتي",`<div class="cd hl" style="line-height:1.8">أنت فقط من يضيف ويعدّل ${F?"جوالك وموقعك":"صورتك وجوالك وموقعك"}، ولا يستطيع أحد غيرك إضافتها.</div>${photoBox}<div class="cd"><b>بيانات التواصل</b><label>رقم الجوال</label><input id="pvp" type="tel" dir="ltr" placeholder="+966…" value="${E(d.phone)}"><label>موقع البيت على خرائط قوقل</label><input id="pvh" placeholder="الصق رابط خرائط قوقل أو اكتب وصف الموقع" value="${E(d.home)}"></div>${privBox}`,`<button class="btn" onclick="pvSave()">حفظ</button>`);
+ const sx=F?"الإناث":"الذكور",oldH=[!F&&d.hf?"الصورة":"",d.hp?"الجوال":"",d.hh?"الموقع":""].filter(Boolean),hideBox=`<div class="cd"><b>إظهار للجميع</b><div class="cd hl" style="margin:8px 0 6px;line-height:1.9">⚠️ تنويه: عند تفعيل الإظهار يظهر ${F?"جوالك وموقعك":"رقمك وموقعك"} لكل ${sx} في العائلة فقط، حتى لو لم يكونوا من محارمك. مثال: ${F?"إذا فعّلتِ «إظهار رقم الجوال للجميع» يظهر رقمك لكل الإناث":"إذا فعّلت «إظهار رقم الجوال للجميع» يظهر رقمك لكل الذكور"} وليس للجنس الآخر، أما المحارم فيبقون حسب اختيارك أعلاه.</div>${F?"":`<label class="opt" onclick="event.preventDefault();toast('الصور تظهر للمحارم فقط')"><input type="checkbox" id="pvhf" disabled><span>إظهار الصورة للجميع <b style="margin-inline-start:6px;padding:1px 10px;border-radius:99px;background:#6b728033;font-size:12px">مغلق 🔒</b><br><small class="mu">الصور تظهر للمحارم فقط</small></span></label>`}<label class="opt"><input type="checkbox" id="pvsp"${d.sp?" checked":""}><span>إظهار رقم الجوال للجميع<br><small class="mu">لكل ${sx}</small></span></label><label class="opt"><input type="checkbox" id="pvsh"${d.sh?" checked":""}><span>إظهار العنوان (موقع البيت) للجميع<br><small class="mu">لكل ${sx}</small></span></label>${oldH.length?`<div class="mu" style="margin-top:8px;line-height:1.8">🙈 لديك إخفاء سابق مفعّل عن الجميع (${oldH.join("، ")}). تفعيل الإظهار أعلاه يلغيه للجوال والموقع.</div>`:""}</div>`;
+  scr("بياناتي وخصوصيتي",`<div class="cd hl" style="line-height:1.8">أنت فقط من يضيف ويعدّل ${F?"جوالك وموقعك":"صورتك وجوالك وموقعك"}، ولا يستطيع أحد غيرك إضافتها.</div>${photoBox}<div class="cd"><b>بيانات التواصل</b><label>رقم الجوال</label><input id="pvp" type="tel" dir="ltr" placeholder="+966…" value="${E(d.phone)}"><label>موقع البيت على خرائط قوقل</label><input id="pvh" placeholder="الصق رابط خرائط قوقل أو اكتب وصف الموقع" value="${E(d.home)}"></div>${privBox}${hideBox}`,`<button class="btn" onclick="pvSave()">حفظ</button>`);
  if(!F)pvPrev(ph)}
 function pvMode(){const r=document.querySelector("input[name=pvmode]:checked"),b=$("pvlb");if(b)b.hidden=!r||r.value!=="mahram"}
 function pvAll(v){document.querySelectorAll(".pvc").forEach(x=>x.checked=!!v)}
@@ -3238,8 +3277,8 @@ function pvPick(inp){
  fr.readAsDataURL(f)}
 async function pvSave(){
  const p=P[ME];if(!p)return;const F=p.sex==="F";
- const r=document.querySelector("input[name=pvmode]:checked");
- const o={phone:$("pvp").value.trim(),home:$("pvh").value.trim(),mode:F?"mahram":(r&&r.value==="mahram"?"mahram":"none"),hid:[...document.querySelectorAll(".pvc")].filter(x=>!x.checked).map(x=>x.value),t:Date.now()};
+ const r=document.querySelector("input[name=pvmode]:checked");const OLD=(PVC.d[ME]&&PVC.d[ME].v)||{},SP=!!($("pvsp")&&$("pvsp").checked),SH=!!($("pvsh")&&$("pvsh").checked);
+ const o={phone:$("pvp").value.trim(),home:$("pvh").value.trim(),mode:F?"mahram":(r&&r.value==="mahram"?"mahram":"none"),hid:[...document.querySelectorAll(".pvc")].filter(x=>!x.checked).map(x=>x.value),sp:SP,sh:SH,hp:SP?false:!!OLD.hp,hh:SH?false:!!OLD.hh,hf:F?false:!!OLD.hf,t:Date.now()};
  try{
   await pvReq("PUT","private/"+ME,o);PVC.d[ME]={t:Date.now(),v:o};
   if(!F&&MYPH!==undefined){
@@ -3275,14 +3314,15 @@ const pf=async(m,p,b,ka)=>{const r=await fetch(PU(p),{method:m,headers:b!==undef
 let PID="";try{PID=localStorage.getItem("pid")||""}catch(e){}
 if(!PID){PID="d"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);try{localStorage.setItem("pid",PID)}catch(e){}}
 const SV={".sv":"timestamp"};
-let SK=0,started=false,PRES=null,PERR="",PO=null;
+let SK=0,started=false,PRES=null,PERR="",PO=null,SEC=false,CUR=null,TAPS=[];
 const dev=()=>{const u=navigator.userAgent||"";return/iPhone/.test(u)?"آيفون":/iPad/.test(u)?"آيباد":/Android/.test(u)?"أندرويد":/Windows/.test(u)?"ويندوز":/Mac/.test(u)?"ماك":"جهاز"};
 const nm=()=>{try{return ME&&(RAW||P)[ME]?fullRaw(ME):""}catch(e){return""}};
 async function beat(first){
  try{
   const b={t:SV,o:null,n:nm(),c:(typeof ME!=="undefined"&&ME)||"",d:dev()};
-  if(first){let old=null;try{old=await pf("GET","presence/"+PID)}catch(e){}b.v=((old&&old.v)||0)+1;b.f=(old&&old.f)||SV}
+  if(first){let old=null;try{old=await pf("GET","presence/"+PID)}catch(e){}b.v=((old&&old.v)||0)+1;b.f=(old&&old.f)||SV;Object.defineProperty(b,"__old",{value:old,enumerable:false})}
   await pf("PATCH","presence/"+PID,b);
+  if(first&&b.v){try{const lg={};lg["h/"+Date.now().toString(36)]=SV;const o2=b.__old;if(o2&&o2.h){const ks=Object.keys(o2.h).sort((x,y)=>(o2.h[x]||0)-(o2.h[y]||0));ks.slice(0,Math.max(0,ks.length-39)).forEach(z=>lg["h/"+z]=null)}await pf("PATCH","presence/"+PID,lg)}catch(e){}}
   if(first||Math.random()<.1){const t=await pf("GET","presence/"+PID+"/t");if(typeof t==="number")SK=t-Date.now()}
   PERR=""
  }catch(e){PERR=e.message||"خطأ"}
@@ -3291,37 +3331,494 @@ const off=()=>{try{pf("PATCH","presence/"+PID,{o:1},1).catch(()=>{})}catch(e){}}
 async function load(){
  try{
   const v=(await pf("GET","presence"))||{},now=Date.now()+SK,G={};
-  Object.entries(v).forEach(([id,r])=>{if(!r||typeof r!=="object")return;const k=r.c?"c:"+r.c:"d:"+id,on=!r.o&&typeof r.t==="number"&&now-r.t<75000;let g=G[k];if(!g)g=G[k]={n:"",t:0,v:0,on:false,d:new Set};if(r.n&&(!g.n||(r.t||0)>=g.t))g.n=r.n;g.t=Math.max(g.t,r.t||0);g.v+=r.v||1;g.on=g.on||on;if(r.d)g.d.add(r.d)});
+  Object.entries(v).forEach(([id,r])=>{if(!r||typeof r!=="object")return;const k=r.c?"c:"+r.c:"d:"+id,on=!r.o&&typeof r.t==="number"&&now-r.t<75000;let g=G[k];if(!g)g=G[k]={n:"",c:"",t:0,v:0,on:false,d:new Set,f:0,h:[]};if(typeof r.f==="number"&&(!g.f||r.f<g.f))g.f=r.f;if(r.h&&typeof r.h==="object")Object.values(r.h).forEach(z=>{if(typeof z==="number")g.h.push(z)});if(r.n&&(!g.n||(r.t||0)>=g.t))g.n=r.n;if(r.c)g.c=r.c;g.t=Math.max(g.t,r.t||0);g.v+=r.v||1;g.on=g.on||on;if(r.d)g.d.add(r.d)});
   PRES={list:Object.values(G).map(g=>({...g,d:[...g.d].join("، ")})),now};PERR=""
  }catch(e){PERR=e.message||"خطأ";PRES=null}
- document.querySelectorAll(".prn").forEach(e=>e.textContent=PRES?PRES.list.filter(x=>x.on).length:"–")
+ document.querySelectorAll(".prn").forEach(e=>e.textContent=PRES?PRES.list.filter(x=>x.on&&vis(x)).length:"–")
 }
 const ago=(t,now)=>{const m=Math.max(0,Math.round((now-t)/60000));if(m<1)return"الآن";if(m<60)return"قبل "+m+" دقيقة";const h=Math.round(m/60);if(h<24)return"قبل "+h+" ساعة";const d=Math.round(h/24);return d<30?"قبل "+d+" يوم":new Date(t).toLocaleDateString("ar")};
+/* اسم ثنائي: الاسم + الأب (+ القبيلة إن وُجدت) — من البيانات الأصلية غير المموّهة */
+function two(c){const u=P;try{P=RAW||P;const p=P[c];if(!p||p.masked)return null;const f=P[p.father||p.mother],fx=inh(c,"clan"),fy=inh(c,"lname")||famN();return[p.name,f&&(bin?(p.sex==="F"?"بنت":"بن"):""),f&&f.name,fx,fy].filter(Boolean).join(" ")}catch(e){return null}finally{P=u}}
+function nm2(x){const t=x.c?two(x.c):null;if(t)return t;return(x.n||"").split(/\s+/).filter(Boolean).slice(0,3).join(" ")}
+/* البنات لا يظهرن (ولا يُحسبن متصلين) إلا لمن دخل باسم أنثى */
+function vis(x){try{if(!x.c)return true;const R=RAW||P,q=R[x.c];if(!q||q.sex!=="F")return true;const m=ME&&R[ME];return!!(m&&m.sex==="F")}catch(e){return true}}
+const fd=t=>{try{return new Date(t).toLocaleString("ar",{dateStyle:"medium",timeStyle:"short"})}catch(e){return""}};
+const ct=v=>v>2?"دخل "+v+" مرات":v===2?"دخل مرتين":"دخل مرة واحدة";
 function html(){
  if(!PRES)return'<div class="cd mu">تعذّر تحميل الحضور'+(PERR?" ("+E(PERR)+")":"")+'.<br>تأكد أن قواعد Firebase تسمح بالقراءة والكتابة على العقدة presence.</div>';
- const L=PRES.list,on=L.filter(x=>x.on).sort((a,b)=>(a.n||"~").localeCompare(b.n||"~","ar")),all=L.slice().sort((a,b)=>b.t-a.t);
- const row=x=>'<div class="li"><span>'+(x.on?'<i class="pdot"></i>':"")+E(x.n||"زائر بدون اسم")+'<br><small class="mu">'+E(x.d||"")+(x.v>1?" · دخل "+x.v+" مرات":"")+'</small></span><small class="mu">'+(x.on?"متصل الآن":ago(x.t,PRES.now))+'</small></div>';
- return'<div class="mu" style="margin:6px 4px">متصلون الآن ('+on.length+')</div><div class="cd">'+(on.map(row).join("")||'<div class="mu">لا أحد</div>')+'</div><div class="mu" style="margin:12px 4px 6px">كل من دخل التطبيق ('+all.length+')</div><div class="cd">'+all.map(row).join("")+'</div>'
+ const L=PRES.list.filter(vis),on=L.filter(x=>x.on||(x.t&&PRES.now-x.t<36e5)).sort((a,b)=>(b.on-a.on)||(b.on?(nm2(a)||"~").localeCompare(nm2(b)||"~","ar"):b.t-a.t)),all=L.slice().sort((a,b)=>b.t-a.t);
+ const row=(x,det)=>'<div class="li"><span>'+(x.on?'<i class="pdot"></i>':"")+E(nm2(x)||"زائر بدون اسم")+(det?'<br><small class="mu">'+E(x.d||"")+(x.d?" · ":"")+ct(x.v)+'</small>'+(x.f?'<br><small class="mu">أول دخول: '+fd(x.f)+' · آخر ظهور: '+fd(x.t)+'</small>':"")+(x.h&&x.h.length?'<details style="margin-top:4px"><summary class="mu" style="cursor:pointer;font-size:12.5px">سجل الدخول ('+x.h.length+')</summary>'+x.h.slice().sort((a,b)=>b-a).slice(0,30).map(z=>'<div class="mu" style="font-size:12px">'+fd(z)+'</div>').join("")+'</details>':""):"")+'</span><small class="mu">'+(x.on?"متصل الآن":ago(x.t,PRES.now))+'</small></div>';
+ const n1=on.filter(x=>x.on).length,n2=on.length-n1;return'<div class="mu" style="margin:6px 4px">متصلون الآن ('+n1+')'+(n2?' · ظهروا خلال آخر ساعة ('+n2+')':"")+'</div><div class="cd">'+(on.map(x=>row(x,SEC)).join("")||'<div class="mu">لا أحد</div>')+'</div>'+(SEC?'<div class="mu" style="margin:12px 4px 6px">كل من دخل التطبيق ('+all.length+')</div><div class="cd">'+all.map(x=>row(x,1)).join("")+'</div>':"")
 }
+/* زر سري: 5 نقرات سريعة على عنوان الشاشة تُظهر/تُخفي «كل من دخل التطبيق» مع الأجهزة وعدد الدخول */
+document.addEventListener("click",e=>{const t=e.target&&e.target.closest&&e.target.closest("#scr .sh2")&&!e.target.closest("button");if(!t||!CUR||stk[stk.length-1]!==CUR)return;
+ const n=Date.now();TAPS.push(n);while(TAPS.length&&n-TAPS[0]>3000)TAPS.shift();
+ if(TAPS.length>=5){TAPS.length=0;SEC=!SEC;CUR.b=html();drawScr()}});
 window.presOpen=async function(){
- cl();scr("المتصلون والزوار",'<div class="cd mu">جارٍ التحميل…</div>');const s=stk[stk.length-1];
+ cl();scr("المتصلون والزوار",'<div class="cd mu">جارٍ التحميل…</div>');const s=stk[stk.length-1];SEC=false;TAPS.length=0;CUR=s;
  await load();s.b=html();if(stk[stk.length-1]===s)drawScr();
- clearInterval(PO);PO=setInterval(async()=>{if(stk[stk.length-1]!==s){clearInterval(PO);return}await load();s.b=html();if(stk[stk.length-1]===s)drawScr()},15000)
+ clearInterval(PO);PO=setInterval(async()=>{if(stk[stk.length-1]!==s){clearInterval(PO);return}await load();s.b=html();if(stk[stk.length-1]===s)drawScr()},60000)
 };
 function start(){if(started)return;started=true;beat(true);setInterval(()=>{if(document.hidden)return;beat();if(document.querySelector(".prn"))load()},30000)}
-document.addEventListener("visibilitychange",()=>{if(!started)return;document.hidden?off():beat()});
+let HID=0;document.addEventListener("visibilitychange",()=>{if(!started)return;if(document.hidden){HID=Date.now();off()}else beat(HID&&Date.now()-HID>18e5)});
 window.addEventListener("pagehide",()=>{if(started)off()});
 const wp=welPick;welPick=function(){const r=wp.apply(this,arguments);try{started?beat():start()}catch(e){}return r};
 const m2=menu;menu=function(){
  m2.apply(this,arguments);
  try{if(window.SHARE)return;const h2=document.querySelector("#sh .pn h2"),x=h2&&h2.querySelector("button.ic");if(!h2||!x||h2.querySelector(".prb"))return;
   const w=document.createElement("span");w.className="prw";const b=document.createElement("button");b.className="prb";b.setAttribute("aria-label","المتصلون الآن");b.onclick=()=>presOpen();
-  b.innerHTML='<i class="pdot"></i><b class="prn">'+(PRES?PRES.list.filter(z=>z.on).length:"…")+'</b><span>👥</span>';
+  b.innerHTML='<i class="pdot"></i><b class="prn">'+(PRES?PRES.list.filter(z=>z.on&&vis(z)).length:"…")+'</b><span>👥</span>';
   h2.insertBefore(w,x);w.appendChild(b);w.appendChild(x);load()}catch(e){}
 };
 let n0=0;const wt=setInterval(()=>{n0++;if((typeof loaded!=="undefined"&&loaded)||n0>30){clearInterval(wt);start()}},500);
 })();
 </script>
 
+<style id="tg-fix-css">
+/* وسم «ابنة/ابن بالرضاعة» وبقية الوسوم: فوق البطاقة المجاورة دايماً */
+.nd.tgd,.nd:has(>.tg2){z-index:6}
+.nd .tg2{z-index:7}
+</style>
+<script id="tg-fix">
+(function(){try{const e0=egoCard;egoCard=function(t){let h=e0.apply(this,arguments);try{if(t&&t.tag)h=String(h).replace('class="nd ','class="nd tgd ')}catch(e){}return h}}catch(e){}})();
+</script>
+<script id="tagfit-js">
+/* يمنع تراكب الوسم (جد / أخو الجد ...) على اسم البطاقة: يترك مكاناً للوسم أعلى البطاقة، وإن كثر النص يصغّره حتى يتسع */
+(function(){
+ const imp=(el,p,v)=>el.style.setProperty(p,v,"important");
+ function fit(){try{
+  document.querySelectorAll("#tc .nd").forEach(c=>{
+   const t=c.querySelector(":scope>.tg2"),nm=c.querySelector(":scope>.nm");
+   if(!t||!nm)return;
+   c.style.removeProperty("padding-top");nm.style.removeProperty("zoom");
+   const cr=c.getBoundingClientRect();if(!cr.height||!c.offsetHeight)return;
+   const k=cr.height/c.offsetHeight,cs=getComputedStyle(c),pb=parseFloat(cs.paddingBottom)||0,pt0=parseFloat(cs.paddingTop)||0;
+   const pt=Math.max(pt0,(t.getBoundingClientRect().bottom-cr.top)/k+2);
+   if(pt>pt0)imp(c,"padding-top",pt+"px");
+   const box=c.offsetHeight-pt-pb,h=nm.getBoundingClientRect().height/k;
+   if(h>box&&box>10&&!c.dataset.cs){const z0=parseFloat(getComputedStyle(nm).zoom)||1;imp(nm,"zoom",String(Math.max(z0*.55,z0*box/h)))}
+  })}catch(e){}}
+ let tm=0;const go=()=>{clearTimeout(tm);tm=setTimeout(()=>{try{window.cstApply&&window.cstApply()}catch(e){}fit()},90)};
+ try{new MutationObserver(go).observe(document.body,{childList:true,subtree:true})}catch(e){}
+ try{document.fonts&&document.fonts.ready.then(go)}catch(e){}
+ window.addEventListener("resize",go);go();
+})();
+</script>
+<style id="dots-css">
+/* نقاط البطاقة (⋮): ثلاث دوائر واضحة، بعيدة عن حافة البطاقة */
+html:root body.cs-cl .nd.nd.nd .dt.dt{left:calc(11px*var(--cs,1))!important;width:calc(34px*var(--cs,1))!important;height:calc(66px*var(--cs,1))!important;font-size:0!important;color:currentColor;
+ background:radial-gradient(circle at 50% 17%,currentColor 0 calc(5.6px*var(--cs,1)),transparent calc(6.2px*var(--cs,1))),radial-gradient(circle at 50% 50%,currentColor 0 calc(5.6px*var(--cs,1)),transparent calc(6.2px*var(--cs,1))),radial-gradient(circle at 50% 83%,currentColor 0 calc(5.6px*var(--cs,1)),transparent calc(6.2px*var(--cs,1)))!important;background-repeat:no-repeat!important}
+</style>
+<style id="cst-css">
+.nd[data-cstx] .nm,.nd[data-cstx] .nm *{color:var(--ctx)!important}
+.nd[data-csfs] .nm{zoom:calc(var(--cz,1.15)*var(--cfs,1))!important}
+#sh .cstw label.cl{display:block;margin:10px 0 4px;font-weight:700;font-size:14px}
+#sh .cstw .cr2{display:flex;align-items:center;gap:12px}
+#sh .cstw .cr2 label{display:flex;align-items:center;gap:6px;white-space:nowrap}#sh .cstw input[type=color]{width:56px;height:40px;padding:2px;border-radius:10px;border:1px solid var(--ln);background:var(--card)}
+#sh .cstw input[type=range]{width:100%}
+</style>
+<script id="cst-js">
+/* تخصيص بطاقة فرد: لون المربع، لون النص، حجم المربع، حجم النص (من قائمة ⋮ على البطاقة) */
+(function(){
+ let CSTL={},CSTT=null,CSTC=null;
+ try{CSTL=JSON.parse(localStorage.getItem("cst")||"{}")||{}}catch(e){}
+ const isA=()=>!!(window.isAdm&&window.isAdm());
+ const g=i=>document.getElementById(i);
+ const all=()=>{if(CSTT&&!g("cs_bg"))CSTT=null;const o=Object.assign({},(typeof M==="object"&&M&&M.cst)||{},CSTL);if(CSTT)o[CSTT.c]=CSTT.v;return o};
+ const codeOf=c=>{const d=c.querySelector(":scope>.dt"),m=d&&(d.getAttribute("onclick")||"").match(/cardMenu\('([^']+)'\)/);return m&&m[1]};
+ const imp=(el,k,v)=>el.style.setProperty(k,v,"important");
+ const keep=c=>{if(c.dataset.o!==undefined)return;c.dataset.o=JSON.stringify({l:c.style.left,t:c.style.top,w:c.style.width,h:c.style.height,ow:c.offsetWidth,oh:c.offsetHeight,ol:c.offsetLeft,ot:c.offsetTop})};
+ const geo=(c,o)=>{["left","top","width","height"].forEach((k,i)=>{const v=[o.l,o.t,o.w,o.h][i];if(v)c.style.setProperty(k,v);else c.style.removeProperty(k)})};
+ const undo=c=>{if(c.dataset.o===undefined)return;geo(c,JSON.parse(c.dataset.o));["background","background-image","--ctx","--cfs"].forEach(k=>c.style.removeProperty(k));["data-cstx","data-csfs","data-cs"].forEach(k=>c.removeAttribute(k))};
+ function apply(){try{const A=all();document.querySelectorAll("#tc .nd").forEach(c=>{
+  const code=codeOf(c),st=code&&A[code];
+  if(!st){if(c.dataset.cs)undo(c);return}
+  keep(c);const o=JSON.parse(c.dataset.o);c.dataset.cs="1";
+  if(st.bg){imp(c,"background",st.bg);imp(c,"background-image","none")}else{c.style.removeProperty("background");c.style.removeProperty("background-image")}
+  if(st.tx){c.style.setProperty("--ctx",st.tx);c.setAttribute("data-cstx","1")}else{c.style.removeProperty("--ctx");c.removeAttribute("data-cstx")}
+  if(st.fs&&st.fs!==1){c.style.setProperty("--cfs",st.fs);c.setAttribute("data-csfs","1")}else{c.style.removeProperty("--cfs");c.removeAttribute("data-csfs")}
+  const sw=st.sw||1,sh=st.sh||1;
+  if(sw!==1||sh!==1){const nw=o.ow*sw,nh=o.oh*sh;imp(c,"width",nw+"px");imp(c,"height",nh+"px");imp(c,"left",(o.ol-(nw-o.ow)/2)+"px");imp(c,"top",(o.ot-(nh-o.oh)/2)+"px")}else geo(c,o);
+ })}catch(e){}}
+ window.cstApply=apply;
+ const read=()=>{if(!g("cs_bg"))return null;return{bg:g("cs_bgd").checked?"":g("cs_bg").value,tx:g("cs_txd").checked?"":g("cs_tx").value,sw:+g("cs_w").value/100,sh:+g("cs_h").value/100,fs:+g("cs_f").value/100}};
+ window.cstLive=()=>{const v=read();if(!v||!CSTC)return;CSTT={c:CSTC,v};g("cs_wv").textContent=Math.round(v.sw*100)+"%";g("cs_hv").textContent=Math.round(v.sh*100)+"%";g("cs_fv").textContent=Math.round(v.fs*100)+"%";apply()};
+ window.cstOpen=function(c){const p=P[c];if(!p)return;CSTC=c;CSTT=null;const cur=Object.assign({bg:"",tx:"",sw:1,sh:1,fs:1},all()[c]||{});
+  const rg=(id,lb,v,mn,mx)=>`<label class="cl">${lb} <span id="${id}v" class="mu"></span></label><input type="range" id="${id}" min="${mn}" max="${mx}" step="5" value="${Math.round(v*100)}" oninput="cstLive()">`;
+  const cl2=(id,lb,v,d)=>`<label class="cl">${lb}</label><div class="cr2"><input type="color" id="${id}" value="${v||d}" oninput="document.getElementById('${id}d').checked=false;cstLive()"><label><input type="checkbox" id="${id}d" ${v?"":"checked"} onchange="cstLive()"> افتراضي</label></div>`;
+  sheet(`<h2>🎨 تخصيص ${E(p.name)}<button class="ic" onclick="cstCancel()">✕</button></h2><div class="cd cstw"><div class="mu">${isA()?"يظهر التخصيص لكل من يفتح الشجرة.":"يظهر التخصيص على جهازك فقط."}</div>${cl2("cs_bg","لون المربع",cur.bg,"#1e3a5f")}${cl2("cs_tx","لون النص",cur.tx,"#ffffff")}${rg("cs_w","عرض المربع",cur.sw,60,220)}${rg("cs_h","ارتفاع المربع",cur.sh,60,220)}${rg("cs_f","حجم النص",cur.fs,60,240)}</div><div class="row"><button class="btn o" onclick="cstReset()">إعادة الضبط</button><button class="btn" onclick="cstSave()">حفظ</button></div>`);
+  cstLive()};
+ window.cstCancel=()=>{CSTT=null;CSTC=null;cl();apply()};
+ window.cstReset=()=>{if(!g("cs_bg"))return;g("cs_bgd").checked=true;g("cs_txd").checked=true;g("cs_w").value=100;g("cs_h").value=100;g("cs_f").value=100;cstLive()};
+ const persist=()=>{try{localStorage.setItem("cst",JSON.stringify(CSTL))}catch(e){}};
+ window.cstSave=async()=>{const v=read(),c=CSTC;if(!v||!c)return;const def=!v.bg&&!v.tx&&v.sw===1&&v.sh===1&&v.fs===1;CSTT=null;CSTC=null;
+  if(isA()&&typeof DB!=="undefined"&&DB){try{const cst=Object.assign({},(M&&M.cst)||{});if(def)delete cst[c];else cst[c]=v;const d={...M,cst};await DB.doc("meta/family").set(d);M=d;delete CSTL[c];persist();cl();apply();toast("تم الحفظ");return}catch(e){toast("تعذّر الحفظ للجميع، حُفظ على جهازك")}}
+  if(def)delete CSTL[c];else CSTL[c]=v;persist();cl();apply();toast("تم الحفظ على جهازك")};
+ const cm1=cardMenu;cardMenu=function(c){cm1.apply(this,arguments);try{const pn=document.querySelector("#sh .pn");if(!pn)return;const k=pn.querySelectorAll(".li2"),h=li("🎨","تخصيص البطاقة","cl();cstOpen('"+c+"')","لون المربع والنص وحجمهما");(k[1]||k[0]).insertAdjacentHTML("afterend",h)}catch(e){}};
+})();
+</script>
+<script id="pillclr-js">
+/* مربعات المجموعات (الأعمام / العمات / الأخوال / الخالات / الإخوان / الأخوات ...): الافتراضي كما كان (أبيض بإطار منقّط). ومن المظهر يمكن تخصيص لون كل مجموعة */
+(function(){
+ const GR=[["sib","الإخوان والأخوات"],["unc","الأعمام والعمات"],["khl","الأخوال والخالات"],["gsb","إخوة الجد وأخواته"],["kid","الأبناء"]];
+ let PC={};try{PC=JSON.parse(localStorage.getItem("pillc")||"{}")||{}}catch(e){}
+ const grp=t=>{const s=String(t).split("\n")[0].trim();
+  if(/^الأعمام|^العمات/.test(s))return"unc";
+  if(/^الأخوال|^الخالات/.test(s))return"khl";
+  if(/^إخوان(ه|ها)$|^أخوات(ه|ها)$|^إخوة الأجداد|^أخوات الأجداد/.test(s))return"gsb";
+  if(/^(الإخوان|إخوان|الأخوات|أخوات|إخوانه من|إخوانها من|أخواته من|أخواتها من)/.test(s))return"sib";
+  if(/^(الأبناء|أبناء|بنات|الأحفاد)/.test(s))return"kid";return""};
+ const txc=h=>{const m=/^#?([0-9a-f]{6})$/i.exec(h||"");if(!m)return"#fff";const n=parseInt(m[1],16);return(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))>150?"#1f2937":"#fff"};
+ window.pillSty=function(t,d){const c=PC[grp(t)];if(!c)return{f:"#fff",s:d,d:' stroke-dasharray="3 3"',t:d};return{f:c,s:"rgba(255,255,255,.4)",d:' stroke-width="1.2"',t:txc(c)}};
+ const save=()=>{try{localStorage.setItem("pillc",JSON.stringify(PC))}catch(e){}try{render()}catch(e){}};
+ window.pillSet=(k,v)=>{if(v)PC[k]=v;else delete PC[k];save()};
+ window.pillPick=(k,fromColor)=>{const c=document.getElementById("pcc_"+k),d=document.getElementById("pcd_"+k);if(!c||!d)return;if(fromColor)d.checked=false;pillSet(k,d.checked?"":c.value)};
+ window.pillReset=()=>{PC={};save();GR.forEach(([k])=>{const d=document.getElementById("pcd_"+k);if(d)d.checked=true})};
+ window.pillSheet=function(){
+  const row=([k,l])=>{const c=PC[k]||"";return`<div class="cd"><b>${l}</b><div style="display:flex;align-items:center;gap:12px;margin-top:8px"><input type="color" id="pcc_${k}" value="${c||"#1565c0"}" oninput="pillPick('${k}',1)" style="width:56px;height:40px;padding:2px;border-radius:10px;border:1px solid var(--ln);background:var(--card)"><label class="opt" style="margin:0"><input type="checkbox" id="pcd_${k}"${c?"":" checked"} onchange="pillPick('${k}')"> الافتراضي (أبيض)</label></div></div>`};
+  scr("ألوان مربعات المجموعات",`<div class="mu" style="margin:4px 4px 8px;line-height:1.8">اختر لون المربع الذي يُكتب فوق كل مجموعة، مثل «الأعمام» و«الإخوان». يظهر التغيير على الشجرة.</div>${GR.map(row).join("")}<button class="btn o" style="margin-top:6px" onclick="pillReset()">إعادة كل الألوان للافتراضي</button>`)};
+})();
+</script>
+<style id="fadl-css">
+/* ===== شاشة فضل صلة الرحم ===== */
+.fd-hero{position:relative;overflow:hidden;border-radius:26px;padding:26px 20px 22px;text-align:center;color:#fff;background:var(--g);background:linear-gradient(145deg,color-mix(in srgb,var(--g) 85%,#fff) 0%,var(--g) 45%,color-mix(in srgb,var(--g) 45%,#000) 100%);box-shadow:0 10px 28px color-mix(in srgb,var(--g) 40%,transparent);margin:6px 0 16px;animation:fdIn .6s both}
+.fd-hero:before{content:"";position:absolute;inset:0;background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.16) 1.2px,transparent 0);background-size:18px 18px;opacity:.7}
+.fd-hero:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;left:-70px;top:-90px;background:radial-gradient(circle,rgba(255,255,255,.28),transparent 68%)}
+.fd-hero>*{position:relative;z-index:1}
+.fd-net{width:150px;height:150px;display:block;margin:0 auto 6px}
+.fd-net line{stroke:#fff;stroke-opacity:.55;stroke-width:1.6;stroke-dasharray:4 4;animation:fdDash 14s linear infinite}
+.fd-net .sat{fill:#fff;fill-opacity:.92;transform-box:fill-box;transform-origin:center;animation:fdPulse 3.2s ease-in-out infinite}
+.fd-net .ctr{fill:#fde68a}
+.fd-hero h1{margin:4px 0 6px;font-size:27px;font-weight:800;letter-spacing:.2px}
+.fd-hero p{margin:0 auto;max-width:300px;font-size:14.5px;line-height:1.8;opacity:.93}
+.fd-orn{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px 0 0;opacity:.85}
+.fd-orn i{height:1px;width:46px;background:linear-gradient(90deg,transparent,#fff)}.fd-orn i:last-child{transform:scaleX(-1)}
+.fd-orn b{font-size:13px;color:#fde68a}
+.fd-ay{position:relative;border-radius:22px;padding:30px 22px 24px;margin-bottom:16px;text-align:center;background:var(--cr);border:1.5px solid #e0b94a;box-shadow:inset 0 0 0 5px var(--cr),inset 0 0 0 6px color-mix(in srgb,#e0b94a 55%,transparent);animation:fdIn .6s both;animation-delay:calc(var(--i,0)*.1s)}
+.fd-ay .q{position:absolute;top:-6px;right:50%;transform:translateX(50%);font:700 54px/1 Georgia,serif;color:#e0b94a;background:var(--bg);padding:0 12px;border-radius:12px;height:34px;overflow:hidden}
+.fd-ay .tx{font-family:Amiri,"Traditional Arabic","Scheherazade New",serif;font-size:23px;line-height:2.15;font-weight:700}
+.fd-ref{display:inline-block;margin-top:12px;padding:4px 14px;border-radius:99px;font-size:12.5px;font-weight:700;background:color-mix(in srgb,#e0b94a 28%,transparent);color:var(--tx)}
+.fd-hd{position:relative;border-radius:22px;padding:16px 16px 14px;margin-bottom:14px;background:var(--card);border:1px solid var(--ln);box-shadow:0 3px 14px #0000000f;overflow:hidden;animation:fdIn .6s both;animation-delay:calc(var(--i,0)*.08s)}
+.fd-hd:before{content:"";position:absolute;right:0;top:0;bottom:0;width:5px;background:linear-gradient(var(--g),#e0b94a)}
+.fd-hd .top{display:flex;align-items:center;gap:10px;padding-right:6px}
+.fd-hd .num{width:34px;height:34px;flex:none;border-radius:11px;display:grid;place-items:center;background:var(--g);color:#fff;font-weight:800;font-size:15px}
+.fd-hd .ti{flex:1;min-width:0}.fd-hd h4{margin:0;font-size:16px;line-height:1.5;color:var(--g)}.fd-hd small{display:block;margin-top:2px;color:var(--mu);font-size:12.5px;line-height:1.6}
+.fd-hd .em{font-size:24px;opacity:.9}
+.fd-hd .tx{position:relative;margin:12px 4px 12px 0;padding:14px 16px;border-radius:16px;background:var(--cr);border:1px solid color-mix(in srgb,#e0b94a 45%,transparent);font-family:Amiri,"Traditional Arabic",serif;font-size:20px;line-height:2.1;font-weight:700;text-align:center}
+.fd-hd .tk{display:flex;align-items:flex-start;gap:8px;padding-right:6px;font-size:12.5px;line-height:1.7;color:var(--mu)}
+.fd-hd .tk b{flex:none;background:var(--gl);color:var(--g);border-radius:99px;padding:1px 10px;font-size:12px}
+.fd-sec{display:flex;align-items:center;gap:8px;margin:22px 4px 12px;font-size:16px;font-weight:800}
+.fd-sec:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--ln),transparent)}
+.fd-tl{position:relative;padding-right:54px}
+.fd-tl:before{content:"";position:absolute;right:19px;top:20px;bottom:20px;width:2px;background:linear-gradient(var(--g),color-mix(in srgb,var(--g) 15%,transparent));border-radius:2px}
+.fd-f{position:relative;background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:14px 16px;margin-bottom:12px;box-shadow:0 2px 10px #0000000d;animation:fdIn .6s both;animation-delay:calc(var(--i,0)*.1s)}
+.fd-f .ic{position:absolute;right:-54px;top:10px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:19px;background:var(--card);border:2px solid var(--g);box-shadow:0 0 0 5px var(--bg)}
+.fd-f:before{content:"";position:absolute;right:-14px;top:24px;width:12px;height:2px;background:var(--g)}
+.fd-f h4{margin:0 0 4px;font-size:16px;color:var(--g)}
+.fd-f p{margin:0;font-size:14.5px;line-height:1.9;color:var(--tx)}
+.fd-n{background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:16px;margin-bottom:12px;line-height:1.95;font-size:15px;white-space:pre-wrap;animation:fdIn .6s both;animation-delay:calc(var(--i,0)*.1s)}
+.fd-n h4{margin:0 0 6px;font-size:16px;color:var(--g)}
+.fd-end{text-align:center;color:var(--mu);font-size:13px;margin:18px 0 6px}
+@keyframes fdIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes fdDash{to{stroke-dashoffset:-160}}
+@keyframes fdPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.22)}}
+@media(prefers-reduced-motion:reduce){.fd-hero,.fd-ay,.fd-hd,.fd-f,.fd-n,.fd-net line,.fd-net .sat{animation:none!important}}
+</style>
+<script id="fadl-js">
+/* ===== فضل صلة الرحم =====
+   المحتوى كله في المصفوفة FADL أدناه. أنواع العناصر:
+   ayah  {t:النص, r:المرجع}      آية
+   hadith{t:النص, r:المصدر}      حديث
+   sec   {h:عنوان قسم}          عنوان فاصل
+   fadl  {ic:رمز, h:عنوان, p:شرح} بطاقة فضل على الخط الزمني
+   note  {h:عنوان, p:نص}        فقرة عادية */
+const FADL={
+ title:"فضل صلة الرحم",
+ sub:"سبعة أحاديث نبوية في عِظَم صلة الرحم وثمراتها",
+ items:[
+ {
+  "k": "hadith",
+  "h": "صلة الرحم سبب لبسط الرزق والبركة في العمر",
+  "n": "عن أنس بن مالك رضي الله عنه أن رسول الله ﷺ قال:",
+  "t": "«مَنْ أَحَبَّ أَنْ يُبْسَطَ لَهُ فِي رِزْقِهِ، وَيُنْسَأَ لَهُ فِي أَثَرِهِ، فَلْيَصِلْ رَحِمَهُ»",
+  "r": "متفق عليه (رواه البخاري ومسلم)",
+  "ic": "💰"
+ },
+ {
+  "k": "hadith",
+  "h": "واصل الرحم يصله الله وقاطعها يقطعه الله",
+  "n": "عن عائشة رضي الله عنها أن النبي ﷺ قال:",
+  "t": "«الرَّحِمُ مُعَلَّقَةٌ بِالعَرْشِ تَقُولُ: مَنْ وَصَلَنِي وَصَلَهُ اللهُ، وَمَنْ قَطَعَنِي قَطَعَهُ اللهُ»",
+  "r": "متفق عليه (رواه البخاري ومسلم)",
+  "ic": "🤲"
+ },
+ {
+  "k": "hadith",
+  "h": "اشتقاق اسمها من اسم الرحمن (حديث قدسي)",
+  "n": "عن عبد الرحمن بن عوف رضي الله عنه قال: سمعت رسول الله ﷺ يقول:",
+  "t": "«قَالَ اللَّهُ عَزَّ وَجَلَّ: أَنَا اللَّهُ، وَأَنَا الرَّحْمَنُ، خَلَقْتُ الرَّحِمَ، وَشَقَقْتُ لَهَا اسْمًا مِنِ اسْمِي، فَمَنْ وَصَلَهَا وَصَلْتُهُ، وَمَنْ قَطَعَهَا بَتَتُّهُ»",
+  "r": "رواه أبو داود والترمذي وأحمد، وهو حديث صحيح",
+  "ic": "✨"
+ },
+ {
+  "k": "hadith",
+  "h": "حقيقة الواصل الكامل",
+  "n": "عن عبد الله بن عمرو رضي الله عنهما عن النبي ﷺ قال:",
+  "t": "«لَيْسَ الوَاصِلُ بِالمُكَافِئِ، وَلَكِنَّ الوَاصِلَ الَّذِي إِذَا قُطِعَتْ رَحِمُهُ وَصَلَهَا»",
+  "r": "رواه البخاري",
+  "ic": "🌿"
+ },
+ {
+  "k": "hadith",
+  "h": "مضاعفة أجر الصدقة على الأقارب",
+  "n": "عن سلمان بن عامر الضبي رضي الله عنه عن النبي ﷺ قال:",
+  "t": "«إِنَّ الصَّدَقَةَ عَلَى المِسْكِينِ صَدَقَةٌ، وَإِنَّهَا عَلَى ذِي الرَّحِمِ اثْنَتَانِ: صَدَقَةٌ وَصِلَةٌ»",
+  "r": "رواه الترمذي، والنسائي، وابن ماجه، وابن حبان، وهو حديث حسن صحيح",
+  "ic": "🎁"
+ },
+ {
+  "k": "hadith",
+  "h": "صلة الرحم طريق إلى الجنة بسلام",
+  "n": "عن عبد الله بن سلام رضي الله عنه قال: كان أول شيء سمعته من النبي ﷺ حين قدم المدينة أن قال:",
+  "t": "«يَا أَيُّهَا النَّاسُ! أَفْشُوا السَّلَامَ، وَأَطْعِمُوا الطَّعَامَ، وَصِلُوا الأَرْحَامَ، وَصَلُّوا بِاللَّيْلِ وَالنَّاسُ نِيَامٌ، تَدْخُلُوا الجَنَّةَ بِسَلَامٍ»",
+  "r": "رواه الترمذي، وابن ماجه، وأحمد، والحاكم، وإسناده صحيح",
+  "ic": "🌙"
+ },
+ {
+  "k": "hadith",
+  "h": "تعلّم الأنساب وسيلة لصلة الأرحام والمحبة",
+  "n": "عن أبي هريرة رضي الله عنه عن النبي ﷺ قال:",
+  "t": "«تَعَلَّمُوا مِنْ أَنْسَابِكُمْ مَا تَصِلُونَ بِهِ أَرْحَامَكُمْ؛ فَإِنَّ صِلَةَ الرَّحِمِ مَحَبَّةٌ فِي الأَهْلِ، مَثْرَاةٌ فِي المَالِ، مَنْسَأَةٌ فِي الأَثَرِ»",
+  "r": "رواه الترمذي، وأحمد، والحاكم، وصححه جمع من أهل العلم",
+  "ic": "🌳"
+ }
+]};
+(function(){try{const l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap";document.head.appendChild(l)}catch(e){}})();
+function fadlNet(){const c=80,R=54,n=6;let L="",D="";for(let i=0;i<n;i++){const a=i*Math.PI*2/n-Math.PI/2,x=c+R*Math.cos(a),y=c+R*Math.sin(a);L+=`<line x1="${c}" y1="${c}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/>`;const b=(i+1)%n*Math.PI*2/n-Math.PI/2;L+=`<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${(c+R*Math.cos(b)).toFixed(1)}" y2="${(c+R*Math.sin(b)).toFixed(1)}" style="stroke-opacity:.3"/>`;D+=`<circle class="sat" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" style="animation-delay:${(i*.45).toFixed(2)}s"/>`}
+ return`<svg class="fd-net" viewBox="0 0 160 160" aria-hidden="true">${L}${D}<circle class="ctr" cx="${c}" cy="${c}" r="15"/></svg>`}
+function fadlHTML(){let tl="",o="",i=0;const flush=()=>{if(tl){o+=`<div class="fd-tl">${tl}</div>`;tl=""}};
+ FADL.items.forEach(x=>{i++;const st=`style="--i:${i}"`;
+  if(x.k==="fadl"){tl+=`<div class="fd-f" ${st}><span class="ic">${E(x.ic||"✨")}</span><h4>${E(x.h||"")}</h4><p>${E(x.p||"")}</p></div>`;return}
+  flush();
+  if(x.k==="ayah")o+=`<div class="fd-ay" ${st}><span class="q">“</span><div class="tx">${E(x.t)}</div>${x.r?`<span class="fd-ref">${E(x.r)}</span>`:""}</div>`;
+  else if(x.k==="hadith")o+=`<div class="fd-hd" ${st}><div class="top"><span class="num">${i}</span><div class="ti"><h4>${E(x.h)}</h4>${x.n?`<small>${E(x.n)}</small>`:""}</div><span class="em">${E(x.ic||"")}</span></div><div class="tx">${E(x.t)}</div>${x.r?`<div class="tk"><b>التخريج</b>${E(x.r)}</div>`:""}</div>`;
+  else if(x.k==="sec")o+=`<div class="fd-sec">${E(x.h)}</div>`;
+  else o+=`<div class="fd-n" ${st}>${x.h?`<h4>${E(x.h)}</h4>`:""}${E(x.p||"")}</div>`});
+ flush();
+ return`<div class="fd-hero">${fadlNet()}<h1>${E(FADL.title)}</h1><p>${E(FADL.sub)}</p><div class="fd-orn"><i></i><b>✦</b><i></i></div></div>${o}<div class="fd-end">✦ وصلكم الله وبارك في أرحامكم ✦</div>`}
+function fadlScr(){scr(FADL.title,fadlHTML(),'<button class="btn" onclick="fadlShare()">مشاركة</button>')}
+async function fadlShare(){const t=[FADL.title,""].concat(FADL.items.map(x=>x.k==="sec"?"\n"+x.h:x.k==="fadl"?"• "+x.h+": "+x.p:(x.h?x.h+"\n":"")+(x.n?x.n+"\n":"")+(x.t||x.p||"")+(x.r?"\nالتخريج: "+x.r:"")+"\n")).join("\n");
+ try{if(navigator.share)await navigator.share({title:FADL.title,text:t});else{await navigator.clipboard.writeText(t);toast("تم نسخ النص",1)}}catch(e){}}
+</script>
+<style id="nosel-css">
+/* عنوان الشاشات لا يُحدَّد كنص عند النقر السريع (يلزم للزر السري) */
+#scr .sh2,#scr .sh2 *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+</style>
+<style id="znsize-css">
+/* شريط التنقل (رجوع/تقدم/إخفاء) بنفس مقاس شريط التكبير */
+#zn button{padding:6px 2px!important;line-height:1.25!important;font-size:9px!important;min-width:46px!important}
+#zn button b{font-size:15px!important;line-height:1!important;margin-bottom:1px!important}
+#zn .zx{padding:3px 2px!important;line-height:1.2!important}
+#zn .zx b{font-size:9px!important;font-weight:400!important;margin-bottom:0!important}
+#zn .zh{padding:5px 0!important;min-width:40px!important}
+</style>
+<script id="aw-file-js">
+var awCv=null;
+(function(){const o=window.awGo;
+async function fileSave(blob,name,type){try{const f=new File([blob],name,{type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==="AbortError")return}
+ try{const dl=await claude.use("downloads");await dl.save({filename:name,data:blob});return}catch(e){}
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();toast("بدأ التحميل كملف",1)}
+window.awFile=async function(kind){try{if(!awCv)return toast("أنشئ الصورة أولاً");toast("جاري تجهيز الملف…");
+ if(kind==="png"){const b=await new Promise(r=>awCv.toBlob(r,"image/png"));return fileSave(new Blob([b],{type:"application/octet-stream"}),expName,"application/octet-stream")}
+ const cv=awCv,b=atob(cv.toDataURL("image/jpeg",.95).split(",")[1]),j=Uint8Array.from(b,c=>c.charCodeAt(0)),en=new TextEncoder(),pr=[],of=[];let n0=0;
+ const ad=x=>{pr.push(x);n0+=x.length},ob=(n,s)=>{of[n]=n0;ad(en.encode(`${n} 0 obj\n${s}\nendobj\n`))},pw=cv.width,ph=cv.height;
+ ad(en.encode("%PDF-1.4\n"));ob(1,"<</Type/Catalog/Pages 2 0 R>>");ob(2,"<</Type/Pages/Kids[3 0 R]/Count 1>>");ob(3,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${pw} ${ph}]/Resources<</XObject<</Im0 4 0 R>>>>/Contents 5 0 R>>`);
+ of[4]=n0;ad(en.encode(`4 0 obj\n<</Type/XObject/Subtype/Image/Width ${cv.width}/Height ${cv.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${j.length}>>\nstream\n`));ad(j);ad(en.encode("\nendstream\nendobj\n"));
+ const cs=`q ${pw} 0 0 ${ph} 0 0 cm /Im0 Do Q`;ob(5,`<</Length ${cs.length}>>\nstream\n${cs}\nendstream`);
+ const xo=n0;ad(en.encode("xref\n0 6\n0000000000 65535 f \n"+[1,2,3,4,5].map(n=>String(of[n]).padStart(10,"0")+" 00000 n \n").join("")+`trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${xo}\n%%EOF`));
+ await fileSave(new Blob(pr,{type:"application/pdf"}),expName.replace(/\.png$/,".pdf"),"application/pdf")}catch(e){toast("ما قدرت أجهّز الملف: "+(e.message||e))}};
+})();
+</script>
+<script id="ego-vert-js">
+awEgoCanvasFull=async function(c){const u=P[c];if(!u)return toast("اختر الاسم أولاً"),null;
+ const ml=q=>q.sex!=="F",seen=new Set([u.code]);
+ let RM=null;try{RM=MILKOFF?null:milkRel(u)}catch(e){RM=null}
+ {const ds=new Set(),qq=[...allKO(u)];while(qq.length){const z=qq.pop();if(ds.has(z.code))continue;ds.add(z.code);kids(z.code).forEach(y=>qq.push(y))}COLD=ds}
+ const real=[u];
+ /* الأجداد: كل شخص مع إخوته في صف واحد، وأبواه فوقه */
+ const anc=(q,L,fs)=>{seen.add(q.code);real.push(q);const n={p:q,L,first:fs,ups:[],sibs:[],tag:L===1?(q.sex==="F"?"الأم":"الأب"):q.sex==="F"?(L===2?"جدة":"جدة أعلى"):(L===2?"جد":"جد أعلى")};
+  sibsOf(q).forEach(O=>{if(seen.has(O.code))return;seen.add(O.code);if(AWDD&&O.dead&&!allKO(O).length)return;real.push(O);
+   n.sibs.push({p:O,tag:L===1?(q.sex==="F"?(ml(O)?"خال":"خالة"):(ml(O)?"عم":"عمة")):(ml(O)?"أخو ":"أخت ")+(q.sex==="F"?"الجدة":"الجد")})});
+  if(L<(AWUP?3:2)){const pr=[P[q.father],P[q.mother]].filter(Boolean);pr.forEach((pp,i)=>{if(!seen.has(pp.code))n.ups.push(anc(pp,L+1,pr.length===2?i===0:null))})}return n};
+ const rp=[P[u.father],P[u.mother]].filter(Boolean),roots=rp.map((q,i)=>seen.has(q.code)?null:anc(q,1,rp.length===2?i===0:null)).filter(Boolean);
+ /* الشخص وإخوانه */
+ const sibs=AWNS?[]:sibsOf(u).filter(s=>!seen.has(s.code));sibs.forEach(s=>{seen.add(s.code);real.push(s)});
+ const dt=(k,d,base,own)=>{const n={p:k,kids:[],tag:d===1?base:d===2?(ml(k)?"حفيد":"حفيدة"):""};
+  allKO(k).forEach(x=>{if(seen.has(x.code))return;seen.add(x.code);const ri=real.length;real.push(x);const c2=dt(x,d+1,base,own);if(AWDD&&x.dead&&!c2.kids.length&&!allKO(x).length){real.splice(ri,1);return}n.kids.push(c2)});return n};
+ const col=(p,tag,base)=>{const n=(p===u||AWNK)?dt(p,0,base):{p,kids:[],tag:""};n.tag=tag;n.me=p===u;return n};
+ const sbTag=s=>{const sf=u.father&&s.father===u.father,sm=u.mother&&s.mother===u.mother,suf=sf&&sm?"":sf?" لأب":" لأم";return(ml(s)?"أخ":"أخت")+suf};
+ /* الأبناء يُحسبون بعد تعليم الجميع في seen */
+ const all=srt([u,...sibs]);
+ const cols=all.map(p=>p===u?col(u,"",ml(u)?"ابن":"ابنة"):col(p,sbTag(p),"")),
+  setTags=(n,base)=>n.kids.forEach(k=>{k.tag=(ml(k.p)?"ابن ":"ابنة ")+base;});
+ cols.forEach(n=>{if(n.me)n.kids.forEach(k=>k.tag=ml(k.p)?"ابن":"ابنة");else n.kids.forEach(k=>k.tag=(ml(k.p)?"ابن ":"ابنة ")+(ml(n.p)?"أخ":"أخت"))});
+ if(AWDD){for(let i=cols.length-1;i>=0;i--){const n=cols[i];if(!n.me&&n.p.dead&&!n.kids.length&&!allKO(n.p).length){const ix=real.indexOf(n.p);if(ix>=0)real.splice(ix,1);cols.splice(i,1)}}}
+ if(!roots.length&&!cols.some(n=>n.kids.length)&&cols.length<2)return toast("ما لهذا الشخص أقارب مسجّلون"),null;
+ let MK=[];
+ if(RM){const add=(codes,tm,tf)=>(codes||[]).map(x=>P[x]).filter(q=>q&&!seen.has(q.code)).forEach(q=>{seen.add(q.code);if(AWDD&&q.dead&&!allKO(q).length)return;real.push(q);MK.push({p:q,tag:ml(q)?tm:tf})});
+  add(RM.fathers,"أب بالرضاعة","أم بالرضاعة");add(RM.M,"أب بالرضاعة","أم بالرضاعة");if(!AWNS){add(RM.sibs,"أخ بالرضاعة","أخت بالرضاعة");add(RM.ad,"أخ بالتبني","أخت بالتبني")}
+  add(RM.ks,"ابن بالرضاعة","ابنة بالرضاعة");add(RM.gp,"جد بالرضاعة","جدة بالرضاعة");add(RM.am,"عم بالرضاعة","عمة بالرضاعة");add(RM.kh,"خال بالرضاعة","خالة بالرضاعة");
+  add(RM.un3,"أخو أحد الأجداد","أخت أحد الأجداد");add(RM.nie,"ابن أخ/أخت بالرضاعة","ابنة أخ/أخت بالرضاعة");add(RM.gk,"حفيد بالرضاعة","حفيدة بالرضاعة");
+  (RM.ex||[]).forEach(e=>add(e[1],e[0],e[0]))}
+ await awFont();const FF="Tajawal,system-ui,sans-serif";
+ const cm=document.createElement("canvas").getContext("2d");cm.direction="rtl";cm.font=`700 18px ${FF}`;
+ const sc=.84,ws=[...real.map(p=>cm.measureText(p.name).width),...MK.map(q=>cm.measureText(q.p.name).width)].sort((a,b)=>a-b),nw=Math.max(56,ws[Math.min(ws.length-1,Math.floor(ws.length*.9))]||0),
+  CW=Math.min(120,Math.ceil(nw)+14),CH=Math.round(62*sc),LH=Math.round(44*sc),GX=Math.round(6*sc),VG=Math.round(30*sc),IN=Math.round(26*sc),LG=6;
+ const cm2=document.createElement("canvas").getContext("2d");cm2.direction="rtl";
+ const spn=p=>(p.spouses||[]).filter(z=>P[z]&&!(p.div||[]).includes(z)).map(z=>P[z].name).join("، ");
+ const mw=(p,tg)=>{cm2.font=`700 ${Math.round(20*sc)}px ${FF}`;let a=cm2.measureText(p.name).width;cm2.font=`400 ${Math.round(12*sc)}px ${FF}`;const t=[tg,""].filter(Boolean).join(" · "),sp=spn(p);a=Math.max(a,cm2.measureText(t).width,sp?cm2.measureText("💍 "+sp).width:0);return Math.ceil(a)+14};
+ const own=n=>Math.max(mw(n.p,n.tag),...n.kids.map(own));
+ const maxL=ns=>ns.reduce((m,n)=>Math.max(m,n.L,maxL(n.ups)),0),LA=maxL(roots);
+ const cnt=n=>1+n.kids.reduce((a,k)=>a+cnt(k),0),dep=n=>n.kids.reduce((m,k)=>Math.max(m,1+dep(k)),0);
+ const order=[...cols.filter(n=>n.me),...cols.filter(n=>!n.me)];
+ const run=Wt=>{const cards=[],lines=[],card=(p,tag,cx,y,hl,h,w)=>cards.push({p,tag,cx,y,hl,h:h||CH,w:w||CW});
+  const CG=GX*4,cap=Math.max(3,Math.floor(Wt/(CW+GX)/3));
+  const aw=n=>{const t=1+n.sibs.length,per=Math.ceil(t/Math.ceil(t/Math.max(3,Math.min(12,Math.floor(Wt/(CW+GX)/1.3)))));n.per=per;n.ln=Math.ceil(t/per);n.rw=per*CW+(per-1)*GX;const uw=n.ups.reduce((q,k)=>q+aw(k),0)+CG*Math.max(0,n.ups.length-1);return n.w=Math.max(n.rw,uw,CW)};
+  roots.forEach(aw);const fW=roots.length===2?roots[0].w+roots[1].w+CG:roots.reduce((q,n)=>q+n.w,0);
+  const lh=[];(function lv(ns){ns.forEach(n=>{lh[n.L]=Math.max(lh[n.L]||1,n.ln);lv(n.ups)})})(roots);
+  const lvH=L=>(lh[L]||1)*CH+((lh[L]||1)-1)*VG,ancY=[];let yy=0;for(let L=LA;L>=1;L--){ancY[L]=yy;yy+=lvH(L)+VG}
+  const midY=yy;
+  const GC=GX*3;
+  const meas=(n,Wl)=>{const c=cnt(n);if(!n.kids.length||c-1<=14){n.split=0;n.ow=Math.max(n.kids.length?mw(n.p,n.tag):CW,own(n));n.bw=n.ow+dep(n)*IN;n.bh=CH+(c-1)*LH;return}
+   n.split=1;n.kids.forEach(k=>meas(k,Wl));const ls=[];let cu=[],w0=0;n.kids.forEach(k=>{if(cu.length&&w0+GC+k.bw>Wl){ls.push(cu);cu=[];w0=0}w0+=(cu.length?GC:0)+k.bw;cu.push(k)});ls.push(cu);n.ls=ls;
+   n.lw2=r=>r.reduce((q,k)=>q+k.bw,0)+GC*(r.length-1);n.bw=Math.max(CW,...ls.map(n.lw2));n.bh=CH+VG+ls.reduce((q,r)=>q+Math.max(...r.map(k=>k.bh)),0)+VG*(ls.length-1)};
+  order.forEach(n=>meas(n,Wt));const Wl=Math.max(Wt,...order.map(n=>n.bw)),rowsL=[];let cur=[],c0=0;
+  order.forEach(n=>{if(cur.length&&c0+GC+n.bw>Wl){rowsL.push(cur);cur=[];c0=0}c0+=(cur.length?GC:0)+n.bw;cur.push(n)});rowsL.push(cur);
+  const lw=r=>r.reduce((q,n)=>q+n.bw,0)+GC*(r.length-1);
+  const mxl=Math.max(...rowsL.map(lw)),cm=roots.length===2?roots[0].w+CG/2:fW/2,bal=roots.length&&fW>=mxl,sh=bal?0:Math.max(0,mxl/2-cm),cW=bal?fW:sh+Math.max(fW,cm+mxl/2),L0=bal?(fW-mxl)/2:sh+cm-mxl/2;
+  const busR=(ps,yb,rows,sp)=>{if(!rows.length||!ps.length)return;const mu=rows.length>1;rows.forEach((r,i)=>{const ym=r.y-VG/2,xs=[...r.xs,...(i?[]:ps),...(mu?[sp]:[])];lines.push([Math.min(...xs),ym,Math.max(...xs),ym]);r.xs.forEach(a=>lines.push([a,ym,a,r.y]));if(!i)ps.forEach(a=>lines.push([a,yb,a,ym]))});if(mu)lines.push([sp,rows[0].y-VG/2,sp,rows[rows.length-1].y-VG/2])};
+ const bus=(ps,cs,yb,yt)=>{if(!ps.length||!cs.length)return;const ym=(yb+yt)/2,xs=[...ps,...cs];
+   lines.push([Math.min(...xs),ym,Math.max(...xs),ym]);ps.forEach(a=>lines.push([a,yb,a,ym]));cs.forEach(a=>lines.push([a,ym,a,yt]))};
+  const qB=L=>ancY[L]+((lh[L]||1)-1)*(CH+VG)+CH;
+ const upLink=zs=>{if(zs.length===2){const a=zs[0],b=zs[1],yb=qB(a.L),yc=yb+8;lines.push([a.qx,yb,a.qx,yc],[b.qx,yb,b.qx,yc],[Math.min(a.qx,b.qx),yc,Math.max(a.qx,b.qx),yc]);return[(a.qx+b.qx)/2,yc]}
+ if(zs.length===1){const a=zs[0];return[a.qx,qB(a.L)+2]}return null};
+ const placeA=(n,left)=>{const qi={p:n.p,tag:n.tag,q:1},items=n.first===true?[...n.sibs,qi]:[qi,...n.sibs],chunks=[];n.ux=left+n.w/2;
+ if(n.first===true){for(let e=items.length;e>0;e-=n.per)chunks.unshift(items.slice(Math.max(0,e-n.per),e))}else{for(let b=0;b<items.length;b+=n.per)chunks.push(items.slice(b,b+n.per));chunks.reverse()}
+ const rowsI=[];
+ chunks.forEach((ch,ri)=>{const lW=ch.length*CW+(ch.length-1)*GX,st=n.first===true?left+n.w-lW:n.first===false?left:left+(n.w-lW)/2,y=ancY[n.L]+((lh[n.L]||1)-chunks.length+ri)*(CH+VG),xs=[];
+  ch.forEach((it,i)=>{const cx=st+CW/2+i*(CW+GX);card(it.p,it.tag,cx,y);xs.push(cx);if(it.q)n.qx=cx});rowsI.push({xs,y})});
+ const uw=n.ups.reduce((a,z)=>a+z.w,0)+CG*Math.max(0,n.ups.length-1);let ul=left+(n.w-uw)/2;n.ups.forEach(z=>{placeA(z,ul);ul+=z.w+CG});
+ const lk=upLink(n.ups),ax=rowsI.flatMap(r=>r.xs),sp0=n.first===false?Math.max(...ax)+CW/2+GX/2:Math.min(...ax)-CW/2-GX/2;if(lk)busR([lk[0]],lk[1],rowsI,sp0)};
+ let rootLk=null;
+ if(roots.length===2){placeA(roots[0],sh);placeA(roots[1],sh+roots[0].w+CG)}else if(roots.length===1)placeA(roots[0],sh);
+ rootLk=upLink(roots);
+  const lst=(n,left,y0,ow)=>{if(!n.kids.length)return y0;const sx=left+IN/2,ys=[];let y=y0;
+   n.kids.forEach(k=>{card(k.p,k.tag,left+IN+ow/2,y,0,LH,ow);ys.push(y+LH/2);y=lst(k,left+IN,y+LH,ow)});
+   lines.push([sx,y0,sx,ys[ys.length-1]]);ys.forEach(q=>lines.push([sx,q,left+IN,q]));return y};
+  const placeB=(n,left,y)=>{if(!n.split){card(n.p,n.tag,left+n.ow/2,y,n.me,CH,n.ow);lst(n,left,y+CH+8,n.ow);n.cx=left+n.ow/2;return}
+ const cx=left+n.bw/2;card(n.p,n.tag,cx,y,n.me,CH);n.cx=cx;let yy=y+CH+VG;const rr=[];let lm=1e9;
+ n.ls.forEach(r=>{let l=left+(n.bw-n.lw2(r))/2,hm=0,xs=[];lm=Math.min(lm,l);r.forEach(k=>{placeB(k,l,yy);xs.push(k.cx);hm=Math.max(hm,k.bh);l+=k.bw+GC});rr.push({xs,y:yy});yy+=hm+VG});
+ busR([cx],y+CH,rr,lm-GC/2)};
+ let y=midY;const topRows=[];
+  rowsL.forEach(r=>{let l=L0,hmax=0,xs=[];r.forEach(n=>{placeB(n,l,y);xs.push(n.cx);hmax=Math.max(hmax,n.bh);l+=n.bw+GC});topRows.push({xs,y});y+=hmax+VG});
+  const maxB=y-VG;
+  if(rootLk)busR([rootLk[0]],rootLk[1],topRows,L0-GC/2);
+  let milkY=-1,mkH=0;
+  if(MK.length){const per=Math.max(1,Math.floor((Math.max(cW,Wt))/(CW+GX))),rows=Math.ceil(MK.length/per);milkY=maxB+VG;
+   MK.forEach((q,i)=>{const r=Math.floor(i/per),cc=i%per,inR=Math.min(per,MK.length-r*per),rowW=inR*CW+(inR-1)*GX;card(q.p,q.tag,(Math.max(cW,Wt)-rowW)/2+CW/2+cc*(CW+GX)-(Math.max(cW,Wt)-cW)/2,milkY+34+r*(CH+LG))});
+   mkH=34+rows*(CH+LG)+VG}
+  const MG=60,W=Math.max(780,Math.ceil(cW+MG*2));return{cards,lines,cW,W,bodyH:maxB+mkH+(MK.length?VG:0),milkY}};
+ let best=null;for(const Wt of[600,800,1000,1250,1600,2000,2600,3400,4500]){const r=run(Wt),score=Math.abs(Math.log((r.bodyH+200)/r.W/2));if(!best||score<best.score)best={r,score}}
+ const R=best.r,W=R.W,k=awK(W),HD=Math.round(104*k),FT=Math.round(46*k),TOP=HD+44,H=Math.ceil(TOP+R.bodyH+FT+60),s=awScale(W,H);
+ const cv=document.createElement("canvas");cv.width=Math.ceil(W*s);cv.height=Math.ceil(H*s);const x=cv.getContext("2d");x.scale(s,s);
+ awFrame(x,W,H,{fam:fname(),sub:"شجرة "+u.name,stats:awStats(real)});x.direction="rtl";
+ const m0=(W-R.cW)/2,X=l=>W-m0-l,spo=p=>(p.spouses||[]).filter(z=>P[z]&&!(p.div||[]).includes(z)).map(z=>P[z].name).join("، ");
+ x.save();x.translate(0,TOP);
+ if(R.milkY>=0){x.textAlign="center";x.fillStyle=AWC.mu;x.font=`700 ${Math.round(20*sc)}px ${FF}`;x.fillText("بالرضاعة",W/2,R.milkY+12);x.strokeStyle=AWC.bd;x.lineWidth=1.5;x.beginPath();x.moveTo(m0,R.milkY+22);x.lineTo(W-m0,R.milkY+22);x.stroke()}
+ x.lineCap="round";x.lineJoin="round";x.strokeStyle=AWC.ln;x.lineWidth=2.2;x.beginPath();R.lines.forEach(l=>{x.moveTo(X(l[0]),l[1]);x.lineTo(X(l[2]),l[3])});x.stroke();
+ R.cards.forEach(o=>{const p=o.p,f=p.sex==="F",cx=X(o.cx),cwd=o.w||CW,l=cx-cwd/2,y=o.y,h=o.h;
+  if(o.hl){awRR(x,l,y+1,cwd,h-2,9*sc);x.fillStyle="#eaf6ee";x.fill();x.strokeStyle=AWC.gr;x.lineWidth=2.6;x.stroke()}
+  x.textAlign="center";const tg=[o.tag,""].filter(Boolean).join(" · "),sp=spo(p);
+  if(tg){x.fillStyle=AWC.mu;x.font=`400 ${Math.round(12*sc)}px ${FF}`;x.fillText(tg,cx,y+h*.24,cwd+GX)}
+  x.fillStyle=p.dead?"#6b7280":f?"#8a3a63":AWC.gd;x.font=`700 ${Math.round(20*sc)}px ${FF}`;const ny=y+h*.62;x.fillText(p.name,cx,ny,cwd);
+  if(sp){x.fillStyle=AWC.mu;x.font=`400 ${Math.round(12*sc)}px ${FF}`;x.fillText("💍 "+sp,cx,y+h*.92,cwd+GX)}});
+ x.restore();
+ return{cv,name:u.name,lw:W}};
+</script>
+<script id="share-js">
+/* زر واحد «مشاركة»: صورة (دقة أقل) أو ملف PDF (الدقة كاملة)، وتنفتح قائمة المشاركة مباشرة (واتساب وغيره) */
+(function(){
+ let SH={img:null,pdf:null,p:null,name:""};
+ const nm=()=>(typeof expName==="string"&&expName?expName:"شجرة.png").replace(/\.png$/i,"");
+ async function mkPdf(cv){
+  const jb=await new Promise(r=>cv.toBlob(r,"image/jpeg",.95));if(!jb)throw new Error("jpeg");
+  const j=new Uint8Array(await jb.arrayBuffer()),en=new TextEncoder(),pr=[],of=[];let n0=0;
+  const ad=x=>{pr.push(x);n0+=x.length},ob=(n,s)=>{of[n]=n0;ad(en.encode(`${n} 0 obj\n${s}\nendobj\n`))},pw=cv.width,ph=cv.height;
+  ad(en.encode("%PDF-1.4\n"));ob(1,"<</Type/Catalog/Pages 2 0 R>>");ob(2,"<</Type/Pages/Kids[3 0 R]/Count 1>>");ob(3,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${pw} ${ph}]/Resources<</XObject<</Im0 4 0 R>>>>/Contents 5 0 R>>`);
+  of[4]=n0;ad(en.encode(`4 0 obj\n<</Type/XObject/Subtype/Image/Width ${pw}/Height ${ph}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${j.length}>>\nstream\n`));ad(j);ad(en.encode("\nendstream\nendobj\n"));
+  const cs=`q ${pw} 0 0 ${ph} 0 0 cm /Im0 Do Q`;ob(5,`<</Length ${cs.length}>>\nstream\n${cs}\nendstream`);
+  const xo=n0;ad(en.encode("xref\n0 6\n0000000000 65535 f \n"+[1,2,3,4,5].map(n=>String(of[n]).padStart(10,"0")+" 00000 n \n").join("")+`trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${xo}\n%%EOF`));
+  return new Blob(pr,{type:"application/pdf"})}
+ function prep(){
+  const cv=window.awCv,base=nm();SH={img:null,pdf:null,p:null};
+  SH.p=(async()=>{
+   const k=Math.min(1,2000/Math.max(cv.width,cv.height)),t=document.createElement("canvas");t.width=Math.round(cv.width*k);t.height=Math.round(cv.height*k);
+   const x=t.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,t.width,t.height);x.drawImage(cv,0,0,t.width,t.height);
+   const b=await new Promise(r=>t.toBlob(r,"image/jpeg",.88));if(b)SH.img=new File([b],base+".jpg",{type:"image/jpeg"});
+   try{const pb=await mkPdf(cv);SH.pdf=new File([pb],base+".pdf",{type:"application/pdf"})}catch(e){}
+  })().catch(()=>{})}
+ const wr=window.awGo;
+ window.awGo=async function(){
+  const r=await wr.apply(this,arguments);
+  try{const s=stk[stk.length-1];if(s&&s.t==="المعاينة"&&window.awCv){s.f='<button class="btn" onclick="awShare()">📤 مشاركة</button>';drawScr();prep()}}catch(e){}
+  return r};
+ window.awShare=function(){
+  sheet(`<h2>مشاركة<button class="ic" onclick="cl()">✕</button></h2><div class="li2" onclick="awShareDo('img')"><span class="ib">🖼️</span><span class="lt"><b>صورة</b><div class="mu" style="font-size:12.5px">دقة أقل، أسرع في الإرسال</div></span></div><div class="li2" onclick="awShareDo('pdf')"><span class="ib">📎</span><span class="lt"><b>ملف</b><div class="mu" style="font-size:12.5px">الدقة كاملة بدون ضغط (PDF)</div></span></div>`)};
+ async function viaDl(f){let dl=null;try{dl=await claude.use("downloads")}catch(e){}if(!dl)return false;try{await dl.save({filename:f.name,data:f});return true}catch(e){return !!(e&&e.code==="declined")}}
+ async function tryShare(f){try{if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[f]}))){await navigator.share({files:[f]});return true}}catch(e){if(e&&e.name==="AbortError")return true}return false}
+ async function shareAny(f){return (await tryShare(f))||(await viaDl(f))}
+ function fb(f){
+  const u=URL.createObjectURL(f),isI=f.type.startsWith("image/");
+  let o=document.getElementById("shfb");if(o)o.remove();o=document.createElement("div");o.id="shfb";
+  o.style.cssText="position:fixed;inset:0;z-index:99999;background:var(--bg,#fff);color:var(--tx,#111);display:flex;flex-direction:column;gap:10px;padding:14px;overflow:auto;direction:rtl";
+  o.innerHTML=`<div style="font-weight:700;font-size:17px">${isI?"اضغط مطولاً على الصورة ثم احفظها أو شاركها":"الملف جاهز"}</div>${isI?`<img src="${u}" style="width:100%;border-radius:12px;border:1px solid #8884">`:""}<button class="btn" id="shgo">📤 مشاركة</button><a class="btn o" href="${u}" download="${f.name}" style="text-align:center;text-decoration:none">⬇ تنزيل</a><button class="btn o" id="shop">🔗 فتح في صفحة جديدة</button><button class="btn o" id="shx">إغلاق</button>`;
+  document.body.appendChild(o);
+  o.querySelector("#shx").onclick=()=>o.remove();
+  o.querySelector("#shop").onclick=()=>{try{const w=window.open(u,"_blank");if(!w)toast("تعذر فتح الصفحة، استخدم التنزيل")}catch(e){toast("تعذر فتح الصفحة، استخدم التنزيل")}};
+  o.querySelector("#shgo").onclick=async()=>{if(await shareAny(f))return;toast("المشاركة غير مدعومة هنا. اضغط مطولاً على الصورة أو استخدم التنزيل")}}
+ window.awShareDo=async function(kind){
+  if(!window.awCv)return toast("أنشئ الصورة أولاً");
+  if(!SH[kind]){toast("جاري تجهيز الملف…",1);try{await SH.p}catch(e){}if(!SH[kind])return toast("تعذر تجهيز الملف")}
+  const f=SH[kind];cl();
+  if(await shareAny(f))return;
+  fb(f)};
+})();
+</script>
+<style id="tgc-css">
+/* تسميات القرابة فوق البطاقات: بني موحّد على كامل الشجرة */
+.nd .tg2{background:var(--tg-base,#8e6b3e)!important;color:#fff!important}
+.nd .tg2[data-tg="par"]{background:var(--tg-par,var(--tg-base,#8e6b3e))!important;color:var(--tg-par-t,#fff)!important}
+.nd .tg2[data-tg="gp"]{background:var(--tg-gp,var(--tg-base,#8e6b3e))!important;color:var(--tg-gp-t,#fff)!important}
+.nd .tg2[data-tg="gg"]{background:var(--tg-gg,var(--tg-base,#8e6b3e))!important;color:var(--tg-gg-t,#fff)!important}
+</style>
+<script id="tgc-js">
+/* ألوان تسميات الأب والأم / الجد والجدة / آباء الأجداد (من المظهر) */
+(function(){
+ const KEY="tgc",BASE="#8e6b3e",GR=[["par","الأب والأم"],["gp","الجد والجدة"],["gg","آباء الأجداد (الجد الأعلى والجدة العليا)"]];
+ let C={};try{C=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){}
+ const txc=h=>{const m=/^#?([0-9a-f]{6})$/i.exec(h||"");if(!m)return"#fff";const n=parseInt(m[1],16);return(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))>150?"#1f2937":"#fff"};
+ const apply=()=>{const r=document.documentElement.style;r.setProperty("--tg-base",BASE);GR.forEach(([k])=>{const c=C[k];if(c){r.setProperty("--tg-"+k,c);r.setProperty("--tg-"+k+"-t",txc(c))}else{r.removeProperty("--tg-"+k);r.removeProperty("--tg-"+k+"-t")}})};
+ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(C))}catch(e){}apply()};
+ apply();
+ const grp=t=>{const s=String(t).trim();if(/^(الأب|الأم)$/.test(s))return"par";if(/^(جد|جدة)$/.test(s))return"gp";if(/^(جد|جدة) أعلى$/.test(s))return"gg";return""};
+ const ec=egoCard;
+ egoCard=function(t){let h=ec.apply(this,arguments);try{const g=t&&t.tag?grp(t.tag):"";if(g)h=String(h).replace('<span class="tg2"','<span class="tg2" data-tg="'+g+'"')}catch(e){}return h};
+ window.tgPick=(k,fromColor)=>{const c=document.getElementById("tgcc_"+k),d=document.getElementById("tgcd_"+k);if(!c||!d)return;if(fromColor)d.checked=false;if(d.checked)delete C[k];else C[k]=c.value;save()};
+ window.tgReset=()=>{C={};save();GR.forEach(([k])=>{const d=document.getElementById("tgcd_"+k),c=document.getElementById("tgcc_"+k);if(d)d.checked=true;if(c)c.value=BASE})};
+ window.tgSheet=function(){
+  const row=([k,l])=>{const c=C[k]||"";return`<div class="cd"><b>${l}</b><div style="display:flex;align-items:center;gap:12px;margin-top:8px"><input type="color" id="tgcc_${k}" value="${c||BASE}" oninput="tgPick('${k}',1)" style="width:56px;height:40px;padding:2px;border-radius:10px;border:1px solid var(--ln);background:var(--card)"><label class="opt" style="margin:0"><input type="checkbox" id="tgcd_${k}"${c?"":" checked"} onchange="tgPick('${k}')"> الافتراضي (بني)</label></div></div>`};
+  scr("ألوان الأب والأجداد",`<div class="mu" style="margin:4px 4px 8px;line-height:1.8">اختر لون التسمية التي تظهر فوق بطاقة الأب والأم، والجد والجدة، وآباء الأجداد. يظهر التغيير مباشرة على الشجرة.</div>${GR.map(row).join("")}<button class="btn o" style="margin-top:6px" onclick="tgReset()">إعادة الألوان للافتراضي</button>`)};
+})();
+</script>
 </body>
 </html>
