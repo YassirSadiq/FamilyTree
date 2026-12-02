@@ -522,7 +522,7 @@ function outline(c,seen,d){seen.add(c);const p=P[c],sp=p.spouses.map(s=>P[s]).fi
 function nasab(c){const p=P[c];if(!p)return"";const n=[kn(p)+p.name],seen=new Set([c]);let q=p;while(n.length<80){const f=P[q.father||q.mother];if(!f||seen.has(f.code))break;seen.add(f.code);if(bin)n.push(q.sex==="F"?"بنت":"بن");n.push(f.name);q=f}const fx=inh(c,"clan"),fy=inh(c,"lname")||famN();return n.join(" ")+(fx?" "+fx:"")+(fy?" "+fy:"")}
 function setTheme(v){try{localStorage.setItem("theme",v)}catch(e){}const r=document.documentElement;r.removeAttribute("data-tone");if(v==="navy"){r.setAttribute("data-theme","dark");r.setAttribute("data-tone","navy")}else if(v==="light"||v==="dark")r.setAttribute("data-theme",v);else r.removeAttribute("data-theme")}
 function cardsSheet(){scr("تخصيص بطاقات الأسماء",`<div class="cd pkc" data-pk="1"><h3>حجم الخط (من 1 إلى 10)</h3><div style="font-weight:700;margin-top:6px">المستوى: <span id="fzv">${FL+1}</span> من 10</div><input type="range" min="1" max="10" step="1" value="${FL+1}" style="width:100%" oninput="FL=parseInt(this.value)-1;applyFL();$('fzv').textContent=this.value"></div>${window.spPanel?window.spPanel():""}<div class="cd pkc" data-pk="1"><h3>حجم البطاقة</h3><div style="font-weight:700;margin-top:6px">العرض: <span id="csvw">${CWn}</span> من 10</div><input id="csrw" type="range" min="1" max="10" step="1" value="${CWn}" style="width:100%" oninput="$('csvw').textContent=this.value;pkSize('w',this.value)" onchange="pkSize('w',this.value,1)"><div style="font-weight:700;margin-top:10px">الطول: <span id="csvh">${CHn}</span> من 10</div><input id="csrh" type="range" min="1" max="10" step="1" value="${CHn}" style="width:100%" oninput="$('csvh').textContent=this.value;pkSize('h',this.value)" onchange="pkSize('h',this.value,1)"><div style="display:flex;justify-content:space-between;font-size:12px;color:var(--mu);margin-top:2px"><span>1 صغير</span><span>10 كبير</span></div><button class="btn o" style="margin-top:10px" onclick="setCardSize('r')">رجوع للحجم الافتراضي (5 و 5)</button></div><div class="mu" style="margin:6px 4px">حرّك أي شريط وتشوف التغيير مباشرة على الشجرة.</div>`)}
-function themeSheet(){let c="auto";try{c=localStorage.getItem("theme")||"auto"}catch(e){}if(c!=="light"&&c!=="dark"&&c!=="navy")c=matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";cl();scr("المظهر",`<div class="cd"><h3>مظهر التطبيق</h3>${[["light","فاتح"],["navy","كحلي"],["dark","داكن"]].map(x=>`<label class="opt"><input type="radio" name="th" value="${x[0]}"${c===x[0]?" checked":""} onchange="setTheme(this.value)">${x[1]}</label>`).join("")}</div><div class="cd"><h3>شكل بطاقات الأسماء</h3>${[["cl","الكلاسيكي (دائرة وثلاث نقاط)"],["new","بأزرار ظاهرة (عرض / إضافة / تعديل)"]].map(x=>`<label class="opt"><input type="radio" name="cs" value="${x[0]}"${(document.body.classList.contains("cs-cl")?"cl":"new")===x[0]?" checked":""} onchange="setCardStyle(this.value)">${x[1]}</label>`).join("")}</div><div class="cd"><h3>شكل إطار البطاقة</h3>${[["none","عادي"],["cloud","☁️ سحابة"],["leaf","🍃 ورقة"],["pill","💊 كبسولة"]].map(x=>`<label class="opt"><input type="radio" name="sh" value="${x[0]}"${(((document.body.className.match(/\bsh-(\w+)/)||[])[1])||"none")===x[0]?" checked":""} onchange="setShape(this.value)">${x[1]}</label>`).join("")}</div><div class="cd"><h3>بطاقات الأسماء</h3><div class="mu" style="margin-bottom:8px">حجم الخط، المسافة بين الأسماء، وحجم البطاقة</div><button class="btn o" style="width:100%" onclick="cardsSheet()">🗂️ تخصيص بطاقات الأسماء ‹</button></div><div class="cd"><h3>مربع الاسم (أعلى الشجرة)</h3><div class="mu" style="margin-bottom:8px">حجم نص الاسم وصلة القرابة</div><button class="btn o" style="width:100%" onclick="nameBoxSheet()">🔠 تخصيص مربع الاسم ‹</button></div><div class="cd"><h3>ألوان مربعات المجموعات</h3><div class="mu" style="margin-bottom:8px">لون مربع «الأعمام» و«الإخوان» و«الخالات» وغيرها فوق كل مجموعة</div><button class="btn o" style="width:100%" onclick="pillSheet()">🎨 تخصيص ألوان المربعات ‹</button></div><div class="cd"><h3>ألوان تسميات القرابة</h3><div class="mu" style="margin-bottom:8px">كل التسميات على البطاقات (أخ، عم، ابن أخت…) بلون بني موحّد. وتقدر تغيّر لون «الأب والأم» و«الجد والجدة» و«آباء الأجداد»</div><button class="btn o" style="width:100%" onclick="tgSheet()">🎨 تخصيص ألوان الأب والأجداد ‹</button></div><div class="cd"><label class="opt" style="margin:0"><input type="checkbox" ${window.HKH?"checked":""} onchange="hkhSet(this.checked)"><span><b>مسمى القرابة مرة واحدة لكل مجموعة</b><br><span class="mu" style="font-size:12.5px;line-height:1.8">يُكتب «الأعمام» أو «الأخوال» أو «الإخوان» مرة واحدة فوق المجموعة بدل تكراره على كل بطاقة، فتظهر الأسماء أنظف. وتبقى «بالرضاعة» و«بالتبني» مكتوبة على بطاقات أصحابها.</span></span></label></div><div class="cd"><h3>بطاقات الأسماء</h3><label class="opt"><input type="checkbox"${document.body.classList.contains("hide-sp")?" checked":""} onchange="setHideSp(this.checked)">إخفاء اسم الزوج/الزوجة من بطاقات الأسماء</label></div><div class="cd"><h3>الأفراد في الشجرة</h3><label class="opt"><input type="checkbox"${hideF?" checked":""} onchange="setHideF(this.checked)">إخفاء الإناث من الشجرة</label><div class="mu" style="font-size:12px;margin-top:4px">يخفي كل الإناث، وكل من ينتسب للشجرة عن طريق أمه فقط. البيانات تبقى محفوظة كما هي، وترجع تظهر عند إلغاء الخيار.</div></div><div class="cd"><h3>العرض والشاشة</h3>${li("🌳","عرض الشجرة","viewSet()","الاتجاه وصياغة الاسم الكامل")}${li("📱","ملء الشاشة وتثبيت التطبيق","fsSheet()","يظهر بدون شريط المتصفح")}<label class="opt"><input type="checkbox"${document.body.classList.contains("zb-off")?"":" checked"} onchange="zbSet(!this.checked)">إظهار أزرار التكبير والتصغير الجانبية</label><label class="opt"><input type="checkbox"${document.body.classList.contains("zn-off")?"":" checked"} onchange="znSet(!this.checked)">إظهار أزرار الرجوع والتقدم</label></div>`)}
+function themeSheet(){let c="auto";try{c=localStorage.getItem("theme")||"auto"}catch(e){}if(c!=="light"&&c!=="dark"&&c!=="navy")c=matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";cl();scr("المظهر",`<div class="cd"><h3>مظهر التطبيق</h3>${[["light","فاتح"],["navy","كحلي"],["dark","داكن"]].map(x=>`<label class="opt"><input type="radio" name="th" value="${x[0]}"${c===x[0]?" checked":""} onchange="setTheme(this.value)">${x[1]}</label>`).join("")}</div><div class="cd"><h3>شكل بطاقات الأسماء</h3>${[["cl","الكلاسيكي (دائرة وثلاث نقاط)"],["new","بأزرار ظاهرة (عرض / إضافة / تعديل)"]].map(x=>`<label class="opt"><input type="radio" name="cs" value="${x[0]}"${(document.body.classList.contains("cs-cl")?"cl":"new")===x[0]?" checked":""} onchange="setCardStyle(this.value)">${x[1]}</label>`).join("")}</div><div class="cd"><h3>شكل إطار البطاقة</h3>${[["none","عادي"],["cloud","☁️ سحابة"],["leaf","🍃 ورقة"],["pill","💊 كبسولة"]].map(x=>`<label class="opt"><input type="radio" name="sh" value="${x[0]}"${(((document.body.className.match(/\bsh-(\w+)/)||[])[1])||"none")===x[0]?" checked":""} onchange="setShape(this.value)">${x[1]}</label>`).join("")}</div><div class="cd"><h3>بطاقات الأسماء</h3><div class="mu" style="margin-bottom:8px">حجم الخط، المسافة بين الأسماء، وحجم البطاقة</div><button class="btn o" style="width:100%" onclick="cardsSheet()">🗂️ تخصيص بطاقات الأسماء ‹</button></div><div class="cd"><h3>مربع الاسم (أعلى الشجرة)</h3><div class="mu" style="margin-bottom:8px">حجم نص الاسم وصلة القرابة</div><button class="btn o" style="width:100%" onclick="nameBoxSheet()">🔠 تخصيص مربع الاسم ‹</button></div><div class="cd"><h3>ألوان مربعات المجموعات</h3><div class="mu" style="margin-bottom:8px">لون كل مربع فوق المجموعات: الأعمام، العمات، الأخوال، الخالات، الإخوان، إخوة الجد، الأبناء</div><button class="btn o" style="width:100%" onclick="pillSheet()">🎨 تخصيص ألوان المربعات ‹</button></div><div class="cd"><h3>ألوان تسميات القرابة</h3><div class="mu" style="margin-bottom:8px">لون كل تسمية على البطاقات (أب، أخ، عم، خال، ابن، حفيد، زوج، إخوة الأجداد، الرضاعة…)</div><button class="btn o" style="width:100%" onclick="tgSheet()">🎨 تخصيص ألوان التسميات ‹</button></div><div class="cd"><label class="opt" style="margin:0"><input type="checkbox" ${window.HKH?"checked":""} onchange="hkhSet(this.checked)"><span><b>مسمى القرابة مرة واحدة لكل مجموعة</b><br><span class="mu" style="font-size:12.5px;line-height:1.8">يُكتب «الأعمام» أو «الأخوال» أو «الإخوان» مرة واحدة فوق المجموعة بدل تكراره على كل بطاقة، فتظهر الأسماء أنظف. وتبقى «بالرضاعة» و«بالتبني» مكتوبة على بطاقات أصحابها.</span></span></label></div><div class="cd"><h3>بطاقات الأسماء</h3><label class="opt"><input type="checkbox"${document.body.classList.contains("hide-sp")?" checked":""} onchange="setHideSp(this.checked)">إخفاء اسم الزوج/الزوجة من بطاقات الأسماء</label></div><div class="cd"><h3>الأفراد في الشجرة</h3><label class="opt"><input type="checkbox"${hideF?" checked":""} onchange="setHideF(this.checked)">إخفاء الإناث من الشجرة</label><div class="mu" style="font-size:12px;margin-top:4px">يخفي كل الإناث، وكل من ينتسب للشجرة عن طريق أمه فقط. البيانات تبقى محفوظة كما هي، وترجع تظهر عند إلغاء الخيار.</div></div><div class="cd"><h3>العرض والشاشة</h3>${li("🌳","عرض الشجرة","viewSet()","الاتجاه وصياغة الاسم الكامل")}${li("📱","ملء الشاشة وتثبيت التطبيق","fsSheet()","يظهر بدون شريط المتصفح")}<label class="opt"><input type="checkbox"${document.body.classList.contains("zb-off")?"":" checked"} onchange="zbSet(!this.checked)">إظهار أزرار التكبير والتصغير الجانبية</label><label class="opt"><input type="checkbox"${document.body.classList.contains("zn-off")?"":" checked"} onchange="znSet(!this.checked)">إظهار أزرار الرجوع والتقدم</label></div>`)}
 function setHideSp(v){try{localStorage.setItem("hsp",v?"1":"")}catch(e){}document.body.classList.toggle("hide-sp",!!v)}
 try{if(localStorage.getItem("hsp"))document.body.classList.add("hide-sp")}catch(e){}
 function setCardStyle(v){try{localStorage.setItem("cs",v)}catch(e){}document.body.classList.toggle("cs-cl",v!=="new")}
@@ -654,22 +654,22 @@ function egoLayout(e){
  const z=(pp,x,y,tag,col,dash,wd,ht)=>o.push({p:pp,x,y,w:wd||n,h:ht||(l+EXHc(pp.code)),tag,col,dash});
  const B=(c,x,col,ph)=>{ph=[...(ph||[]),c.code];const y={q:c,L:x,col,par:[],sibs:x>3?[]:E([...sibsOf(c),...(x>=2?mkSibs(c):[])])};if(x<40)[P[c.father],P[c.mother]].forEach((S,j)=>{if(S&&!ph.includes(S.code))y.par.push(B(S,x+1,j===0?-1:1,ph))});return y};
  const X=c=>{const x={q:c,L:1,col:0,par:[],sibs:[]};[P[c.father],P[c.mother]].forEach((b,y)=>{if(b&&b.code!==u.code)x.par.push(B(b,2,y===0?-1:1,[u.code,c.code]))});return x};
- const W=c=>{if(!c.sibs.length)return 0;const a=c.sibs.filter(male).length;return a&&a<c.sibs.length?2*w+18:w};const Y=c=>n+W(c)+30;
+ const W=c=>{if(!c.sibs.length)return 0;const a=c.sibs.filter(male).length;return a&&a<c.sibs.length?2*w+18:w};const Y=c=>n+W(c)+30+(c.sibs.length?56*SPH:0);
  const L=(c,x)=>{if(!c.par.length){const y=Y(c);if(c.col<0){c.u=x+W(c)+n/2+15;c.cu=x+W(c)/2+8}else{c.u=x+n/2+15;c.cu=x+n+20+W(c)/2}return x+y}
-  let b=x;c.par.forEach(y=>{b=L(y,b)});c.u=c.par.reduce((y,S)=>y+S.u,0)/c.par.length;c.cu=c.col<0?c.u-n/2-20-W(c)/2:c.u+n/2+20+W(c)/2;if(c.col<0&&c.sibs.length){const dx=x-(c.cu-W(c)/2);if(dx>0){const sh=q=>{q.u+=dx;q.cu+=dx;q.par.forEach(sh)};sh(c);b+=dx}}return Math.max(b,c.u+n/2+(c.col>=0&&c.sibs.length?W(c)+20:0)+20)};
+  let b=x;c.par.forEach(y=>{b=L(y,b)});c.u=c.par.reduce((y,S)=>y+S.u,0)/c.par.length;c.cu=c.col<0?c.u-n/2-20-W(c)/2:c.u+n/2+20+W(c)/2;if(c.col<0&&c.sibs.length){const dx=x-(c.cu-W(c)/2);if(dx>0){const sh=q=>{q.u+=dx;q.cu+=dx;q.par.forEach(sh)};sh(c);b+=dx}}return Math.max(b,c.u+n/2+(c.col>=0&&c.sibs.length?W(c)+20:0)+20+(c.sibs.length?56*SPH:0))};
  const T={};[["f",a],["m",s]].forEach(([c,x])=>{if(x)T[c]=X(x)});
  const I=c=>[c,...c.par.flatMap(I)];
  Object.keys(T).forEach(c=>{const x=T[c];if(x.par.length)L(x,0);else x.u=150;const b=I(x);let y=1e9;b.forEach(j=>{y=Math.min(y,j.u-n/2,j.sibs.length&&j.col!==0?j.cu-W(j)/2:1e9)});const S=(CMP?78:100)-y;b.forEach(j=>{j.u+=S;j.cu+=S});x.sg=c==="f"?1:-1});
  const Z=c=>{if(!c.sibs.length)return l;const sh=A=>A.reduce((t,q)=>t+l+EXHc(q.code)+Math.max(p,26),0);return Math.max(l,l/2+36+Math.max(sh(c.sibs.filter(male)),sh(c.sibs.filter(q=>!male(q)))))};
  const Q={};Object.values(T).forEach(c=>I(c).forEach(x=>{if(x.L>1)(Q[x.L]||(Q[x.L]=[])).push(x)}));
- let J=0;const U={};Object.keys(Q).map(Number).sort((a,b)=>b-a).forEach(c=>{if(Q[c].length){U[c]=J;J+=Math.max(...Q[c].map(Z))+(CMP?40:90)*SPH+(c===2?(CMP?16:34):0)}});
+ let J=0;const U={};Object.keys(Q).map(Number).sort((a,b)=>b-a).forEach(c=>{if(Q[c].length){U[c]=J;J+=Math.max(...Q[c].map(Z))+(CMP?70:150)*SPH+(c===2?(CMP?16:34):0)}});
  const g=J;U[1]=g;
  Object.values(T).forEach(c=>{const x=c.sg;const b=y=>{const S=x*y.u,j=U[y.L];
   if(y.L===1)z(y.q,S,j,y.q.sex==="F"?"الأم":"الأب","--gd");
   else{z(y.q,S,j,y.q.sex==="F"?(y.L===2?"جدة":"جدة أعلى"):(y.L===2?"جد":"جد أعلى"),"--gd");
    if(y.sibs.length){const C=x*y.cu,K=j+l/2,N=C>S?1:-1,fq=y.q.sex==="F",pp=Math.max(p,26),gs=[[y.sibs.filter(male),fq?"إخوانها":"إخوانه"],[y.sibs.filter(O=>!male(O)),fq?"أخواتها":"أخواته"]].filter(g=>g[0].length);
     gs.forEach((g,gi)=>{const cx2=gs.length===2?C+(gi===0?-N:N)*(w+18)/2:C,tx=g[1],tt=tx.length*7.2+26;h.push({x:cx2,y:K,text:tx,col:"--mt"});if(gi===0)f(S+N*n/2,K,cx2-N*tt/2,K,"--mt");
-     g[0].forEach((O,G)=>z(O,cx2,K+36+G*(l+pp)+SUMX(g[0],G),KT((male(O)?"أخو ":"أخت ")+(fq?"الجدة":"الجد")+(MKS.has(O.code)?" بالرضاعة":"")),"--mt",MKS.has(O.code)?1:0))})}}
+     g[0].forEach((O,G)=>z(O,cx2,K+36+G*(l+pp)+SUMX(g[0],G),KT((male(O)?"أخو ":"أخت ")+(fq?"الجدة":"الجد")+(y.L>2?" الأعلى":"")+(MKS.has(O.code)?" بالرضاعة":"")),"--mt",MKS.has(O.code)?1:0))})}}
   y.par.forEach(C=>{b(C);f(S,j,x*C.u,U[C.L]+l,"--gd")});
   if(y.par.length===2){const C=x*y.par[0].u,K=x*y.par[1].u,N=K>C?1:-1;f(C+N*n/2,U[y.par[0].L]+l/2,K-N*n/2,U[y.par[1].L]+l/2,"--gd",0,2)}};b(c)});
  if(RM&&(RM.gp||[]).length){const gps=RM.gp.map(c=>P[c]).filter(c=>c&&c.code!==u.code),rowY=U[2]!==undefined?U[2]:g-l-90,ex={"1":n/2,"-1":n/2};
@@ -685,7 +685,7 @@ function egoLayout(e){
   const x=(b,y,S)=>[b.filter(j=>male(j)).map(j=>({p:j,tag:y})),b.filter(j=>!male(j)).map(j=>({p:j,tag:S}))];
   if(a){const[b,y]=x(sibsOf(a),KHT("عم"),KHT("عمة"));MKX(b,y,RM&&RM.am,"عم","عمة");(RM?RM.fathers||[]:[]).map(c=>P[c]).filter(c=>c&&c.code!==u.code&&c.code!==u.father&&!b.some(k=>k.p.code===c.code)).forEach(c=>b.push({p:c,tag:"أب بالرضاعة",dash:1}));usedAm=1;F=c(1,m,{items:b,pill:"الأعمام"},{items:y,pill:"العمات"},"--wj")}
   if(s){const[b,y]=x(sibsOf(s),KHT("خال"),KHT("خالة"));MKX(b,y,RM&&RM.kh,"خال","خالة");(RM?RM.M||[]:[]).map(c=>P[c]).filter(c=>c&&c.code!==u.code&&c.code!==u.mother&&!y.some(k=>k.p.code===c.code)).forEach(c=>y.push({p:c,tag:"أم بالرضاعة",dash:1}));usedKh=1;D=c(-1,M,{items:b,pill:"الأخوال"},{items:y,pill:"الخالات"},"--wj")}
-  k=Math.max(g+l+(CMP?60:130)*SPV,F+30,D+30);if(a)f(60,k,m,g+l,"--gd");if(s)f(-60,k,M,g+l,"--gd")}
+  k=Math.max(g+l+(CMP?100:200)*SPV,F+30,D+30);if(a)f(60,k,m,g+l,"--gd");if(s)f(-60,k,M,g+l,"--gd")}
  if(RM){const pr=[...(RM.fathers||[]),...(RM.M||[])].map(c=>P[c]).filter((c,ix,ar)=>c&&c.code!==u.code&&c.code!==u.father&&c.code!==u.mother&&ar.indexOf(c)===ix&&!o.some(q=>q.p.code===c.code));if(pr.length){const ex={"1":n/2,"-1":n/2};o.forEach(c=>{if(c.y<g+l&&c.y+c.h>g){ex["1"]=Math.max(ex["1"],c.x+c.w/2);ex["-1"]=Math.max(ex["-1"],-(c.x-c.w/2))}});let ri=0,li=0;pr.forEach(c=>{const tg=(male(c)?"أب":"أم")+" بالرضاعة";if(male(c)){z(c,ex["1"]+40*SPH+n/2+ri*(n+34*SPH),g,tg,"--gd",1);ri++}else{z(c,-(ex["-1"]+40*SPH+n/2+li*(n+34*SPH)),g,tg,"--gd",1);li++}})}}
  o.push({p:u,x:0,y:k,w:d,h:i,kind:"c",col:"--gd"});
  const A=u.spouses.map(c=>P[c]).filter(Boolean),V=A.filter(c=>!u.div.includes(c.code)),Rt=A.filter(c=>u.div.includes(c.code)),et=n+24,Kt=l;
@@ -729,17 +729,18 @@ function egoLayout(e){
    gR=GS.filter(g=>g.m.length).map(g=>({label:g.pm,items:g.m})),gL=GS.filter(g=>g.f.length).map(g=>({label:g.pf,items:g.f}));
    if(gR.length)kt=mt(St,"","--f",gR,hasR?kt:undefined);
    if(gL.length)Et=mt(zt,"","--m",gL,hasL?Et:undefined)}
- let Dt=k+i,BY=Math.max(Dt+28,Math.max(kt,Et)+24),pt=Math.max(Dt+64,kt+30,Et+30);const Mt=[],SPY=BY+28,hasSp=grp.some(O=>P[O.k]&&!u.div.includes(O.k));
+ let Dt=k+i,BY=Math.max(Dt+60,Math.max(kt,Et)+24),pt=Math.max(Dt+64,kt+30,Et+30);const Mt=[],SPY=BY+50,hasSp=grp.some(O=>P[O.k]&&!u.div.includes(O.k));
  if(grp.length){
-  const K=Math.max(hasSp?SPY+Kt+46:BY+36,kt+30,Et+30),N=K+44,_=K+84,C=grp.length>1;let tt=0;
+  const K=Math.max(hasSp?SPY+Kt+100:BY+80,kt+30,Et+30),N=K+44,_=K+84,C=grp.length>1;let tt=0;
   const sp=grp.filter(O=>P[O.k]&&!u.div.includes(O.k));
   if(sp.length){const by=BY,xl=Math.min(0,...sp.map(O=>O.cx)),xr=Math.max(0,...sp.map(O=>O.cx));f(0,Dt,0,by,"--s",0,0);if(xl<xr)f(xl,by,xr,by,"--s",0,0);sp.forEach(O=>{f(O.cx,by,O.cx,SPY,"--s",O.k&&u.div.includes(O.k)?1:0,1)})}
   grp.forEach(O=>{const G=O.cx,EX=!!(P[O.k]&&u.div.includes(O.k)),lt=EX?null:P[O.k];
    if(lt){z(lt,G,SPY,(lt.sex==="F"?"زوجة":"زوج")+(u.div.includes(O.k)?" سابق"+(lt.sex==="F"?"ة":""):""),"--s",u.div.includes(O.k)?1:0,et,Kt)}
    if(!O.cols.length)return;
    const $t=O.milk?"الأبناء بالرضاعة":EX?"زواج سابق":C?"أبناء "+(lt?lt.name:"غير محدد"):"الأبناء والبنات";
-   h.push({x:G,y:K,text:$t,col:"--hm",...(EX?{f:.8}:{})});
-   if(lt)f(G,SPY+Kt,G,K-11,"--hm",0,undefined,3.4);
+   const HNP=!!(lt&&C&&!O.milk&&!EX);
+   if(!HNP)h.push({x:G,y:K,text:$t,col:"--hm",...(EX?{f:.8}:{})});
+   if(lt){if(HNP)f(G,SPY+Kt,G,K+11,"--hm",0,0,3.4);else f(G,SPY+Kt,G,K-11,"--hm",0,undefined,3.4)}
    else{if(sp.length&&!EX){f(G,BY,G,K-11,"--hm",0,undefined,3.4)}else{f(0,Dt,0,BY,"--hm",0,0,3.4);if(G)f(0,BY,G,BY,"--hm",0,0,3.4);f(G,BY,G,K-11,"--hm",0,undefined,3.4)}}
    const yt=O.cols.map(dt=>dt.x+gj+OW1/2);f(G,K+11,G,N,"--hm",0,0,3.4);f(Math.min(G,...yt),N,Math.max(G,...yt),N,"--hm",0,0,3.4);
    O.cols.forEach(dt=>{const ft=dt.x+gj;f(ft+OW1/2,N,ft+OW1/2,_,"--hm",0,0,3.4);dt.items.forEach(st=>Mt.push({...st,cx:st.cx+ft,y:st.y+_}));dt.lines.forEach(st=>f(st[0]+ft,st[1]+_,st[2]+ft,st[3]+_,"--hm",0,0,st[4]<=2?2.2:st[4]===3?1.6:1.2));tt=Math.max(tt,dt.h)})});
@@ -764,6 +765,8 @@ function egoCard(t,rt,ct,mini){const p=t.p,tr=p.tier|0,fm=p.sex==="F",cen=t.kind
  const fs=cen?[19,21,23][tr]:[16,18,20][tr]||16;
  return `<div data-i="${E(badge(p))}" class="nd en ${p.sex}${sel===p.code?" sel":""}${p.dead?" dd":""}${tr?" t"+tr:""}${t.dash||p.dead&&false?" hs":""}${cen?" cen":""}${mini?" mini":""}${t.col==="--s"?" sps":""}" style="left:${t.x!==undefined?t.x-t.w/2+rt:t.cx-t.w/2+rt}px;top:${t.y+ct}px;width:${t.w}px;height:${t.h}px" onclick="egoGo('${p.code}')">${t.tag?`<span class="tg2" style="background:${COL[t.col]}">${E(t.tag)}</span>`:""}${tr?'<span class="cr">👑</span>':""}<span class="dt" onclick="event.stopPropagation();cardMenu('${p.code}')">⋮</span><div class="nm"><span class="ui">${I.user}<small>${p.dead?(p.sex==="F"?"متوفاة":"متوفى"):p.unk?"غير معروف":"حي"}</small></span><b style="font-size:${nmFs(p.name,fs)}px">${E(p.name)}${sps?` <small class="sp2">💍 ${E(sps)}</small>`:""}${p.dead?`<small class="sp" style="font-size:${nmFs(p.name,fs)-2}px">ادعو ${fm?"لها":"له"} بالرحمة</small>`:""}</b></div>${mini?"":`<div class="bl"><span class="bt" onclick="event.stopPropagation();person('${p.code}')">${I.eye} عرض</span><span class="bt" onclick="event.stopPropagation();addMenu('${p.code}')">＋ إضافة</span><span class="bt" onclick="event.stopPropagation();edit('${p.code}')">✎ تعديل</span></div>`}</div>`}
 
+/* سماكة الخطوط الخارجة من الشخص (مضاعف على السماكة الأصلية) */
+const LNK=1;
 function egoHTML(){
  const e=P[egoOf]?egoOf:P[sel]?sel:defEgo();egoOf=e;
  if(!egoZ){egoZ=true;zoom=egoZoom(e)||Math.min(zoom,.7)}
@@ -775,9 +778,9 @@ function egoHTML(){
     const ya=a.y+a.h/2,yb=b.y+b.h/2;if(Math.abs(ya-yb)>3)continue;
     const Lc=a.x<b.x?a:b,Rc=a.x<b.x?b:a,gl=Lc.x+Lc.w/2,gr=Rc.x-Rc.w/2;
     if(hs.some(q=>Math.abs(q[1]-ya)<3&&Math.min(q[0],q[2])<=gl+4&&Math.max(q[0],q[2])>=gr-4)){a.hideSp.add(b.p.code);b.hideSp.add(a.p.code)}}}catch(e){}
- const defs="<defs>"+Object.entries(COL).map(([k,v])=>`<marker id="mk${k.slice(2)}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="${v}"/></marker>`).join("")+"</defs>";
+ const defs="<defs>"+Object.entries(COL).map(([k,v])=>`<marker id="mk${k.slice(2)}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="${7/LNK}" markerHeight="${7/LNK}" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="${v}"/></marker>`).join("")+"</defs>";
  const mk=k=>`url(#mk${k.slice(2)})`;
- const ln=G.r.map(c=>`<line x1="${c[0]+rt}" y1="${c[1]+ct}" x2="${c[2]+rt}" y2="${c[3]+ct}" stroke="${COL[c[4]]}" stroke-width="${c[7]||2}" stroke-linecap="round" opacity=".85"${c[5]?' stroke-dasharray="6 5"':""}${c[6]?` marker-end="${mk(c[4])}"`:""}${c[6]===2?` marker-start="${mk(c[4])}"`:""}/>`).join("");
+ const ln=G.r.map(c=>`<line x1="${c[0]+rt}" y1="${c[1]+ct}" x2="${c[2]+rt}" y2="${c[3]+ct}" stroke="${COL[c[4]]}" stroke-width="${(c[7]||2)*LNK}" stroke-linecap="round" opacity=".85"${c[5]?' stroke-dasharray="6 5"':""}${c[6]?` marker-end="${mk(c[4])}"`:""}${c[6]===2?` marker-start="${mk(c[4])}"`:""}/>`).join("");
  const KP=Math.max(.95,(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--cz"))||1)*.95),pl=(window.PLfit&&PLfit(G.h,KP),G.h).map(c=>{const K2=KP*(c.f||1),x=c.x+rt,b=c.y+ct;if(c.nobox)return`<text x="${x}" y="${b+4*K2}" style="font:700 ${12*K2}px Tajawal,system-ui,sans-serif" fill="${COL[c.col]}" text-anchor="middle">${E(c.text)}</text>`;const tl=c.text.split("\n"),y=(Math.max(...tl.map(q=>q.length))*7.2+26)*K2,hh=(tl.length>1?38:22)*K2,ps=pillSty(c.text,COL[c.col]);return`<rect x="${x-y/2}" y="${b-hh/2}" width="${y}" height="${hh}" rx="${11*K2}" fill="${ps.f}" stroke="${ps.s}"${ps.d}/>`+tl.map((q,i)=>`<text x="${x}" y="${b+4*K2+(i-(tl.length-1)/2)*15*K2}" style="font:600 ${12*K2}px Tajawal,system-ui,sans-serif" fill="${ps.t}" text-anchor="middle">${E(q)}</text>`).join("")}).join("");
  const cards=G.o.map(t=>egoCard(t,rt,ct,false)).join("")+G.Mt.map(t=>egoCard(t,rt,ct,t.d>=2)).join("");
  const note=G.it?`<div class="note" style="left:${G.it.x+rt}px;top:${G.it.y+ct}px;width:${G.vt}px;height:${G.it.h}px"><b>📝 على الهامش (رضاعة / مطلّقات / وفاة)</b>${G.ot.map(t=>`<div>${E(t)}</div>`).join("")}</div>`:"";
@@ -1636,10 +1639,10 @@ async function awPosterCanvas(c,hideF){
    x.fillStyle=n.d%2?"#6d2a44":"#7b3550";taper(X0,Y0,c1x,c1y,c2x,c2y,X1,Y1,w0,Math.min(w0,w1));deco(X0,Y0,c1x,c1y,c2x,c2y,X1,Y1,n.d*97+Math.round(X1+Y1));n.kids.forEach(k=>br(k,r,n.a))};
   root.kids.forEach(k=>br(k,0,PI/2))}
  /* الأوراق */
- const COL=["","#2ea6e6","#f3aa8c","#f6d743","#f9e57a"];
+ const COL=["","#2ea6e6","#f3aa8c","#7fcf7a","#f6d743","#f9e57a"];
  {x.textAlign="center";x.font=`700 ${fs}px ${FF}`;
   all.forEach(n=>{if(!n.d)return;const[X,Y]=pos(n.r,n.a),sc=n.sc||1,len=n.w+fs*.4*sc,hh=th*sc/2;let a=-n.a;
-   x.save();x.translate(X,Y);x.rotate(a);const fill=n.d===1?COL[1]:n.d===2?COL[2]:COL[3+(n.d%2)];
+   x.save();x.translate(X,Y);x.rotate(a);const fill=n.d===1?COL[1]:n.d===2?COL[2]:n.d===3?COL[3]:COL[4+(n.d%2)];
    x.beginPath();x.moveTo(-len/2,0);x.quadraticCurveTo(-len*.1,-hh*1.95,len/2,0);x.quadraticCurveTo(-len*.1,hh*1.95,-len/2,0);x.closePath();x.fillStyle=fill;x.fill();x.strokeStyle="rgba(60,50,10,.45)";x.lineWidth=1.2;x.stroke();
    x.restore();
    x.save();x.translate(X,Y);if(Math.cos(a)<0)a+=PI;x.rotate(a);x.font=`700 ${fs*sc}px ${FF}`;x.fillStyle=n.d===1?"#fff":"#2b2410";x.fillText(n.p.name,0,fs*.33*sc,n.w);x.restore()})}
@@ -3297,6 +3300,7 @@ window.milkNie=function(codes,own){
 <style id="pres-css">
 .prw{display:flex;align-items:center;gap:8px}
 .prb{display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(127,127,127,.45);background:transparent;color:inherit;border-radius:999px;padding:3px 10px;font:700 13px/1.2 inherit;cursor:pointer}
+.sb .cd:last-child{margin-bottom:120px}
 .pdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#22c55e;margin-inline-end:6px;box-shadow:0 0 0 3px rgba(34,197,94,.22)}
 .prb .pdot{margin:0}
 </style>
@@ -3313,7 +3317,7 @@ let SK=0,started=false,PRES=null,PERR="",PO=null,SEC=false,CUR=null,TAPS=[];
 const dev=()=>{const u=navigator.userAgent||"";return/iPhone/.test(u)?"آيفون":/iPad/.test(u)?"آيباد":/Android/.test(u)?"أندرويد":/Windows/.test(u)?"ويندوز":/Mac/.test(u)?"ماك":"جهاز"};
 const nm=()=>{try{return ME&&(RAW||P)[ME]?fullRaw(ME):""}catch(e){return""}};
 async function beat(first){
- try{if(!(typeof ME!=="undefined"&&ME))return;
+ try{
   const b={t:SV,o:null,n:nm(),c:(typeof ME!=="undefined"&&ME)||"",d:dev()};
   if(first){let old=null;try{old=await pf("GET","presence/"+PID)}catch(e){}b.v=((old&&old.v)||0)+1;b.f=(old&&old.f)||SV;Object.defineProperty(b,"__old",{value:old,enumerable:false})}
   await pf("PATCH","presence/"+PID,b);
@@ -3336,23 +3340,24 @@ const ago=(t,now)=>{const m=Math.max(0,Math.round((now-t)/60000));if(m<1)return"
 function two(c){const u=P;try{P=RAW||P;const p=P[c];if(!p||p.masked)return null;const f=P[p.father||p.mother],fx=inh(c,"clan"),fy=inh(c,"lname")||famN();return[p.name,f&&(bin?(p.sex==="F"?"بنت":"بن"):""),f&&f.name,fx,fy].filter(Boolean).join(" ")}catch(e){return null}finally{P=u}}
 function nm2(x){const t=x.c?two(x.c):null;if(t)return t;return(x.n||"").split(/\s+/).filter(Boolean).slice(0,3).join(" ")}
 /* البنات لا يظهرن (ولا يُحسبن متصلين) إلا لمن دخل باسم أنثى */
-function vis(x){try{if(!x.c)return false;const R=RAW||P,q=R[x.c];if(!q||q.sex!=="F")return true;const m=ME&&R[ME];return!!(m&&m.sex==="F")}catch(e){return true}}
+function vis(x){try{if(!x.c)return true;const R=RAW||P,q=R[x.c];if(!q||q.sex!=="F")return true;if(window.isAdm&&window.isAdm())return true;const m=ME&&R[ME];return!!(m&&m.sex==="F")}catch(e){return true}}
 const fd=t=>{try{return new Date(t).toLocaleString("ar",{dateStyle:"medium",timeStyle:"short"})}catch(e){return""}};
 const ct=v=>v>2?"دخل "+v+" مرات":v===2?"دخل مرتين":"دخل مرة واحدة";
 function html(){
  if(!PRES)return'<div class="cd mu">تعذّر تحميل الحضور'+(PERR?" ("+E(PERR)+")":"")+'.<br>تأكد أن قواعد Firebase تسمح بالقراءة والكتابة على العقدة presence.</div>';
  const L=PRES.list.filter(vis),on=L.filter(x=>x.on||(x.t&&PRES.now-x.t<36e5)).sort((a,b)=>(b.on-a.on)||(b.on?(nm2(a)||"~").localeCompare(nm2(b)||"~","ar"):b.t-a.t)),all=L.slice().sort((a,b)=>b.t-a.t);
  const row=(x,det0)=>{const det=det0||!nm2(x);return '<div class="li"><span>'+(x.on?'<i class="pdot"></i>':"")+E(nm2(x)||"زائر بدون اسم")+(det?'<br><small class="mu">'+E(x.d||"")+(x.d?" · ":"")+ct(x.v)+'</small>'+(x.f?'<br><small class="mu">أول دخول: '+fd(x.f)+' · آخر ظهور: '+fd(x.t)+'</small>':"")+(x.h&&x.h.length?'<details style="margin-top:4px"><summary class="mu" style="cursor:pointer;font-size:12.5px">سجل الدخول ('+x.h.length+')</summary>'+x.h.slice().sort((a,b)=>b-a).slice(0,30).map(z=>'<div class="mu" style="font-size:12px">'+fd(z)+'</div>').join("")+'</details>':""):"")+'</span><small class="mu">'+(x.on?"متصل الآن":ago(x.t,PRES.now))+'</small></div>';}
- const n1=on.filter(x=>x.on).length,n2=on.length-n1;return'<div class="mu" style="margin:6px 4px">متصلون الآن ('+n1+')'+(n2?' · ظهروا خلال آخر ساعة ('+n2+')':"")+'</div><div class="cd">'+(on.map(x=>row(x,SEC)).join("")||'<div class="mu">لا أحد</div>')+'</div>'+(SEC?'<div class="mu" style="margin:12px 4px 6px">كل من دخل التطبيق ('+all.length+')</div><div class="cd">'+all.map(x=>row(x,1)).join("")+'</div>':"")
+ const n1=on.filter(x=>x.on).length,n2=on.length-n1;return'<div class="mu" style="margin:6px 4px">متصلون الآن ('+n1+')'+(n2?' · ظهروا خلال آخر ساعة ('+n2+')':"")+'</div><div class="cd">'+(on.map(x=>row(x,false)).join("")||'<div class="mu">لا أحد</div>')+'</div>'+(SEC?'<div class="mu" style="margin:12px 4px 6px">كل من دخل التطبيق ('+all.length+')</div><div class="cd">'+all.map(x=>row(x,1)).join("")+'</div>':"")
 }
 /* زر سري: 5 نقرات سريعة على عنوان الشاشة تُظهر/تُخفي «كل من دخل التطبيق» مع الأجهزة وعدد الدخول */
 document.addEventListener("click",e=>{const t=e.target&&e.target.closest&&e.target.closest("#scr .sh2")&&!e.target.closest("button");if(!t||!CUR||stk[stk.length-1]!==CUR)return;
  const n=Date.now();TAPS.push(n);while(TAPS.length&&n-TAPS[0]>3000)TAPS.shift();
- if(TAPS.length>=5){TAPS.length=0;SEC=!SEC;CUR.b=html();drawScr()}});
+ if(TAPS.length>=5){TAPS.length=0;SEC=!SEC;CUR.b=html();drawKeep()}});
+function drawKeep(){const o=document.querySelector("#scr .sb"),y=o?o.scrollTop:0;drawScr();const q=document.querySelector("#scr .sb");if(q)q.scrollTop=y}
 window.presOpen=async function(){
  cl();scr("المتصلون والزوار",'<div class="cd mu">جارٍ التحميل…</div>');const s=stk[stk.length-1];SEC=false;TAPS.length=0;CUR=s;
- await load();s.b=html();if(stk[stk.length-1]===s)drawScr();
- clearInterval(PO);PO=setInterval(async()=>{if(stk[stk.length-1]!==s){clearInterval(PO);return}await load();s.b=html();if(stk[stk.length-1]===s)drawScr()},60000)
+ await load();s.b=html();if(stk[stk.length-1]===s)drawKeep();
+ clearInterval(PO);PO=setInterval(async()=>{if(stk[stk.length-1]!==s){clearInterval(PO);return}await load();s.b=html();if(stk[stk.length-1]===s)drawKeep()},60000)
 };
 function start(){if(started)return;started=true;beat(true);setInterval(()=>{if(document.hidden)return;beat();if(document.querySelector(".prn"))load()},30000)}
 let HID=0;document.addEventListener("visibilitychange",()=>{if(!started)return;if(document.hidden){HID=Date.now();off()}else beat(HID&&Date.now()-HID>18e5)});
@@ -3365,7 +3370,7 @@ const m2=menu;menu=function(){
   b.innerHTML='<i class="pdot"></i><b class="prn">'+(PRES?PRES.list.filter(z=>z.on&&vis(z)).length:"…")+'</b><span>👥</span>';
   h2.insertBefore(w,x);w.appendChild(b);w.appendChild(x);load()}catch(e){}
 };
-let n0=0;const wt=setInterval(()=>{n0++;if(typeof ME!=="undefined"&&ME){clearInterval(wt);start()}else if(n0>600)clearInterval(wt)},500);
+let n0=0;start();
 })();
 </script>
 
@@ -3455,23 +3460,25 @@ html:root body.cs-cl .nd.nd.nd .dt.dt{left:calc(11px*var(--cs,1))!important;widt
 <script id="pillclr-js">
 /* مربعات المجموعات (الأعمام / العمات / الأخوال / الخالات / الإخوان / الأخوات ...): الافتراضي كما كان (أبيض بإطار منقّط). ومن المظهر يمكن تخصيص لون كل مجموعة */
 (function(){
- const GR=[["sib","الإخوان والأخوات"],["unc","الأعمام والعمات"],["khl","الأخوال والخالات"],["gsb","إخوة الجد وأخواته"],["kid","الأبناء"]];
+ const GR=[["sib","الإخوان والأخوات"],["am","الأعمام"],["amt","العمات"],["kh","الأخوال"],["kht","الخالات"],["gsb","إخوة الجد وأخواته"],["kid","الأبناء"]];
  let PC={};try{PC=JSON.parse(localStorage.getItem("pillc")||"{}")||{}}catch(e){}
+ if(PC.unc){PC.am=PC.am||PC.unc;PC.amt=PC.amt||PC.unc;delete PC.unc}if(PC.khl){PC.kh=PC.kh||PC.khl;PC.kht=PC.kht||PC.khl;delete PC.khl}
  const grp=t=>{const s=String(t).split("\n")[0].trim();
-  if(/^الأعمام|^العمات/.test(s))return"unc";
-  if(/^الأخوال|^الخالات/.test(s))return"khl";
+  if(/^الأعمام/.test(s))return"am";if(/^العمات/.test(s))return"amt";
+  if(/^الأخوال/.test(s))return"kh";if(/^الخالات/.test(s))return"kht";
   if(/^إخوان(ه|ها)$|^أخوات(ه|ها)$|^إخوة الأجداد|^أخوات الأجداد/.test(s))return"gsb";
   if(/^(الإخوان|إخوان|الأخوات|أخوات|إخوانه من|إخوانها من|أخواته من|أخواتها من)/.test(s))return"sib";
   if(/^(الأبناء|أبناء|بنات|الأحفاد)/.test(s))return"kid";return""};
  const txc=h=>{const m=/^#?([0-9a-f]{6})$/i.exec(h||"");if(!m)return"#fff";const n=parseInt(m[1],16);return(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))>150?"#1f2937":"#fff"};
+ window.pillColor=t=>PC[grp(t)]||"";window.pillTxc=txc;
  window.pillSty=function(t,d){const c=PC[grp(t)];if(!c)return{f:"#fff",s:d,d:' stroke-dasharray="3 3"',t:d};return{f:c,s:"rgba(255,255,255,.4)",d:' stroke-width="1.2"',t:txc(c)}};
  const save=()=>{try{localStorage.setItem("pillc",JSON.stringify(PC))}catch(e){}try{render()}catch(e){}};
  window.pillSet=(k,v)=>{if(v)PC[k]=v;else delete PC[k];save()};
  window.pillPick=(k,fromColor)=>{const c=document.getElementById("pcc_"+k),d=document.getElementById("pcd_"+k);if(!c||!d)return;if(fromColor)d.checked=false;pillSet(k,d.checked?"":c.value)};
  window.pillReset=()=>{PC={};save();GR.forEach(([k])=>{const d=document.getElementById("pcd_"+k);if(d)d.checked=true})};
  window.pillSheet=function(){
-  const row=([k,l])=>{const c=PC[k]||"";return`<div class="cd"><b>${l}</b><div style="display:flex;align-items:center;gap:12px;margin-top:8px"><input type="color" id="pcc_${k}" value="${c||"#1565c0"}" oninput="pillPick('${k}',1)" style="width:56px;height:40px;padding:2px;border-radius:10px;border:1px solid var(--ln);background:var(--card)"><label class="opt" style="margin:0"><input type="checkbox" id="pcd_${k}"${c?"":" checked"} onchange="pillPick('${k}')"> الافتراضي (أبيض)</label></div></div>`};
-  scr("ألوان مربعات المجموعات",`<div class="mu" style="margin:4px 4px 8px;line-height:1.8">اختر لون المربع الذي يُكتب فوق كل مجموعة، مثل «الأعمام» و«الإخوان». يظهر التغيير على الشجرة.</div>${GR.map(row).join("")}<button class="btn o" style="margin-top:6px" onclick="pillReset()">إعادة كل الألوان للافتراضي</button>`)};
+  const row=([k,l])=>{const c=PC[k]||"";return`<div class="cd"><b>${l}</b><div style="display:flex;align-items:center;gap:12px;margin-top:8px"><input type="color" id="pcc_${k}" value="${c||"#8e6b3e"}" oninput="pillPick('${k}',1)" style="width:56px;height:40px;padding:2px;border-radius:10px;border:1px solid var(--ln);background:var(--card)"><label class="opt" style="margin:0"><input type="checkbox" id="pcd_${k}"${c?"":" checked"} onchange="pillPick('${k}')"> الافتراضي (بني)</label></div></div>`};
+  scr("ألوان مربعات المجموعات",`<div class="mu" style="margin:4px 4px 8px;line-height:1.8">اختر لون كل مربع يُكتب فوق المجموعة: الأعمام، العمات، الأخوال، الخالات، الإخوان، إخوة الجد، الأبناء. يظهر التغيير مباشرة على الشجرة.</div>${GR.map(row).join("")}<button class="btn o" style="margin-top:6px" onclick="pillReset()">إعادة كل الألوان للافتراضي</button>`)};
 })();
 </script>
 <style id="fadl-css">
@@ -3502,6 +3509,7 @@ html:root body.cs-cl .nd.nd.nd .dt.dt{left:calc(11px*var(--cs,1))!important;widt
 .fd-hd .tx{position:relative;margin:12px 4px 12px 0;padding:14px 16px;border-radius:16px;background:var(--cr);border:1px solid color-mix(in srgb,#e0b94a 45%,transparent);font-family:Amiri,"Traditional Arabic",serif;font-size:20px;line-height:2.1;font-weight:700;text-align:center}
 .fd-hd .tk{display:flex;align-items:flex-start;gap:8px;padding-right:6px;font-size:12.5px;line-height:1.7;color:var(--mu)}
 .fd-hd .tk b{flex:none;background:var(--gl);color:var(--g);border-radius:99px;padding:1px 10px;font-size:12px}
+.fd-sb{display:block;width:100%;margin-top:12px;padding:9px;border-radius:12px;border:1px solid var(--g);background:var(--gl);color:var(--g);font-weight:700;font-size:13.5px;cursor:pointer}
 .fd-sec{display:flex;align-items:center;gap:8px;margin:22px 4px 12px;font-size:16px;font-weight:800}
 .fd-sec:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--ln),transparent)}
 .fd-tl{position:relative;padding-right:54px}
@@ -3596,12 +3604,14 @@ function fadlHTML(){let tl="",o="",i=0;const flush=()=>{if(tl){o+=`<div class="f
   if(x.k==="fadl"){tl+=`<div class="fd-f" ${st}><span class="ic">${E(x.ic||"✨")}</span><h4>${E(x.h||"")}</h4><p>${E(x.p||"")}</p></div>`;return}
   flush();
   if(x.k==="ayah")o+=`<div class="fd-ay" ${st}><span class="q">“</span><div class="tx">${E(x.t)}</div>${x.r?`<span class="fd-ref">${E(x.r)}</span>`:""}</div>`;
-  else if(x.k==="hadith")o+=`<div class="fd-hd" ${st}><div class="top"><span class="num">${i}</span><div class="ti"><h4>${E(x.h)}</h4>${x.n?`<small>${E(x.n)}</small>`:""}</div><span class="em">${E(x.ic||"")}</span></div><div class="tx">${E(x.t)}</div>${x.r?`<div class="tk"><b>التخريج</b>${E(x.r)}</div>`:""}</div>`;
+  else if(x.k==="hadith")o+=`<div class="fd-hd" ${st}><div class="top"><span class="num">${i}</span><div class="ti"><h4>${E(x.h)}</h4>${x.n?`<small>${E(x.n)}</small>`:""}</div><span class="em">${E(x.ic||"")}</span></div><div class="tx">${E(x.t)}</div>${x.r?`<div class="tk"><b>التخريج</b>${E(x.r)}</div>`:""}<button class="fd-sb" onclick="fadlShareOne(${i-1})">📤 مشاركة هذا الحديث</button></div>`;
   else if(x.k==="sec")o+=`<div class="fd-sec">${E(x.h)}</div>`;
   else o+=`<div class="fd-n" ${st}>${x.h?`<h4>${E(x.h)}</h4>`:""}${E(x.p||"")}</div>`});
  flush();
  return`<div class="fd-hero">${fadlNet()}<h1>${E(FADL.title)}</h1><p>${E(FADL.sub)}</p><div class="fd-orn"><i></i><b>✦</b><i></i></div></div>${o}<div class="fd-end">✦ وصلكم الله وبارك في أرحامكم ✦</div>`}
 function fadlScr(){scr(FADL.title,fadlHTML(),'<button class="btn" onclick="fadlShare()">مشاركة</button>')}
+async function fadlShareOne(k){const x=FADL.items[k];if(!x)return;const t=[x.h,x.n,x.t||x.p,x.r?"التخريج: "+x.r:""].filter(Boolean).join("\n\n")+"\n\n— "+FADL.title;
+ try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);toast("تم نسخ الحديث",1)}}catch(e){}}
 async function fadlShare(){const t=[FADL.title,""].concat(FADL.items.map(x=>x.k==="sec"?"\n"+x.h:x.k==="fadl"?"• "+x.h+": "+x.p:(x.h?x.h+"\n":"")+(x.n?x.n+"\n":"")+(x.t||x.p||"")+(x.r?"\nالتخريج: "+x.r:"")+"\n")).join("\n");
  try{if(navigator.share)await navigator.share({title:FADL.title,text:t});else{await navigator.clipboard.writeText(t);toast("تم نسخ النص",1)}}catch(e){}}
 </script>
@@ -3669,7 +3679,7 @@ awEgoCanvasFull=async function(c){const u=P[c];if(!u)return toast("اختر ال
  await awFont();const FF="Tajawal,system-ui,sans-serif";
  const cm=document.createElement("canvas").getContext("2d");cm.direction="rtl";cm.font=`700 18px ${FF}`;
  const sc=.84,ws=[...real.map(p=>cm.measureText(p.name).width),...MK.map(q=>cm.measureText(q.p.name).width)].sort((a,b)=>a-b),nw=Math.max(56,ws[Math.min(ws.length-1,Math.floor(ws.length*.9))]||0),
-  CW=Math.min(120,Math.ceil(nw)+14),CH=Math.round(62*sc),LH=Math.round(44*sc),GX=Math.round(6*sc),VG=Math.round(30*sc),IN=Math.round(26*sc),LG=6;
+  CW=Math.min(120,Math.ceil(nw)+14),CH=Math.round(62*sc),LH=Math.round(44*sc),GX=Math.round(6*sc),VG=Math.round(62*sc),IN=Math.round(26*sc),LG=6;
  const cm2=document.createElement("canvas").getContext("2d");cm2.direction="rtl";
  const spn=p=>(p.spouses||[]).filter(z=>P[z]&&!(p.div||[]).includes(z)).map(z=>P[z].name).join("، ");
  const mw=(p,tg)=>{cm2.font=`700 ${Math.round(20*sc)}px ${FF}`;let a=cm2.measureText(p.name).width;cm2.font=`400 ${Math.round(12*sc)}px ${FF}`;const t=[tg,""].filter(Boolean).join(" · "),sp=spn(p);a=Math.max(a,cm2.measureText(t).width,sp?cm2.measureText("💍 "+sp).width:0);return Math.ceil(a)+14};
@@ -3677,9 +3687,9 @@ awEgoCanvasFull=async function(c){const u=P[c];if(!u)return toast("اختر ال
  const maxL=ns=>ns.reduce((m,n)=>Math.max(m,n.L,maxL(n.ups)),0),LA=maxL(roots);
  const cnt=n=>1+n.kids.reduce((a,k)=>a+cnt(k),0),dep=n=>n.kids.reduce((m,k)=>Math.max(m,1+dep(k)),0);
  const order=[...cols.filter(n=>n.me),...cols.filter(n=>!n.me)];
- const run=Wt=>{const cards=[],lines=[],card=(p,tag,cx,y,hl,h,w)=>cards.push({p,tag,cx,y,hl,h:h||CH,w:w||CW});
+ const run=Wt=>{const cards=[],lines=[],arrows=[],card=(p,tag,cx,y,hl,h,w)=>cards.push({p,tag,cx,y,hl,h:h||CH,w:w||CW});
   const CG=GX*4,cap=Math.max(3,Math.floor(Wt/(CW+GX)/3));
-  const aw=n=>{const t=1+n.sibs.length,per=Math.ceil(t/Math.ceil(t/Math.max(3,Math.min(12,Math.floor(Wt/(CW+GX)/1.3)))));n.per=per;n.ln=Math.ceil(t/per);n.rw=per*CW+(per-1)*GX;const uw=n.ups.reduce((q,k)=>q+aw(k),0)+CG*Math.max(0,n.ups.length-1);return n.w=Math.max(n.rw,uw,CW)};
+  const aw=n=>{const t=1+n.sibs.length,per=Math.min(t,24);n.per=per;n.ln=Math.ceil(t/per);n.rw=per*CW+(per-1)*GX;const uw=n.ups.reduce((q,k)=>q+aw(k),0)+CG*Math.max(0,n.ups.length-1);return n.w=Math.max(n.rw,uw,CW)};
   roots.forEach(aw);const fW=roots.length===2?roots[0].w+roots[1].w+CG:roots.reduce((q,n)=>q+n.w,0);
   const lh=[];(function lv(ns){ns.forEach(n=>{lh[n.L]=Math.max(lh[n.L]||1,n.ln);lv(n.ups)})})(roots);
   const lvH=L=>(lh[L]||1)*CH+((lh[L]||1)-1)*VG,ancY=[];let yy=0;for(let L=LA;L>=1;L--){ancY[L]=yy;yy+=lvH(L)+VG}
@@ -3688,7 +3698,7 @@ awEgoCanvasFull=async function(c){const u=P[c];if(!u)return toast("اختر ال
   const meas=(n,Wl)=>{const c=cnt(n);if(!n.kids.length||c-1<=14){n.split=0;n.ow=Math.max(n.kids.length?mw(n.p,n.tag):CW,own(n));n.bw=n.ow+dep(n)*IN;n.bh=CH+(c-1)*LH;return}
    n.split=1;n.kids.forEach(k=>meas(k,Wl));const ls=[];let cu=[],w0=0;n.kids.forEach(k=>{if(cu.length&&w0+GC+k.bw>Wl){ls.push(cu);cu=[];w0=0}w0+=(cu.length?GC:0)+k.bw;cu.push(k)});ls.push(cu);n.ls=ls;
    n.lw2=r=>r.reduce((q,k)=>q+k.bw,0)+GC*(r.length-1);n.bw=Math.max(CW,...ls.map(n.lw2));n.bh=CH+VG+ls.reduce((q,r)=>q+Math.max(...r.map(k=>k.bh)),0)+VG*(ls.length-1)};
-  order.forEach(n=>meas(n,Wt));const Wl=Math.max(Wt,...order.map(n=>n.bw)),rowsL=[];let cur=[],c0=0;
+  order.forEach(n=>meas(n,Wt));const Wl=Math.max(Wt,fW,...order.map(n=>n.bw)),rowsL=[];let cur=[],c0=0;
   order.forEach(n=>{if(cur.length&&c0+GC+n.bw>Wl){rowsL.push(cur);cur=[];c0=0}c0+=(cur.length?GC:0)+n.bw;cur.push(n)});rowsL.push(cur);
   const lw=r=>r.reduce((q,n)=>q+n.bw,0)+GC*(r.length-1);
   const mxl=Math.max(...rowsL.map(lw)),cm=roots.length===2?roots[0].w+CG/2:fW/2,bal=roots.length&&fW>=mxl,sh=bal?0:Math.max(0,mxl/2-cm),cW=bal?fW:sh+Math.max(fW,cm+mxl/2),L0=bal?(fW-mxl)/2:sh+cm-mxl/2;
@@ -3698,16 +3708,20 @@ awEgoCanvasFull=async function(c){const u=P[c];if(!u)return toast("اختر ال
   const qB=L=>ancY[L]+((lh[L]||1)-1)*(CH+VG)+CH;
  const upLink=zs=>{if(zs.length===2){const a=zs[0],b=zs[1],yb=qB(a.L),yc=yb+8;lines.push([a.qx,yb,a.qx,yc],[b.qx,yb,b.qx,yc],[Math.min(a.qx,b.qx),yc,Math.max(a.qx,b.qx),yc]);return[(a.qx+b.qx)/2,yc]}
  if(zs.length===1){const a=zs[0];return[a.qx,qB(a.L)+2]}return null};
+ /* رابط المجموعة: خط يجمع أفرادها، ومن منتصفها بالضبط جذع يتفرّع إلى سهمين: للأب وللأم */
+ const grpBus=r=>{if(r.xs.length<2)return;const ym=r.y-VG/2;lines.push([Math.min(...r.xs),ym,Math.max(...r.xs),ym]);r.xs.forEach(q=>lines.push([q,ym,q,r.y]))};
+ const grpUp=(zs,r)=>{const gx=(Math.min(...r.xs)+Math.max(...r.xs))/2,ym=r.y-VG/2,yb=qB(zs[0].L),ys=yb+Math.round(VG*.3),xs=[gx,...zs.map(z=>z.qx)];
+  lines.push([gx,ys,gx,ym],[Math.min(...xs),ys,Math.max(...xs),ys]);zs.forEach(z=>{lines.push([z.qx,ys,z.qx,yb]);arrows.push([z.qx,yb])});grpBus(r)};
  const placeA=(n,left)=>{const qi={p:n.p,tag:n.tag,q:1},items=n.first===true?[...n.sibs,qi]:[qi,...n.sibs],chunks=[];n.ux=left+n.w/2;
  if(n.first===true){for(let e=items.length;e>0;e-=n.per)chunks.unshift(items.slice(Math.max(0,e-n.per),e))}else{for(let b=0;b<items.length;b+=n.per)chunks.push(items.slice(b,b+n.per));chunks.reverse()}
  const rowsI=[];
  chunks.forEach((ch,ri)=>{const lW=ch.length*CW+(ch.length-1)*GX,st=n.first===true?left+n.w-lW:n.first===false?left:left+(n.w-lW)/2,y=ancY[n.L]+((lh[n.L]||1)-chunks.length+ri)*(CH+VG),xs=[];
   ch.forEach((it,i)=>{const cx=st+CW/2+i*(CW+GX);card(it.p,it.tag,cx,y);xs.push(cx);if(it.q)n.qx=cx});rowsI.push({xs,y})});
  const uw=n.ups.reduce((a,z)=>a+z.w,0)+CG*Math.max(0,n.ups.length-1);let ul=left+(n.w-uw)/2;n.ups.forEach(z=>{placeA(z,ul);ul+=z.w+CG});
- const lk=upLink(n.ups),ax=rowsI.flatMap(r=>r.xs),sp0=n.first===false?Math.max(...ax)+CW/2+GX/2:Math.min(...ax)-CW/2-GX/2;if(lk)busR([lk[0]],lk[1],rowsI,sp0)};
+ const ax=rowsI.flatMap(r=>r.xs),sp0=n.first===false?Math.max(...ax)+CW/2+GX/2:Math.min(...ax)-CW/2-GX/2;if(rowsI.length===1){if(n.ups.length)grpUp(n.ups,rowsI[0]);else grpBus(rowsI[0])}else{const lk=upLink(n.ups);if(lk)busR([lk[0]],lk[1],rowsI,sp0)}};
  let rootLk=null;
  if(roots.length===2){placeA(roots[0],sh);placeA(roots[1],sh+roots[0].w+CG)}else if(roots.length===1)placeA(roots[0],sh);
- rootLk=upLink(roots);
+ 
   const lst=(n,left,y0,ow)=>{if(!n.kids.length)return y0;const sx=left+IN/2,ys=[];let y=y0;
    n.kids.forEach(k=>{card(k.p,k.tag,left+IN+ow/2,y,0,LH,ow);ys.push(y+LH/2);y=lst(k,left+IN,y+LH,ow)});
    lines.push([sx,y0,sx,ys[ys.length-1]]);ys.forEach(q=>lines.push([sx,q,left+IN,q]));return y};
@@ -3718,12 +3732,12 @@ awEgoCanvasFull=async function(c){const u=P[c];if(!u)return toast("اختر ال
  let y=midY;const topRows=[];
   rowsL.forEach(r=>{let l=L0,hmax=0,xs=[];r.forEach(n=>{placeB(n,l,y);xs.push(n.cx);hmax=Math.max(hmax,n.bh);l+=n.bw+GC});topRows.push({xs,y});y+=hmax+VG});
   const maxB=y-VG;
-  if(rootLk)busR([rootLk[0]],rootLk[1],topRows,L0-GC/2);
+  if(roots.length&&topRows.length===1)grpUp(roots,topRows[0]);else if(roots.length){const lk=upLink(roots);if(lk)busR([lk[0]],lk[1],topRows,L0-GC/2)}else if(topRows.length===1)grpBus(topRows[0]);
   let milkY=-1,mkH=0;
   if(MK.length){const per=Math.max(1,Math.floor((Math.max(cW,Wt))/(CW+GX))),rows=Math.ceil(MK.length/per);milkY=maxB+VG;
    MK.forEach((q,i)=>{const r=Math.floor(i/per),cc=i%per,inR=Math.min(per,MK.length-r*per),rowW=inR*CW+(inR-1)*GX;card(q.p,q.tag,(Math.max(cW,Wt)-rowW)/2+CW/2+cc*(CW+GX)-(Math.max(cW,Wt)-cW)/2,milkY+34+r*(CH+LG))});
    mkH=34+rows*(CH+LG)+VG}
-  const MG=60,W=Math.max(780,Math.ceil(cW+MG*2));return{cards,lines,cW,W,bodyH:maxB+mkH+(MK.length?VG:0),milkY}};
+  const MG=60,W=Math.max(780,Math.ceil(cW+MG*2));return{cards,lines,arrows,cW,W,bodyH:maxB+mkH+(MK.length?VG:0),milkY}};
  let best=null;for(const Wt of[600,800,1000,1250,1600,2000,2600,3400,4500]){const r=run(Wt),score=Math.abs(Math.log((r.bodyH+200)/r.W/2));if(!best||score<best.score)best={r,score}}
  const R=best.r,EG=R.cards.find(o=>o.hl),EC=EG?EG.cx:R.cW/2,EH=R.cards.reduce((m,o)=>Math.max(m,Math.abs(o.cx-EC)+(o.w||CW)/2),0),W=EG?Math.max(780,Math.ceil(EH*2+120)):R.W,k=awK(W),HD=Math.round(104*k),FT=Math.round(46*k),TOP=HD+44,H=Math.ceil(TOP+R.bodyH+FT+60),s=awScale(W,H);
  const cv=document.createElement("canvas");cv.width=Math.ceil(W*s);cv.height=Math.ceil(H*s);const x=cv.getContext("2d");x.scale(s,s);
@@ -3732,6 +3746,7 @@ awEgoCanvasFull=async function(c){const u=P[c];if(!u)return toast("اختر ال
  x.save();x.translate(0,TOP);
  if(R.milkY>=0){x.textAlign="center";x.fillStyle=AWC.mu;x.font=`700 ${Math.round(20*sc)}px ${FF}`;x.fillText("بالرضاعة",W/2,R.milkY+12);x.strokeStyle=AWC.bd;x.lineWidth=1.5;x.beginPath();x.moveTo(m0,R.milkY+22);x.lineTo(W-m0,R.milkY+22);x.stroke()}
  x.lineCap="round";x.lineJoin="round";x.strokeStyle=AWC.ln;x.lineWidth=2.2;x.beginPath();R.lines.forEach(l=>{x.moveTo(X(l[0]),l[1]);x.lineTo(X(l[2]),l[3])});x.stroke();
+ x.fillStyle=AWC.ln;(R.arrows||[]).forEach(a=>{const ax=X(a[0]);x.beginPath();x.moveTo(ax,a[1]);x.lineTo(ax-5.5,a[1]+10);x.lineTo(ax+5.5,a[1]+10);x.closePath();x.fill()});
  R.cards.forEach(o=>{const p=o.p,f=p.sex==="F",cx=X(o.cx),cwd=o.w||CW,l=cx-cwd/2,y=o.y,h=o.h;
   if(o.hl){awRR(x,l,y+1,cwd,h-2,9*sc);x.fillStyle="#eaf6ee";x.fill();x.strokeStyle=AWC.gr;x.lineWidth=2.6;x.stroke()}
   x.textAlign="center";const tg=[o.tag,""].filter(Boolean).join(" · "),sp=spo(p);
@@ -3804,19 +3819,23 @@ html body .nd.mini{overflow:visible!important}html body .nd .tg2{z-index:20!impo
  let C={};try{C=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){}
  const txc=h=>{const m=/^#?([0-9a-f]{6})$/i.exec(h||"");if(!m)return"#fff";const n=parseInt(m[1],16);return(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))>150?"#1f2937":"#fff"};
  const apply=()=>{const r=document.documentElement.style;r.setProperty("--tg-base",BASE);GR.forEach(([k])=>{const c=C[k];if(c){r.setProperty("--tg-"+k,c);r.setProperty("--tg-"+k+"-t",txc(c))}else{r.removeProperty("--tg-"+k);r.removeProperty("--tg-"+k+"-t")}})};
- const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(C))}catch(e){}apply()};
+ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(C))}catch(e){}apply();try{render()}catch(e){}};
  apply();
  const grp=t=>{const s=String(t).trim();if(/^(الأب|الأم)$/.test(s))return"par";if(/^(جد|جدة)$/.test(s))return"gp";if(/^(جد|جدة) أعلى$/.test(s))return"gg";return""};
+ const SIBD={sj:"#d4792c",sjh:"#2a9d8f",sa:"#b5473a",sah:"#3f8f3f"},SIBK=t=>{const m=/^(?:أخو|أخت|أخ)\s+(الجدة|الجد)(\s+الأعلى)?$/.exec(String(t).trim());if(!m)return"";return({"الجد":"sj","الجدة":"sjh","الجد الأعلى":"sa","الجدة الأعلى":"sah"})[m[1]+(m[2]?" الأعلى":"")]||""},SIBC=t=>SIBD[SIBK(t)]||"",
+ NKK={"أخ":"sib","ابن أخ":"nep","عم":"unc","خال":"khl","ابن":"kid","حفيد":"gk","زوج":"sp"},tkey=(nk,tag)=>SIBK(tag)||(/رضاع/.test(tag)?"rd":NKK[nk]||"");
  const ec=egoCard;
  const PAL=["#2f7d6d","#3b6fb6","#8a4fa3","#c05a3c","#2f8f4e","#b0476e","#5a64b8","#a0762a","#2a8aa0","#7a5c9e","#b8553f","#3f7f3f"],hs=q=>{let h=7;for(const ch of String(q))h=(h*31+ch.charCodeAt(0))>>>0;return h};
- egoCard=function(t){let h=ec.apply(this,arguments);try{const g=t&&t.tag?grp(t.tag):"";if(g)h=String(h).replace('<span class="tg2"','<span class="tg2" data-tg="'+g+'"');else if(t&&t.tag){const nk=String(t.tag).trim().replace(/\s+(لأب|لأم|لاب|لام)$/,"").replace(/ابنة/g,"ابن").replace(/بنت/g,"ابن").replace(/أخت/g,"أخ").replace(/عمة/g,"عم").replace(/خالة/g,"خال").replace(/جدة/g,"جد").replace(/حفيدة/g,"حفيد").replace(/زوجة/g,"زوج").replace(/أم /g,"أب ").replace(/الأخوات/g,"الإخوة").replace(/العمات/g,"الأعمام").replace(/الخالات/g,"الأخوال"),FIX={"أخ":0,"ابن أخ":1,"عم":2,"خال":3,"ابن":4,"حفيد":5,"زوج":6,"أخ بالرضاعة":7,"أب بالرضاعة":8,"ابن بالرضاعة":9,"عم بالرضاعة":10,"خال بالرضاعة":11},c=PAL[nk in FIX?FIX[nk]:hs(nk)%PAL.length];h=String(h).replace('<span class="tg2" style="','<span class="tg2" style="background:'+c+'!important;color:#fff!important;')}}catch(e){}return h};
+ egoCard=function(t){let h=ec.apply(this,arguments);try{const g=t&&t.tag?grp(t.tag):"";if(g)h=String(h).replace('<span class="tg2"','<span class="tg2" data-tg="'+g+'"');else if(t&&t.tag){const nk=String(t.tag).trim().replace(/\s+(لأب|لأم|لاب|لام)$/,"").replace(/ابنة/g,"ابن").replace(/بنت/g,"ابن").replace(/أخت/g,"أخ").replace(/عمة/g,"عم").replace(/خالة/g,"خال").replace(/جدة/g,"جد").replace(/حفيدة/g,"حفيد").replace(/زوجة/g,"زوج").replace(/أم /g,"أب ").replace(/الأخوات/g,"الإخوة").replace(/العمات/g,"الأعمام").replace(/الخالات/g,"الأخوال"),FIX={"أخ":0,"ابن أخ":1,"عم":2,"خال":3,"ابن":4,"حفيد":5,"زوج":6,"أخ بالرضاعة":7,"أب بالرضاعة":8,"ابن بالرضاعة":9,"عم بالرضاعة":10,"خال بالرضاعة":11},cc=C[tkey(nk,t.tag)]||"",c=cc||SIBC(t.tag)||PAL[nk in FIX?FIX[nk]:hs(nk)%PAL.length];h=String(h).replace('<span class="tg2" style="','<span class="tg2" style="background:'+c+'!important;color:'+(cc?txc(cc):"#fff")+'!important;')}}catch(e){}return h};
  /* مربعات مجموعات الأسماء (الأعمام / الأخوال ...) كلها بنية */
- window.pillSty=function(){return{f:BASE,s:"rgba(255,255,255,.4)",d:' stroke-width="1.2"',t:"#fff"}};
+ window.pillSty=function(t){const c=window.pillColor?window.pillColor(t):"";return{f:c||BASE,s:"rgba(255,255,255,.4)",d:' stroke-width="1.2"',t:c&&window.pillTxc?window.pillTxc(c):"#fff"}};
  window.tgPick=(k,fromColor)=>{const c=document.getElementById("tgcc_"+k),d=document.getElementById("tgcd_"+k);if(!c||!d)return;if(fromColor)d.checked=false;if(d.checked)delete C[k];else C[k]=c.value;save()};
- window.tgReset=()=>{C={};save();GR.forEach(([k])=>{const d=document.getElementById("tgcd_"+k),c=document.getElementById("tgcc_"+k);if(d)d.checked=true;if(c)c.value=BASE})};
+ const TGK=[["par","الأب والأم"],["gp","الجد والجدة"],["gg","آباء الأجداد (الجد الأعلى والجدة العليا)"],["sib","الأخ والأخت"],["nep","ابن / ابنة الأخ والأخت"],["unc","العم والعمة"],["khl","الخال والخالة"],["kid","الابن والابنة"],["gk","الحفيد والحفيدة"],["sp","الزوج والزوجة"],["sj","أخو الجد وأخته"],["sjh","أخو الجدة وأخته"],["sa","أخو الجد الأعلى وأخته"],["sah","أخو الجدة الأعلى وأخته"],["rd","بالرضاعة (كل التسميات)"]],
+ DEFC=()=>({sib:PAL[0],nep:PAL[1],unc:PAL[2],khl:PAL[3],kid:PAL[4],gk:PAL[5],sp:PAL[6],rd:PAL[7],...SIBD});
+ window.tgReset=()=>{C={};save();const D=DEFC();TGK.forEach(([k])=>{const d=document.getElementById("tgcd_"+k),c=document.getElementById("tgcc_"+k);if(d)d.checked=true;if(c)c.value=D[k]||BASE})};
  window.tgSheet=function(){
-  const row=([k,l])=>{const c=C[k]||"";return`<div class="cd"><b>${l}</b><div style="display:flex;align-items:center;gap:12px;margin-top:8px"><input type="color" id="tgcc_${k}" value="${c||BASE}" oninput="tgPick('${k}',1)" style="width:56px;height:40px;padding:2px;border-radius:10px;border:1px solid var(--ln);background:var(--card)"><label class="opt" style="margin:0"><input type="checkbox" id="tgcd_${k}"${c?"":" checked"} onchange="tgPick('${k}')"> الافتراضي (بني)</label></div></div>`};
-  scr("ألوان الأب والأجداد",`<div class="mu" style="margin:4px 4px 8px;line-height:1.8">اختر لون التسمية التي تظهر فوق بطاقة الأب والأم، والجد والجدة، وآباء الأجداد. يظهر التغيير مباشرة على الشجرة.</div>${GR.map(row).join("")}<button class="btn o" style="margin-top:6px" onclick="tgReset()">إعادة الألوان للافتراضي</button>`)};
+  const D=DEFC(),row=([k,l])=>{const c=C[k]||"";return`<div class="cd"><b>${l}</b><div style="display:flex;align-items:center;gap:12px;margin-top:8px"><input type="color" id="tgcc_${k}" value="${c||D[k]||BASE}" oninput="tgPick('${k}',1)" style="width:56px;height:40px;padding:2px;border-radius:10px;border:1px solid var(--ln);background:var(--card)"><label class="opt" style="margin:0"><input type="checkbox" id="tgcd_${k}"${c?"":" checked"} onchange="tgPick('${k}')"> الافتراضي</label></div></div>`};
+  scr("ألوان تسميات القرابة",`<div class="mu" style="margin:4px 4px 8px;line-height:1.8">اختر لون التسمية التي تظهر فوق بطاقات كل قرابة (أب، أخ، عم، خال، ابن، حفيد، زوج، إخوة الأجداد، الرضاعة). يظهر التغيير مباشرة على الشجرة.</div>${TGK.map(row).join("")}<button class="btn o" style="margin-top:6px" onclick="tgReset()">إعادة الألوان للافتراضي</button>`)};
 })();
 </script>
 <script id="exh-js">
