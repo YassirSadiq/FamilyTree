@@ -320,7 +320,7 @@ const srt=a=>a.sort((x,y)=>{const ox=x.ord===99?9998:(x.ord||0),oy=y.ord===99?99
 const kids=c=>mcGet("kd",c,()=>srt((IX2().K.get(c)||[]).slice())).slice();const allKids=c=>mcGet("ak",c,()=>srt((IX2().A.get(c)||[]).slice())).slice();const allKO=t=>allKids(t.code);
 const famN=()=>{try{return M.fam!==undefined?M.fam:(localStorage.getItem("fam")||"")}catch(e){return M.fam||""}};const inh=(c,k)=>{let p=P[c],i=0;const sn=new Set();while(p&&i++<80&&!sn.has(p)){sn.add(p);if(p[k])return p[k];p=P[p.father||p.mother]}return""};let NKS=true;const nkn=p=>{const k=p&&NKS&&!p.masked&&p.nick?String(p.nick).trim():"";return k?p.name+" ("+k+")":(p?p.name:"")};const fullPlain=c=>{NKS=false;try{return full(c)}finally{NKS=true}};const full=c=>{if(P[c]&&P[c].masked)return P[c].name;let n=[],p=P[c],i=0;while(p&&i++<5){n.push(i>1?nkn(p):p.name);const f=P[p.father||p.mother];n.push(f&&i<5?(bin?(p.sex==="F"?"بنت":"بن"):""):null);p=f}const fx=inh(c,"clan"),fy=inh(c,"lname")||famN();return n.filter(Boolean).join(" ")+(fx?" "+fx:"")+(fy?" "+fy:"")};
 const roots=()=>Object.values(P).filter(p=>!p.father&&!p.mother&&!(p.sex==="F"&&p.spouses.some(s=>P[s]))).sort((a,b)=>(a.year-b.year)||(a.t-b.t));
-let LID=0;function lay(c,d,seen){seen.add(c);const ch=(MOMK()?allKids(c):kids(c)).filter(k=>!seen.has(k.code)).map(k=>lay(k.code,d+1,seen));seen.delete(c);return{c,d,ch,id:++LID,w:ch.length?ch.reduce((a,b)=>a+b.w,0):1}}
+let LID=0;function lay(c,d,seen){seen.add(c);const ch=(d>0&&typeof islT!=="undefined"&&islT&&P[c]&&P[c].sex==="F"?[]:(MOMK()?allKids(c):kids(c))).filter(k=>!seen.has(k.code)).map(k=>lay(k.code,d+1,seen));seen.delete(c);return{c,d,ch,id:++LID,w:ch.length?ch.reduce((a,b)=>a+b.w,0):1}}
 function place(n,x0,o){const x=x0+n.w/2;o.push({c:n.c,d:n.d,x,p:n.p,id:n.id,pid:n.pid});let a=x0;n.ch.forEach(k=>{k.p=n.c;k.pid=n.id;place(k,a,o);a+=k.w})}
 function treeHTML(){
  const rs=roots();if(!rs.length)return"";
@@ -626,7 +626,7 @@ const kidsO=t=>kids(t.code);
 const kn=p=>{try{if(!p||p.masked||!p.name||/^(أبو|ابو|أم|ام)\s/.test(p.name.trim()))return"";const L=allKO(p);if(!L.length)return"";const c=L.find(x=>male(x))||L[0];if(!c||c.masked||!c.name||!c.name.trim())return"";return(male(p)?"أبو ":"أم ")+c.name.trim()+" "}catch(e){return""}};
 let COLD=null;
 const kidsMilk=t=>{if(typeof MILKOFF!=="undefined"&&MILKOFF)return[];try{return(milkRel(t).ks||[]).map(c=>P[c]).filter(c=>c&&c.code!==t.code)}catch(e){return[]}};
-const kidsX=t=>{const a=kids(t.code),mk=kidsMilk(t);let r=a;if(t.sex==="F"&&COLD){const mo=MOMK(),x=(IX2().Mo.get(t.code)||[]).filter(k=>mo||k.father&&!COLD.has(k.father)||!k.father&&!a.includes(k));r=srt([...new Set([...a,...x])])}return mk.length?srt([...new Set([...r,...mk])]):r};
+const kidsX=t=>{const a=kids(t.code),mk=kidsMilk(t);if(typeof islT!=="undefined"&&islT&&t.sex==="F")return mk.slice();let r=a;if(t.sex==="F"&&COLD){const mo=MOMK(),x=(IX2().Mo.get(t.code)||[]).filter(k=>mo||k.father&&!COLD.has(k.father)||!k.father&&!a.includes(k));r=srt([...new Set([...a,...x])])}return mk.length?srt([...new Set([...r,...mk])]):r};
 const defEgo=()=>{const t=Object.values(P);return(t.find(e=>e.tier===2)||t.find(e=>e.tier===1)||srt(t.slice()).find(e=>!(P[e.father]||P[e.mother]))||t[0]).code};
 const COL={"--gd":"#c8962b","--wj":"#0f8a5f","--mt":"#c98300","--f":"#2f6fb5","--m":"#c2467a","--s":"#d93025","--hm":"#17a2b8","--rd":"#d93025","--hf":"#8e6b3e"};
 function milkRelBase(t){if(!mcGet("hm",0,()=>Object.values(P).some(r=>r.milk&&r.milk.length)))return{M:[],fathers:[],sibs:[],ks:[]};const e=t.milk.filter(r=>P[r]),u=Object.values(P),a=[...new Set(e.flatMap(r=>P[r].spouses.filter(h=>P[h]&&male(P[h]))))],s=u.filter(r=>r.code!==t.code&&(r.milk.some(h=>e.includes(h))||(e.includes(r.mother)&&(!t.ms||t.ms.includes(r.code)))||(t.mother&&r.milk.includes(t.mother)&&(!r.ms||r.ms.includes(t.code))))),o=u.filter(r=>r.milk.includes(t.code)||male(t)&&r.milk.some(h=>t.spouses.includes(h)));return{M:e,fathers:a,sibs:s.map(r=>r.code),ks:o.map(r=>r.code)}}
@@ -689,7 +689,7 @@ function egoLayout(e){
  if(RM){const pr=[...(RM.fathers||[]),...(RM.M||[])].map(c=>P[c]).filter((c,ix,ar)=>c&&c.code!==u.code&&c.code!==u.father&&c.code!==u.mother&&ar.indexOf(c)===ix&&!o.some(q=>q.p.code===c.code));if(pr.length){const ex={"1":n/2,"-1":n/2};o.forEach(c=>{if(c.y<g+l&&c.y+c.h>g){ex["1"]=Math.max(ex["1"],c.x+c.w/2);ex["-1"]=Math.max(ex["-1"],-(c.x-c.w/2))}});let ri=0,li=0;pr.forEach(c=>{const tg=(male(c)?"أب":"أم")+" بالرضاعة";if(male(c)){z(c,ex["1"]+40*SPH+n/2+ri*(n+34*SPH),g,tg,"--gd",1);ri++}else{z(c,-(ex["-1"]+40*SPH+n/2+li*(n+34*SPH)),g,tg,"--gd",1);li++}})}}
  o.push({p:u,x:0,y:k,w:d,h:i,kind:"c",col:"--gd"});
  const A=u.spouses.map(c=>P[c]).filter(Boolean),V=A.filter(c=>!u.div.includes(c.code)),Rt=A.filter(c=>u.div.includes(c.code)),et=n+24,Kt=l;
- {const ds=new Set(),qq=[...allKO(u)];while(qq.length){const z=qq.pop();if(ds.has(z.code))continue;ds.add(z.code);kids(z.code).forEach(y=>qq.push(y))}COLD=ds}
+ {const ds=new Set(),qq=[...allKO(u)];while(qq.length){const z=qq.pop();if(ds.has(z.code))continue;ds.add(z.code);allKids(z.code).forEach(y=>qq.push(y))}COLD=ds}
  const Ot=allKO(u),cs=new Set([u.code,...u.spouses]),xs={};Ot.forEach(O=>{const G=(O.father===u.code?O.mother:O.father)||"";(xs[G]??(xs[G]=[])).push(O)});
  const grp=Object.keys(xs).map(O=>({k:O,cols:xs[O].map(G=>(cs.add(G.code),colOf(G,cs)))}));
  V.forEach(c=>{if(!xs[c.code])grp.push({k:c.code,cols:[]})});
@@ -1416,7 +1416,7 @@ function awStats(arr){const m=arr.filter(p=>p.sex!=="F").length,f=arr.length-m,d
 function awBuild(root,hideF,seen,kf){const own=!kf||kf===allKids;kf=kf||allKids;
  /* الأبناء يُوضعون تحت الأب إذا كان موجوداً في هذه الشجرة، وإلا فتحت الأم */
  let R=null;if(own){R=new Set([root.code]);const q=[root.code];while(q.length){const x=q.shift();allKids(x).forEach(k=>{if(R.has(k.code)||(hideF&&k.sex==="F"))return;R.add(k.code);q.push(k.code)})}}
- const mk=(p,d)=>{const n={p,d,kids:[]};kf(p.code).forEach(k=>{if(seen.has(k.code)||(hideF&&k.sex==="F")||(own&&!MOMK()&&k.father&&k.father!==p.code&&R.has(k.father)))return;seen.add(k.code);n.kids.push(mk(k,d+1));seen.delete(k.code)});
+ const mk=(p,d)=>{const n={p,d,kids:[]};(d>0&&own&&typeof islT!=="undefined"&&islT&&p.sex==="F"?[]:kf(p.code)).forEach(k=>{if(seen.has(k.code)||(hideF&&k.sex==="F")||(own&&!MOMK()&&k.father&&k.father!==p.code&&R.has(k.father)))return;seen.add(k.code);n.kids.push(mk(k,d+1));seen.delete(k.code)});
   if(own&&!MILKOFF&&!p.virt){let mkk=[];try{mkk=kidsMilk(p)}catch(e){}mkk.forEach(k=>{if(!k||(hideF&&k.sex==="F"))return;const rp=!!(P[k.father]||P[k.mother]);if(seen.has(k.code)&&!rp)return;if(!rp)seen.add(k.code);const kk=Object.assign({},k,{name:k.name+" (رضاعة)"});n.kids.push(rp?{p:kk,d:d+1,kids:[],lv:1}:mk(kk,d+1))})}n.lv=n.kids.length?n.kids.reduce((a,b)=>a+b.lv,0):1;return n};return mk(root,0)}
 async function awTreeCanvas(mode,c,hideF){
  const seen=new Set();let root,virt=false;
@@ -1460,7 +1460,7 @@ let AWNS=true,AWUP=true,AWNK=false,AWDD=false;/* خيارات صورة «شجر�
 function awEgoTree(c){const u=P[c];if(!u)return null;
  const ml=q=>q.sex!=="F",mkn=(p,tag,kids)=>({p,tag:tag||"",kids:kids||[]}),seen=new Set([u.code]);
  let RM=null;try{RM=MILKOFF?null:milkRel(u)}catch(e){RM=null}
- {const ds=new Set(),qq=[...allKO(u)];while(qq.length){const z=qq.pop();if(ds.has(z.code))continue;ds.add(z.code);kids(z.code).forEach(y=>qq.push(y))}COLD=ds}
+ {const ds=new Set(),qq=[...allKO(u)];while(qq.length){const z=qq.pop();if(ds.has(z.code))continue;ds.add(z.code);allKids(z.code).forEach(y=>qq.push(y))}COLD=ds}
  const sortMF=a=>[...a.filter(ml),...a.filter(q=>!ml(q))];
  const anc=(q,L)=>{const n=mkn(q,L===1?(q.sex==="F"?"الأم":"الأب"):q.sex==="F"?(L===2?"جدة":"جدة أعلى"):(L===2?"جد":"جد أعلى"));
   n.ups=[];if(L<3)[P[q.father],P[q.mother]].forEach(pp=>{if(pp&&!seen.has(pp.code)){seen.add(pp.code);n.ups.push(anc(pp,L+1))}});
@@ -3666,7 +3666,7 @@ window.awFile=async function(kind){try{if(!awCv)return toast("أنشئ الصو�
 awEgoCanvasFull=async function(c){const u=P[c];if(!u)return toast("اختر الاسم أولاً"),null;
  const ml=q=>q.sex!=="F",seen=new Set([u.code]);
  let RM=null;try{RM=MILKOFF?null:milkRel(u)}catch(e){RM=null}
- {const ds=new Set(),qq=[...allKO(u)];while(qq.length){const z=qq.pop();if(ds.has(z.code))continue;ds.add(z.code);kids(z.code).forEach(y=>qq.push(y))}COLD=ds}
+ {const ds=new Set(),qq=[...allKO(u)];while(qq.length){const z=qq.pop();if(ds.has(z.code))continue;ds.add(z.code);allKids(z.code).forEach(y=>qq.push(y))}COLD=ds}
  const real=[u];
  /* الأجداد: كل شخص مع إخوته في صف واحد، وأبواه فوقه */
  const anc=(q,L,fs)=>{seen.add(q.code);real.push(q);const n={p:q,L,first:fs,ups:[],sibs:[],tag:L===1?(q.sex==="F"?"الأم":"الأب"):q.sex==="F"?(L===2?"جدة":"جدة أعلى"):(L===2?"جد":"جد أعلى")};
@@ -3678,7 +3678,7 @@ awEgoCanvasFull=async function(c){const u=P[c];if(!u)return toast("اختر ال
  const sibs=AWNS?[]:sibsOf(u).filter(s=>!seen.has(s.code));sibs.forEach(s=>{seen.add(s.code);real.push(s)});
  const AN=new Set(seen),pth=new Set();
  const dt=(k,d,base,own)=>{const n={p:k,kids:[],tag:d===1?base:d===2?(ml(k)?"حفيد":"حفيدة"):""};pth.add(k.code);
-  allKO(k).forEach(x=>{if(AN.has(x.code)||pth.has(x.code)||(!MOMK()&&x.father&&x.father!==k.code&&(x.father===u.code||(COLD&&COLD.has(x.father)))))return;seen.add(x.code);const ri=real.length,nw=!real.includes(x);if(nw)real.push(x);const c2=dt(x,d+1,base,own);if(AWDD&&x.dead&&!c2.kids.length&&!allKO(x).length){if(nw&&real[ri]===x)real.splice(ri,1);return}n.kids.push(c2)});pth.delete(k.code);return n};
+  (d>0&&typeof islT!=="undefined"&&islT&&k.sex==="F"?[]:allKO(k)).forEach(x=>{if(AN.has(x.code)||pth.has(x.code)||(!MOMK()&&x.father&&x.father!==k.code&&(x.father===u.code||(COLD&&COLD.has(x.father)))))return;seen.add(x.code);const ri=real.length,nw=!real.includes(x);if(nw)real.push(x);const c2=dt(x,d+1,base,own);if(AWDD&&x.dead&&!c2.kids.length&&!allKO(x).length){if(nw&&real[ri]===x)real.splice(ri,1);return}n.kids.push(c2)});pth.delete(k.code);return n};
  const col=(p,tag,base)=>{const n=(p===u||AWNK)?dt(p,0,base):{p,kids:[],tag:""};n.tag=tag;n.me=p===u;return n};
  const sbTag=s=>{const sf=u.father&&s.father===u.father,sm=u.mother&&s.mother===u.mother,suf=sf&&sm?"":sf?" لأب":" لأم";return(ml(s)?"أخ":"أخت")+suf};
  /* الأبناء يُحسبون بعد تعليم الجميع في seen */
