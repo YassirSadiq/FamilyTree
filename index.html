@@ -296,6 +296,7 @@ html body.cs-cl .nd .dt:active{background:var(--gl)!important;border-color:var(-
 .swc:checked{background:var(--g,#16a34a)}.swc:checked::after{inset-inline-start:21px}
 .stg .li2{border-top:1px solid var(--ln);border-radius:0;margin:0;padding-inline:2px}.stg .li2:first-child{border-top:0}
 </style>
+<script id="ev-guest-head">(function(){var m=/^#v=([A-Za-z0-9]{6,24})\.([0-9a-f]{24})$/.exec(location.hash);if(m){window.__GUEST=[m[1],m[2]];document.documentElement.classList.add("evguest")}})();</script>
 </head>
 <body class="bf-off">
 <div id="hd"><div class="t"><b id="fnm">شجرة العائلة</b><small id="cn"></small></div><button class="ic" id="bs">🔍</button><button class="ic" id="bth" onclick="themeSheet()" aria-label="المظهر" title="المظهر"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button><div class="av" onclick="menu()" aria-label="القائمة"><svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><path d="M2 2h18M2 8h18M2 14h18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></div></div>
@@ -353,7 +354,7 @@ function treeHTML(){
   else{const r=dir==="ltr";x1=r?a.l+CW:a.l;y1=a.t+CH/2;x2=r?b.l:b.l+CW;y2=b.t+CH/2;d=`M${x1} ${y1}C${(x1+x2)/2} ${y1} ${(x1+x2)/2} ${y2} ${x2} ${y2}`}
   sv+=`<path d="${d}" fill="none" stroke="#9ca3af" stroke-width="${[3.2,2.2,1.6][o.d-1]||1.2}" stroke-linecap="round"/>`});
  out.forEach(o=>{const p=P[o.c],q=pos[o.id],sps=p.spouses.map(s=>P[s]).filter(s=>s&&!s.masked&&!p.div.includes(s.code)).slice(0,2).map(s=>s.name).join(" و "),fm=p.sex==="F",tr=p.tier|0;
-  nd+=`<div data-i="${E(badge(p))}" class="nd ${p.sex}${sel===o.c?" sel":""}${p.dead?" dd":""}${tr?" t"+tr:""}" style="left:${q.l}px;top:${q.t}px" onclick="person('${o.c}')">${tr?'<span class="cr">👑</span>':""}<span class="dt" onclick="event.stopPropagation();cardMenu('${o.c}')">⋮</span><div class="nm"><span class="ui">${I.user}<small>${p.dead?(p.sex==="F"?"متوفاة":"متوفى"):p.unk?"غير معروف":"حي"}</small></span><b style="font-size:${nmFs(p.name,[16,18,20][tr]||16)}px">${E(p.name)}${sps?` <small class="sp2">💍 ${E(sps)}</small>`:""}${p.dead?`<small class="sp" style="font-size:${nmFs(p.name,[16,18,20][tr]||16)-2}px">ادعو ${fm?"لها":"له"} بالرحمة</small>`:""}</b></div><div class="bl"><span class="bt" onclick="event.stopPropagation();person('${o.c}')">${I.eye} عرض</span><span class="bt" onclick="event.stopPropagation();addMenu('${o.c}')">＋ إضافة</span><span class="bt" onclick="event.stopPropagation();edit('${o.c}')">✎ تعديل</span></div></div>`});
+  nd+=`<div data-i="${E(badge(p))}" class="nd ${p.sex}${sel===o.c?" sel":""}${p.dead?" dd":""}${tr?" t"+tr:""}" style="left:${q.l}px;top:${q.t}px" onclick="person('${o.c}')">${tr?'<span class="cr">👑</span>':""}<span class="dt" onclick="event.stopPropagation();cardMenu('${o.c}')">⋮</span><div class="nm"><span class="ui">${I.user}<small>${p.dead?(p.sex==="F"?"متوفاة":"متوفى"):p.unk?"غير معروف":"حي"}</small></span><b style="font-size:${nmFs(cardNm(p),[16,18,20][tr]||16)}px">${E(cardNm(p))}${sps?` <small class="sp2">💍 ${E(sps)}</small>`:""}${p.dead?`<small class="sp" style="font-size:${nmFs(cardNm(p),[16,18,20][tr]||16)-2}px">ادعو ${fm?"لها":"له"} بالرحمة</small>`:""}</b></div><div class="bl"><span class="bt" onclick="event.stopPropagation();person('${o.c}')">${I.eye} عرض</span><span class="bt" onclick="event.stopPropagation();addMenu('${o.c}')">＋ إضافة</span><span class="bt" onclick="event.stopPropagation();edit('${o.c}')">✎ تعديل</span></div></div>`});
  return{h:`<div id="tc" style="width:${W*zoom}px;height:${H*zoom}px"><div style="position:absolute;left:0;top:0;width:${W}px;height:${H}px;transform:scale(${zoom});transform-origin:0 0"><svg width="${W}" height="${H}">${sv}</svg>${nd}</div></div>`,W,H}
 }
 
@@ -546,7 +547,7 @@ function themeSheet(){let c="auto";try{c=localStorage.getItem("theme")||"auto"}c
  sec=(h,b)=>`<div class="stl">${h}</div><div class="cd stg">${b}</div>`;
  scr("المظهر",
   sec("المظهر العام",`<div class="stt">لون التطبيق</div>${seg("th",c,"setTheme",[["light","☀️ فاتح"],["navy","🌙 كحلي"],["dark","⚫ داكن"]])}`)
- +sec("شكل البطاقات",`<div class="stt">نمط البطاقة</div>${seg("cs",cs,"setCardStyle",[["cl","كلاسيكي"],["new","أزرار ظاهرة"]])}<div class="stt">إطار البطاقة</div>${seg("sh",sh,"setShape",[["none","عادي"],["cloud","☁️ سحابة"],["leaf","🍃 ورقة"],["pill","💊 كبسولة"]])}${sw("إخفاء اسم الزوج / الزوجة","من بطاقات الأسماء",document.body.classList.contains("hide-sp"),"setHideSp")}${sw("مسمى القرابة مرة واحدة لكل مجموعة","يُكتب «الأعمام» أو «الأخوال» مرة فوق المجموعة بدل كل بطاقة",!!window.HKH,"hkhSet")}`)
+ +sec("شكل البطاقات",`<div class="stt">نمط البطاقة</div>${seg("cs",cs,"setCardStyle",[["cl","كلاسيكي"],["new","أزرار ظاهرة"]])}<div class="stt">إطار البطاقة</div>${seg("sh",sh,"setShape",[["none","عادي"],["cloud","☁️ سحابة"],["leaf","🍃 ورقة"],["pill","💊 كبسولة"]])}${sw("إظهار اللقب بجانب الاسم","مثل: جمعة سالم عبدالله (اللقب يُكتب في التفاصيل عند تعديل الفرد)",LQON(),"lqSet")}${sw("إخفاء اسم الزوج / الزوجة","من بطاقات الأسماء",document.body.classList.contains("hide-sp"),"setHideSp")}${sw("مسمى القرابة مرة واحدة لكل مجموعة","يُكتب «الأعمام» أو «الأخوال» مرة فوق المجموعة بدل كل بطاقة",!!window.HKH,"hkhSet")}`)
  +sec("التخصيص",li("🗂️","بطاقات الأسماء","cardsSheet()","حجم الخط والبطاقة والمسافات")+li("🔠","مربع الاسم","nameBoxSheet()","حجم نص الاسم وصلة القرابة أعلى الشجرة")+li("🎨","ألوان مربعات المجموعات","pillSheet()","الأعمام، الأخوال، الإخوان، الأبناء…")+li("🏷️","ألوان تسميات القرابة","tgSheet()","أب، أخ، عم، خال، ابن، حفيد، زوج…")+li("🌿","تخصيصات الشجرة","treeOptSheet()","إخفاء الإناث والأسباط وتكرار الأبناء عند الأم"))
  +sec("العرض والشاشة",li("🌳","عرض الشجرة","viewSet()","الاتجاه وصياغة الاسم الكامل")+li("📱","ملء الشاشة وتثبيت التطبيق","fsSheet()","يظهر بدون شريط المتصفح")+sw("أزرار التكبير والتصغير الجانبية","",!document.body.classList.contains("zb-off"),"zbOn")+sw("أزرار الرجوع والتقدم","",!document.body.classList.contains("zn-off"),"znOn")))}
 function zbOn(v){zbSet(!v)}function znOn(v){znSet(!v)}
@@ -600,11 +601,11 @@ async function boardCanvas(sc){
   else{x.beginPath();x.arc(px,py,Math.max(5,w*.42),0,7);x.fill();x.stroke();x.setLineDash([])}});
  return cv}
 (()=>{try{const v=localStorage.getItem("theme");if(v==="navy"){document.documentElement.setAttribute("data-theme","dark");document.documentElement.setAttribute("data-tone","navy")}else if(v==="light"||v==="dark")document.documentElement.setAttribute("data-theme",v)}catch(e){}})();
-function menu(){sheet(`<h2><span></span><button class="ic" onclick="cl()">✕</button></h2><div class="avw" style="text-align:center"><div class="avl"><svg width="44" height="44" viewBox="0 0 40 40" aria-hidden="true"><rect x="18" y="24" width="4" height="12" rx="1.5" fill="#8a5a2b"/><circle cx="20" cy="15" r="9" fill="#2f9e57"/><circle cx="12" cy="21" r="6.5" fill="#3fb86a"/><circle cx="28" cy="21" r="6.5" fill="#3fb86a"/></svg></div><b style="display:block;margin-top:8px">${E(fname())}</b><small class="mu" data-orph="1">${Object.keys(P).length} فرد</small></div><div class="mu" style="margin-top:10px">أدوات العائلة</div><div class="cd">${li("📖","نبذة عن العائلة","cl();aboutFam()","نبذة عن القبيلة المسجّلة في الشجرة")}${li("🤝","فضل صلة الرحم","cl();fadlScr()","آيات وأحاديث في عِظَم صلة الرحم")}${li("🕌","صلة الرحم","rahmScr()","الأقارب الواجب والمستحب صلتهم")}${li("\u{1F465}","حاسبة القرابة","cl();relCalc()","اعرف صلة القرابة بين أي فردين")}${li("\u{1F558}","سجل التعديلات","logs()","آخر الإضافات والتعديلات والحذف")}${li("\u{1F332}","مشجرة العائلة","cl();orgOpen()","الأب والأم وصلة القرابة بينهما")}${li("\u{1F4CA}","الإحصائيات","cl();stats()","الأجيال وأكثر الأفراد أبناءً")}${li("📰","أخبار العائلة <span class=\"soonb\">قريباً</span>","cl();newsSoon()","مناسبات العائلة وأخبارها")}${(window.myPendCount&&window.myPendCount())?li("⏳","تعديلاتي المنتظرة ("+window.myPendCount()+")","cl();pendSheet()","تعديلات بانتظار موافقة المشرف"):""}</div>${ME&&P[ME]?'<div class="mu">الخصوصية</div><div class="cd">'+li("🔐","بياناتي وخصوصيتي","cl();myData()","جوالك وموقعك"+(P[ME].sex==="F"?"":" وصورتك")+" ومن يراها")+'</div>':'<div class="mu">الخصوصية</div><div class="cd">'+li("🔐","بياناتي وخصوصيتي","cl();showWel()","اختر اسمك أولاً لتتحكم بجوالك وموقعك وصورتك")+'</div>'}<div class="mu">التصدير والنسخ</div><div class="cd">${li("📸","تصدير الشجرة إلى صورة","awSheet()","شجرة شخص أو فرد وذريته بدقة عالية")}${li("\u{1F5BC}","تصدير الشجرة إلى لوحة","posterSheet()","شجرة مزخرفة للطباعة والتعليق: الفرد في الجذع وذريته أوراق")}</div><div class="mu">الإعدادات</div><div class="cd">${li("🎨","المظهر","themeSheet()","الألوان وعرض الشجرة وملء الشاشة")}${li("\u{1F4A1}","إرشادات سريعة","cl();qGuide()","طريقة الاستخدام في دقيقة")}${li("📘","دليل الاستخدام","helpSheet()","جولة تعريفية بكل مميزات التطبيق")}</div>`)}
+function menu(){sheet(`<h2><span></span><button class="ic" onclick="cl()">✕</button></h2><div class="avw" style="text-align:center"><div class="avl"><svg width="44" height="44" viewBox="0 0 40 40" aria-hidden="true"><rect x="18" y="24" width="4" height="12" rx="1.5" fill="#8a5a2b"/><circle cx="20" cy="15" r="9" fill="#2f9e57"/><circle cx="12" cy="21" r="6.5" fill="#3fb86a"/><circle cx="28" cy="21" r="6.5" fill="#3fb86a"/></svg></div><b style="display:block;margin-top:8px">${E(fname())}</b><small class="mu" data-orph="1">${Object.keys(P).length} فرد</small></div><div class="mu" style="margin-top:10px">أدوات العائلة</div><div class="cd">${li("📖","نبذة عن العائلة","cl();aboutFam()","نبذة عن القبيلة المسجّلة في الشجرة")}${li("🤝","فضل صلة الرحم","cl();fadlScr()","آيات وأحاديث في عِظَم صلة الرحم")}${li("🕌","صلة الرحم","rahmScr()","الأقارب الواجب والمستحب صلتهم")}${li("\u{1F465}","حاسبة القرابة","cl();relCalc()","اعرف صلة القرابة بين أي فردين")}${li("\u{1F558}","سجل التعديلات","logs()","آخر الإضافات والتعديلات والحذف")}${li("\u{1F332}","مشجرة العائلة","cl();orgOpen()","الأب والأم وصلة القرابة بينهما")}${li("\u{1F4CA}","الإحصائيات","cl();stats()","الأجيال وأكثر الأفراد أبناءً")}${li("🎉","المناسبات العائلية","cl();evOpen()","دعوات وحضور وقطية وأغراض")}${(window.myPendCount&&window.myPendCount())?li("⏳","تعديلاتي المنتظرة ("+window.myPendCount()+")","cl();pendSheet()","تعديلات بانتظار موافقة المشرف"):""}</div>${ME&&P[ME]?'<div class="mu">الخصوصية</div><div class="cd">'+li("🔐","بياناتي وخصوصيتي","cl();myData()","جوالك وموقعك"+(P[ME].sex==="F"?"":" وصورتك")+" ومن يراها")+'</div>':'<div class="mu">الخصوصية</div><div class="cd">'+li("🔐","بياناتي وخصوصيتي","cl();showWel()","اختر اسمك أولاً لتتحكم بجوالك وموقعك وصورتك")+'</div>'}<div class="mu">التصدير والنسخ</div><div class="cd">${li("📸","تصدير الشجرة إلى صورة","awSheet()","شجرة شخص أو فرد وذريته بدقة عالية")}${li("\u{1F5BC}","تصدير الشجرة إلى لوحة","posterSheet()","شجرة مزخرفة للطباعة والتعليق: الفرد في الجذع وذريته أوراق")}</div><div class="mu">الإعدادات</div><div class="cd">${li("🎨","المظهر","themeSheet()","الألوان وعرض الشجرة وملء الشاشة")}${li("\u{1F4A1}","إرشادات سريعة","cl();qGuide()","طريقة الاستخدام في دقيقة")}${li("📘","دليل الاستخدام","helpSheet()","جولة تعريفية بكل مميزات التطبيق")}</div>`)}
 let RA=null,RB=null;
-function relCalc(){RA=RB=null;scr("حاسبة القرابة",`<div class="cd"><label>الفرد الأول</label><input id="ra" placeholder="ابحث بالاسم" oninput="rp('a',this.value)"><div id="la"></div><label>الفرد الثاني</label><input id="rb" placeholder="ابحث بالاسم" oninput="rp('b',this.value)"><div id="lb"></div></div><div id="rr"></div>`)}
+function relCalc(){RA=RB=null;scr("حاسبة القرابة",`<div class="cd"><label>الفرد الأول</label><input id="ra" placeholder="ابحث بالاسم" oninput="rp('a',this.value)"><div id="la"></div><label>الفرد الثاني</label><input id="rb" placeholder="ابحث بالاسم" oninput="rp('b',this.value)"><div id="lb"></div></div><div id="rr"></div><div id="hid"></div>`)}
 function rp(w,v){const l=$("l"+w);v=v.trim();if(!v){l.innerHTML="";return}l.innerHTML=Object.values(P).filter(p=>NM(p,v)).sort(rk(v)).slice(0,8).map(p=>`<div class="li" onclick="rs('${w}','${p.code}')"><span>${E(full(p.code))}</span></div>`).join("")||'<div class="mu" style="padding:8px">لا نتائج</div>'}
-function rs(w,c){if(w==="a")RA=c;else RB=c;$("r"+w).value=P[c].name;$("l"+w).innerHTML="";rel()}
+function rs(w,c){if(w==="a")RA=c;else RB=c;$("r"+w).value=P[c].name;$("l"+w).innerHTML="";rel();hidBtn()}
 function up(c){const m={},q=[[c,0,""]];m[c]={d:0,s:"",k:""};while(q.length){const[x,d,s]=q.shift(),p=P[x];[["F",p.father],["M",p.mother]].forEach(([t,y])=>{if(y&&P[y]&&!m[y]){const s2=d===0?t:s;m[y]={d:d+1,s:s2,k:x};q.push([y,d+1,s2])}})}return m}
 
 const KIN=(()=>{const M=t=>t.sex!=="F";
@@ -790,7 +791,7 @@ function egoLayout(e){
 function egoCard(t,rt,ct,mini){const p=t.p,tr=p.tier|0,fm=p.sex==="F",cen=t.kind==="c";
  const sps=p.spouses.map(s=>P[s]).filter(s=>s&&!s.masked&&!p.div.includes(s.code)&&!(t.hideSp&&t.hideSp.has(s.code))).slice(0,2).map(s=>s.name).join(" و ");
  const fs=cen?[19,21,23][tr]:[16,18,20][tr]||16;
- return `<div data-i="${E(badge(p))}" class="nd en ${p.sex}${sel===p.code?" sel":""}${p.dead?" dd":""}${tr?" t"+tr:""}${t.dash||p.dead&&false?" hs":""}${cen?" cen":""}${mini?" mini":""}${t.col==="--s"?" sps":""}" style="left:${t.x!==undefined?t.x-t.w/2+rt:t.cx-t.w/2+rt}px;top:${t.y+ct}px;width:${t.w}px;height:${t.h}px" onclick="egoGo('${p.code}')">${t.tag?`<span class="tg2" style="background:${COL[t.col]}">${E(t.tag)}</span>`:""}${tr?'<span class="cr">👑</span>':""}<span class="dt" onclick="event.stopPropagation();cardMenu('${p.code}')">⋮</span><div class="nm"><span class="ui">${I.user}<small>${p.dead?(p.sex==="F"?"متوفاة":"متوفى"):p.unk?"غير معروف":"حي"}</small></span><b style="font-size:${nmFs(p.name,fs)}px">${E(p.name)}${sps?` <small class="sp2">💍 ${E(sps)}</small>`:""}${p.dead?`<small class="sp" style="font-size:${nmFs(p.name,fs)-2}px">ادعو ${fm?"لها":"له"} بالرحمة</small>`:""}</b></div>${mini?"":`<div class="bl"><span class="bt" onclick="event.stopPropagation();person('${p.code}')">${I.eye} عرض</span><span class="bt" onclick="event.stopPropagation();addMenu('${p.code}')">＋ إضافة</span><span class="bt" onclick="event.stopPropagation();edit('${p.code}')">✎ تعديل</span></div>`}</div>`}
+ return `<div data-i="${E(badge(p))}" class="nd en ${p.sex}${sel===p.code?" sel":""}${p.dead?" dd":""}${tr?" t"+tr:""}${t.dash||p.dead&&false?" hs":""}${cen?" cen":""}${mini?" mini":""}${t.col==="--s"?" sps":""}" style="left:${t.x!==undefined?t.x-t.w/2+rt:t.cx-t.w/2+rt}px;top:${t.y+ct}px;width:${t.w}px;height:${t.h}px" onclick="egoGo('${p.code}')">${t.tag?`<span class="tg2" style="background:${COL[t.col]}">${E(t.tag)}</span>`:""}${tr?'<span class="cr">👑</span>':""}<span class="dt" onclick="event.stopPropagation();cardMenu('${p.code}')">⋮</span><div class="nm"><span class="ui">${I.user}<small>${p.dead?(p.sex==="F"?"متوفاة":"متوفى"):p.unk?"غير معروف":"حي"}</small></span><b style="font-size:${nmFs(cardNm(p),fs)}px">${E(cardNm(p))}${sps?` <small class="sp2">💍 ${E(sps)}</small>`:""}${p.dead?`<small class="sp" style="font-size:${nmFs(cardNm(p),fs)-2}px">ادعو ${fm?"لها":"له"} بالرحمة</small>`:""}</b></div>${mini?"":`<div class="bl"><span class="bt" onclick="event.stopPropagation();person('${p.code}')">${I.eye} عرض</span><span class="bt" onclick="event.stopPropagation();addMenu('${p.code}')">＋ إضافة</span><span class="bt" onclick="event.stopPropagation();edit('${p.code}')">✎ تعديل</span></div>`}</div>`}
 
 /* سماكة الخطوط الخارجة من الشخص (مضاعف على السماكة الأصلية) */
 const LNK=1;
@@ -860,7 +861,7 @@ function fbDB(){
   doc:p=>({
    set:async d=>{await jf(p,{method:"PUT",headers:hd,body:JSON.stringify(d)});bump(p,d)},
    onSnapshot:(cb,ec)=>watch(p,v=>cb({data:()=>v||{}}),ec)})}}
-(async()=>{let t=null;const tm=setTimeout(()=>{if(!loaded){loaded=true;if(!col){demo=true;P=seedP()}else LOADFAIL=true;render()}},10000);
+(async()=>{if(window.__GUEST)return;let t=null;const tm=setTimeout(()=>{if(!loaded){loaded=true;if(!col){demo=true;P=seedP()}else LOADFAIL=true;render()}},10000);
  try{t=fbDB()}catch(e){}
  if(!t){demo=true;P=seedP();loaded=true;clearTimeout(tm);render();toast("وضع التجربة: البيانات للعرض فقط ولا تُحفظ");return}
  DB=t;col=t.collection("fam/wtlgyizumqt0nfdpimwzs6ta/people");try{DB.doc("meta/log").onSnapshot(s=>{try{const v=(s&&typeof s.data==="function"?s.data():s)||{};if(Array.isArray(v.items)){const sk=new Set(NL.map(z=>z[0]+"|"+z[4]));v.items.forEach(z=>{if(!sk.has(z[0]+"|"+z[4]))NL.push(z)});NL.sort((a,b)=>a[0]-b[0])}}catch(e){}},()=>{})}catch(e){}try{DB.doc("meta/family").onSnapshot(s=>{try{M=(s&&typeof s.data==="function"?s.data():s)||{}}catch(e){M={}}render()},()=>{})}catch(e){}
@@ -2267,7 +2268,7 @@ function rahmSync(){
 (function(){let t=null;
  const stop=()=>{clearTimeout(t);t=null};
  document.addEventListener("pointerdown",e=>{const l=e.target.closest&&e.target.closest(".avl");if(!l)return;stop();
-  t=setTimeout(()=>{t=null;if(!confirm("تغيير الاسم المسجّل على هذا الجهاز؟"))return;
+  t=setTimeout(()=>{t=null;if(!(window.isAdm&&window.isAdm())){try{toast("الاسم مقفل ولا يمكن تغييره. تواصل مع المشرف")}catch(x){}return}if(!confirm("تغيير الاسم المسجّل على هذا الجهاز؟"))return;try{window.uaUnbind&&window.uaUnbind()}catch(x){}
    try{localStorage.removeItem("me")}catch(x){}ME=null;welDone=false;try{remask()}catch(x){}cl();stk=[];drawScr();showWel()},2000)});
  ["pointerup","pointercancel"].forEach(n=>document.addEventListener(n,stop));
  /* منع تحديد النص وقائمة النسخ عند الضغط المطوّل على الشعار، وإلا يلغي المتصفح العدّاد */
@@ -2338,7 +2339,8 @@ function treeOptSheet(){const o=(chk,fn,t,d)=>`<div class="cd"><label class="opt
  scr("تخصيصات الشجرة",`<div class="cd mu" style="line-height:1.9">اختر كيف تُعرض الشجرة. كل الخيارات للعرض فقط، ولا تغيّر بياناتك ولا تحذف منها شيئاً، وترجع الأسماء عند إلغاء الخيار.</div>`
  +o(hideF,"setHideF","1 · إخفاء الإناث","لا تظهر أي أنثى في الشجرة أبداً: لا بنات ولا زوجات ولا أمهات، ويُخفى معهن كل من ينتسب للشجرة عن طريق أمه فقط.")
  +o(islT,"setIslamic","2 · إخفاء ذرية الإناث (الأسباط) — الشجرة الإسلامية","يظهر لكل شخص أبناؤه الذكور والإناث، وتُكمل ذرية الذكور فقط. أما أبناء البنات (الأسباط) فيُخفون لأن النسب من جهة الأب. تبقى البنت نفسها ظاهرة، وإن كان أبو الطفل موجوداً في الشجرة يظهر عند أبيه.")
- +o(window.MOMK&&MOMK(),"momkSet","3 · تكرار الأبناء عند الأم","إذا تزوّج أقارب من الشجرة (مثل أبناء عم)، يظهر أبناؤهم عند الأب فقط وهذا هو الأصل. فعّل الخيار ليظهروا عند الأب وعند الأم معاً، في الشجرة وفي التصدير."))}
+ +o(window.MOMK&&MOMK(),"momkSet","3 · تكرار الأبناء عند الأم","إذا تزوّج أقارب من الشجرة (مثل أبناء عم)، يظهر أبناؤهم عند الأب فقط وهذا هو الأصل. فعّل الخيار ليظهروا عند الأب وعند الأم معاً، في الشجرة وفي التصدير.")
+ +o(LQON(),"lqSet","4 · إظهار اللقب بجانب الاسم","يظهر لقب الشخص (الذي تكتبه في «التفاصيل ← اللقب») بعد اسمه في البطاقة، مثل: جمعة سالم عبدالله. أوقف الخيار ليظهر الاسم وحده.")) }
 function setCardSize(k,v){
  if(k==="r"){CWn=5;CHn=5}else{v=Math.min(10,Math.max(1,parseInt(v)||5));if(k==="w")CWn=v;else CHn=v}
  CWc=CWL[CWn-1];CHc=CHL[CHn-1];try{localStorage.setItem("cszw2",CWn);localStorage.setItem("cszh2",CHn)}catch(e){}
@@ -3238,8 +3240,7 @@ const PVC={d:{},p:{}};let MYPH;
 const pvUrl=p=>FB_URL+"/"+PV_BASE+"/"+p+".json"+(window.FBT?"?auth="+window.FBT:"");
 async function pvReq(m,p,b){
  if(!col)return null;
- let r;const q=u=>fetch(u,{method:m,headers:b!==undefined?{"Content-Type":"application/json"}:undefined,body:b!==undefined?JSON.stringify(b):undefined});try{r=await q(pvUrl(p));if(r.status===401&&window.FBT){let ok=false;try{ok=window.admRefresh?await window.admRefresh():false}catch(e2){}r=await q(ok?pvUrl(p):FB_URL+"/"+PV_BASE+"/"+p+".json")}}catch(e){throw new Error("تعذر الاتصال بالإنترنت")}
- if(!r.ok)throw new Error(r.status===401||r.status===403?"صلاحيات Firebase (Rules) لا تسمح بالحفظ في العقدة الخاصة":"خطأ "+r.status);
+ let r;const q=u=>fetch(u,{method:m,headers:b!==undefined?{"Content-Type":"application/json"}:undefined,body:b!==undefined?JSON.stringify(b):undefined});try{const tk=()=>window.FBT||(m!=="GET"?window.FBU:null),u2=()=>FB_URL+"/"+PV_BASE+"/"+p+".json"+(tk()?"?auth="+tk():"");r=await q(u2());if(r.status===401&&tk()){let ok=false;try{ok=window.FBT?(window.admRefresh?await window.admRefresh():false):(window.uaRefresh?await window.uaRefresh():false)}catch(e2){}r=await q(ok?u2():FB_URL+"/"+PV_BASE+"/"+p+".json")}}catch(e){throw new Error("تعذر الاتصال بالإنترنت")}  if(!r.ok)throw new Error(r.status===401||r.status===403?(m==="GET"?"ليس لديك صلاحية القراءة":"لا يمكن الحفظ: بياناتك لا تُعدَّل إلا من الجهاز المسجّل باسمك. تأكد من الاتصال، وإن استمرت المشكلة تواصل مع المشرف"):"خطأ "+r.status);
  const t=await r.text();return t?JSON.parse(t):null}
 async function pvGet(c,force){const k=PVC.d[c];if(k&&(!col||(!force&&Date.now()-k.t<20000)))return k.v;const v=await pvReq("GET","private/"+c);PVC.d[c]={t:Date.now(),v};return v}
 async function pvPhoto(c,force){const k=PVC.p[c];if(k&&(!col||(!force&&Date.now()-k.t<60000)))return k.v;let v=await pvReq("GET","photos/"+c);if(typeof v!=="string"||!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(v))v=null;PVC.p[c]={t:Date.now(),v};return v}
@@ -3926,8 +3927,162 @@ window.SUMX=function(arr,k){let t=0;for(let i=0;i<k&&i<arr.length;i++){const q=a
   }catch(e){}};
 })();
 </script>
+<script id="hid-js">
+/* اكتشف القرابات الخفية: بحث شامل عن كل المسارات البسيطة بين شخصين (دم، مصاهرة، زواج سابق، رضاعة، تبنٍّ)
+   - لا حد لطول المسار ولا لعدد الأجيال. يعمل على دفعات قصيرة، ويمكن إيقافه واستئنافه. */
+(function(){
+const T={UP:1,DN:2,SP:3,XS:4,MK:5,MC:6,AD:7},UNC=8,AR=["الأولى","الثانية","الثالثة","الرابعة","الخامسة","السادسة","السابعة","الثامنة","التاسعة","العاشرة"];
+let G=null,RUN=null,TM=null,UT=0;
+const Eh=x=>typeof E==="function"?E(x):String(x);
+const hl=L=>L===2?"حلقتان":L>2&&L<11?"حلقات":"حلقة";
+const sx=c=>P[c]&&P[c].sex==="F"?"F":"M",gg=(m,f,s)=>s==="F"?f:m;
+const fn=c=>{const p=P[c];if(!p)return String(c);const f=p.father&&P[p.father]?" بن "+String(P[p.father].name||"").split(/\s+/)[0]:"";const n=String(p.name||"").trim();return(p.sex==="F"&&p.father&&P[p.father]?n+" بنت "+String(P[p.father].name||"").split(/\s+/)[0]:n+f)};
+const sh=c=>String((P[c]&&P[c].name)||c).trim().split(/\s+/)[0];
+/* ---------- الرسم البياني للعلاقات ---------- */
+function build(){const codes=Object.keys(P),ix=new Map(codes.map((c,i)=>[c,i])),adj=codes.map(()=>[]),seen=new Set(),u=q=>!!(q&&(q.unk||q.virt));
+ const add=(a,b,ta,tb,unc)=>{const k=(a<b?a+"_"+b:b+"_"+a)+"_"+ta;if(seen.has(k))return;seen.add(k);adj[a].push({to:b,t:ta|(unc?UNC:0)});adj[b].push({to:a,t:tb|(unc?UNC:0)})};
+ codes.forEach((c,i)=>{const p=P[c];
+  [p.father,p.mother].forEach(f=>{const j=ix.get(f);if(j!==undefined&&j!==i)add(i,j,T.UP,T.DN,u(p)||u(P[f]))});
+  (p.spouses||[]).forEach(s=>{const j=ix.get(s);if(j===undefined||j===i)return;const q=P[s],x=(p.div||[]).includes(s)||(q.div||[]).includes(c);add(i,j,x?T.XS:T.SP,x?T.XS:T.SP,u(p)||u(q))});
+  (p.milk||[]).forEach(m=>{const j=ix.get(m);if(j!==undefined&&j!==i)add(i,j,T.MK,T.MC,u(p)||u(P[m]))});
+  if(p.adop&&ix.has(p.adop)&&p.adop!==c)add(i,ix.get(p.adop),T.AD,T.AD,u(p)||u(P[p.adop]))});
+ return{codes,ix,adj}}
+/* إزالة ما لا يمكن أن يكون على مسار بسيط بين الطرفين: غير المتصل بهما، والأطراف الميتة (درجة ≤ 1) */
+function prepare(a,b){const n=G.adj.length,alive=new Uint8Array(n),q=[a];alive[a]=1;for(let h=0;h<q.length;h++)for(const e of G.adj[q[h]])if(!alive[e.to]){alive[e.to]=1;q.push(e.to)}
+ if(!alive[b])return{ok:false,comp:q.length};
+ const deg=new Int32Array(n);q.forEach(v=>{deg[v]=G.adj[v].length});const st=q.filter(v=>v!==a&&v!==b&&deg[v]<=1);
+ while(st.length){const v=st.pop();if(!alive[v])continue;alive[v]=0;for(const e of G.adj[v])if(alive[e.to]){deg[e.to]--;if(e.to!==a&&e.to!==b&&deg[e.to]<=1)st.push(e.to)}}
+ const padj=G.adj.map((l,v)=>alive[v]?l.filter(e=>alive[e.to]):[]);let kept=0;for(let v=0;v<n;v++)if(alive[v])kept++;
+ return{ok:true,padj,comp:q.length,kept}}
+/* ---------- البحث على دفعات ---------- */
+function start(a,b){stop();G=build();const A=G.ix.get(a),B=G.ix.get(b);if(A===undefined||B===undefined||A===B)return;
+ const pr=prepare(A,B),n=G.adj.length;
+ RUN={groups:new Map(),gl:[],open:new Set(),openM:new Set(),a:A,b:B,ca:a,cb:b,padj:pr.padj,comp:pr.comp,kept:pr.kept||0,ok:pr.ok,path:[A],ed:[],it:[0],on:new Uint8Array(n),ban:new Uint8Array(n),steps:0,found:0,stored:0,byLen:new Map(),done:false,paused:false,why:"",lastPause:0,cont:true,maxL:20,countOnly:false,maxStore:300000,showG:20,t0:Date.now(),countedOnly:0};
+ RUN.on[A]=1;RUN.hit=false;RUN.L=1;RUN.L0=1;if(!pr.ok){RUN.done=true}else{const d=new Int32Array(n).fill(-1),q=[A];d[A]=0;for(let h=0;h<q.length&&d[B]<0;h++)for(const e of pr.padj[q[h]])if(d[e.to]<0){d[e.to]=d[q[h]]+1;q.push(e.to)}RUN.L=RUN.L0=Math.max(1,d[B])}
+ if(RUN.padj)recDist(RUN);ui();loop()}
+function stop(){clearTimeout(TM);TM=null;RUN=null}
+function record(R,e){R.found++;if(R.countOnly){R.countedOnly++;return}
+ const nodes=new Int32Array(R.path.length+1);R.path.forEach((v,i)=>nodes[i]=v);nodes[R.path.length]=R.b;
+ const hops=new Uint8Array(R.ed.length+1);R.ed.forEach((t,i)=>hops[i]=t);hops[R.ed.length]=e.t;
+ /* المفتاح = آخر حلقة غير دموية قرب الهدف. إن لم توجد فالقرابة دموية وتُجمَّع باسمها */
+ let li=-1;for(let i=hops.length-1;i>=0;i--){if((hops[i]&7)>=3){li=i;break}}
+ let key;
+ if(li<0)key="B:"+unitsName(nodes,hops);
+ else{const t=hops[li]&7,a=nodes[li],b=nodes[li+1],sym=(t===3||t===4||t===7);
+  key="L:"+t+":"+(sym&&a>b?b+">"+a:a+">"+b)}
+ let g=R.groups.get(key);const p={nodes,hops};
+ if(!g){g={id:R.gl.length,key,minLen:hops.length,rep:p,n:0,mem:[],show:10};R.groups.set(key,g);R.gl.push(g)}
+ g.n++;
+ if(g.mem.length<12){g.mem.push(p);R.stored++}
+ if(hops.length<g.minLen){g.minLen=hops.length;g.rep=p}
+ /* أطراف الحلقات غير الدموية (زواج/رضاعة/تبنٍّ) في قرابة وُجدت: تُمنع من الظهور في قرابة لاحقة. الأجداد والأقارب بالدم لا يُمنعون */
+ let nb=false;for(let i=0;i<hops.length;i++){if((hops[i]&7)>=3){for(const v of [nodes[i],nodes[i+1]]){if(v!==R.a&&v!==R.b&&!R.ban[v]){R.ban[v]=1;nb=true}}}}
+ if(nb)recDist(R)}
+function recDist(R){const n=R.padj.length,d=new Int32Array(n).fill(-1),q=[R.b];d[R.b]=0;
+ for(let h=0;h<q.length;h++){const v=q[h];for(const e of R.padj[v]){const w=e.to;if(d[w]<0&&!R.ban[w]){d[w]=d[v]+1;q.push(w)}}}R.dist=d}
+function loop(){const R=RUN;if(!R)return;clearTimeout(TM);if(R.done||R.paused){ui();return}
+ const t0=performance.now();let it=0,stopFlag=false;
+ while(!stopFlag){if((++it&511)===0&&performance.now()-t0>12)break;
+  const top=R.path.length-1,v=R.path[top],adj=R.padj[v],i=R.it[top]++;R.steps++;
+  if(i>=adj.length){R.on[v]=0;R.path.pop();R.it.pop();if(R.ed.length)R.ed.pop();
+   if(!R.path.length){if(R.hit&&R.L<R.maxL){R.L++;R.hit=false;R.path=[R.a];R.it=[0];R.ed=[];R.on.fill(0);R.on[R.a]=1}else{R.done=true;break}}
+   continue}
+  const e=adj[i],w=e.to;if(R.on[w]||R.ban[w])continue;
+  if(w===R.b){if(top+1!==R.L)continue;record(R,e);
+   if(!R.countOnly&&R.stored>=R.maxStore){R.paused=true;R.why="mem";stopFlag=true}
+   else if(!R.cont&&R.found-R.lastPause>=1000){R.paused=true;R.why="n";stopFlag=true}
+   continue}
+  const dw=R.dist[w];if(dw<0)continue;if(top+1+dw>R.L){R.hit=true;continue}
+  R.on[w]=1;R.path.push(w);R.it.push(0);R.ed.push(e.t)}
+ const now=Date.now();if(now-UT>500||R.done||R.paused){UT=now;ui()}
+ if(!R.done&&!R.paused)TM=setTimeout(loop,0)}
+/* ---------- تسمية العلاقات ---------- */
+function lab(t,s){t&=7;return t===1?gg("أب","أم",s):t===2?gg("ابن","ابنة",s):t===3?gg("زوج","زوجة",s):t===4?gg("زوج سابق","زوجة سابقة",s):t===5?"أم بالرضاعة":t===6?gg("ابن بالرضاعة","ابنة بالرضاعة",s):gg("أخ بالتبني","أخت بالتبني",s)}
+function bloodName(ns,ts){let u=0;while(u<ts.length&&ts[u]===1)u++;let d=0;while(u+d<ts.length&&ts[u+d]===2)d++;if(u+d!==ts.length)return null;
+ const S=i=>sx(ns[i]),last=S(ns.length-1);
+ if(!u)return d===1?gg("ابن","ابنة",last):gg("حفيد","حفيدة",last)+(d>2?" (الجيل "+d+")":"");
+ if(!d)return u===1?gg("أب","أم",last):gg("جد","جدة",last)+(u>2?" (الدرجة "+u+")":"");
+ if(u===1&&d===1)return gg("أخ","أخت",last);
+ if(u===1)return d===2?gg("ابن","بنت",last)+" "+gg("أخ","أخت",S(2)):gg("حفيد","حفيدة",last)+" "+gg("أخ","أخت",S(2))+(d>3?" (الجيل "+(d-1)+")":"");
+ const side=S(1)==="F"?"F":"M";
+ if(d===1){const b=side==="F"?gg("خال","خالة",last):gg("عم","عمة",last);return u===2?b:b+" (الدرجة "+(u-1)+")"}
+ if(u===2&&d===2)return gg("ابن","بنت",last)+" "+(side==="F"?gg("خال","خالة",S(3)):gg("عم","عمة",S(3)));
+ const k=Math.min(u,d)-1;return"قريب من الدرجة "+(AR[k-1]||k)+(u!==d?" (بفارق "+Math.abs(u-d)+" جيل)":"")+" من جهة "+(side==="F"?"الأم":"الأب")}
+function unitsName(nodes,hops){const cs=Array.from(nodes).map(i=>G.codes[i]),units=[];let i=0;
+ while(i<hops.length){const t=hops[i]&7;if(t===1||t===2){let j=i;while(j<hops.length&&((hops[j]&7)===1||(hops[j]&7)===2))j++;
+   const ns=cs.slice(i,j+1),ts=Array.from(hops.slice(i,j)).map(x=>x&7),nm=bloodName(ns,ts);
+   units.push(nm||ts.map((x,k)=>lab(x,sx(ns[k+1]))).reverse().join(" "));i=j}
+  else{units.push(lab(hops[i],sx(cs[i+1])));i++}}
+ return units.reverse().join(" ")}
+function finalName(nodes,hops){return unitsName(nodes,hops)+" "+sh(G.codes[nodes[0]])}
+/* ---------- المخطط البصري ---------- */
+const CL={1:"#2a9d8f",2:"#2a9d8f",3:"#d4792c",4:"#d4792c",5:"#3b82f6",6:"#3b82f6",7:"#6b7280"};
+function diagram(nodes,hops){const n=nodes.length,cs=Array.from(nodes).map(i=>G.codes[i]);
+ /* الأجيال: صعود (أب/أم رضاعة) = أعلى، نزول (ابن/ابن رضاعة) = أدنى، والباقي في نفس المستوى. العمود يتغير عند تغيّر الاتجاه أو عند حلقة أفقية */
+ const lv=[0],cl=[0];let last=0;
+ for(let i=0;i<n-1;i++){const t=hops[i]&7,d=(t===1||t===5)?-1:(t===2||t===6)?1:0;
+  lv.push(lv[i]+d);cl.push(cl[i]+((d===0||(last!==0&&d!==last))?1:0));last=d}
+ const mn=Math.min(...lv),mx=Math.max(...lv),nc=cl[n-1]+1;
+ const NW=118,NH=38,CW=176,RH=84,PX=18,PY=26,W=(nc-1)*CW+NW+PX*2,H=(mx-mn)*RH+NH+PY*2;
+ const X=i=>W-PX-NW/2-cl[i]*CW,Y=i=>PY+(lv[i]-mn)*RH;
+ const topMin=Math.min(...lv);
+ let ln="",lb="",bx="";
+ for(let i=0;i<n-1;i++){const t=hops[i]&7,u=hops[i]&UNC,c=CL[t],x1=X(i),y1=Y(i),x2=X(i+1),y2=Y(i+1),da=(t===4||u)?' stroke-dasharray="6 5"':"",tx=Eh(lab(t,sx(cs[i+1]))+(u?" ؟":""));
+  const L=(a,b,c2,d)=>`<line x1="${a}" y1="${b}" x2="${c2}" y2="${d}" stroke="${c}" stroke-width="2.5" stroke-linecap="round"${da}/>`;
+  const T=(x,y,an)=>`<text x="${x}" y="${y}" text-anchor="${an}" font-size="11.5" font-weight="700" fill="${c}" stroke="var(--card)" stroke-width="3" paint-order="stroke">${tx}</text>`;
+  if(x1===x2){const dn=y2>y1,a=y1+(dn?NH/2:-NH/2),b=y2+(dn?-NH/2:NH/2);ln+=L(x1,a,x2,b);lb+=T(x1+8,(a+b)/2+4,"start")}
+  else if(y1===y2){const lt=x2<x1,a=x1+(lt?-NW/2:NW/2),b=x2+(lt?NW/2:-NW/2);ln+=L(a,y1,b,y2);lb+=T((a+b)/2,y1-7,"middle")}
+  else{const dn=y2>y1,a=y1+(dn?NH/2:-NH/2),b=y2+(dn?-NH/2:NH/2),m=(a+b)/2;ln+=L(x1,a,x1,m)+L(x1,m,x2,m)+L(x2,m,x2,b);lb+=T((x1+x2)/2,m-7,"middle")}}
+ cs.forEach((c,i)=>{const x=X(i),y=Y(i),p=P[c],col=p&&p.sex==="F"?"#ec4899":"#3b82f6";let tag="",tc="#16a34a";
+  if(i===0)tag="الأول";else if(i===n-1)tag="الثاني";
+  else if(lv[i]===topMin&&i>0&&i<n-1&&lv[i-1]>lv[i]&&lv[i+1]>lv[i]){tag="يلتقيان هنا";tc="#c8962b"}
+  const nm=sh(c),nmx=nm.length>12?nm.slice(0,11)+"…":nm;
+  bx+=`<rect x="${x-NW/2}" y="${y-NH/2}" width="${NW}" height="${NH}" rx="11" fill="var(--card)" stroke="${col}" stroke-width="2"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">${Eh(nmx)}</text>`;
+  if(tag){const tw=tag.length*6.4+18;bx+=`<rect x="${x-tw/2}" y="${y-NH/2-9}" width="${tw}" height="16" rx="8" fill="${tc}"/><text x="${x}" y="${y-NH/2+3}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">${Eh(tag)}</text>`}});
+ const wide=W>360?` style="width:${Math.round(W*.8)}px;display:block;margin:8px auto;direction:ltr"`:` style="width:100%;max-width:${W}px;display:block;margin:8px auto;direction:ltr"`;
+ return`<div style="overflow-x:auto"><svg viewBox="0 0 ${W} ${H}"${wide}>${ln}${lb}${bx}</svg></div>`}
+function pathBody(p){const cs=Array.from(p.nodes).map(i=>G.codes[i]);
+ return diagram(p.nodes,p.hops)+`<div class="mu" style="line-height:1.9;margin-top:6px">`+cs.map((c,i)=>`${i+1}. <b>${Eh(fn(c))}</b>${i?` — ${Eh(lab(p.hops[i-1],sx(c)))} ${Eh(sh(cs[i-1]))}${p.hops[i-1]&UNC?" (غير مؤكد)":""}`:""}`).join("<br>")+`</div>`}
+const gBody=g=>{const names=new Map();g.mem.forEach(p=>{const n=finalName(p.nodes,p.hops);names.set(n,(names.get(n)||0)+1)});
+ const alt=[...names].sort((a,b)=>b[1]-a[1]),shownM=g.mem.slice(0,g.show);
+ return pathBody(g.rep)+(g.n>1?`<div class="mu" style="margin-top:10px;line-height:1.9"><b>هذه الصلة نفسها تتحقق عبر ${g.n.toLocaleString("ar")} طرق</b> (جمعتُها لك حتى لا تتكرر):<br>${alt.map(([n,c])=>`• ${Eh(n)}${c>1?` <b>×${c.toLocaleString("ar")}</b>`:""}`).join("<br>")}</div>`+shownM.map((p,k)=>{const key=g.id+":"+k,op=RUN.openM.has(key);return`<details class="cd" style="margin:6px 0"${op?" open":""} ontoggle="hidMem(this,${g.id},${k})"><summary class="mu">الطريقة ${k+1} · ${p.hops.length} ${hl(p.hops.length)}</summary><div class="hb">${op?pathBody(p):""}</div></details>`}).join("")+(g.mem.length>g.show?`<button class="btn o" style="width:100%;margin-top:6px" onclick="hidGMore(${g.id})">عرض ${Math.min(20,g.mem.length-g.show)} طريقة إضافية</button>`:""):"")};
+window.hidGrp=function(el,id){if(!RUN)return;if(el.open){RUN.open.add(id);if(!el.dataset.f){el.dataset.f=1;el.querySelector(".hb").innerHTML=gBody(RUN.gl[id])}}else RUN.open.delete(id)};
+window.hidMem=function(el,id,k){if(!RUN)return;const key=id+":"+k;if(el.open){RUN.openM.add(key);if(!el.dataset.f){el.dataset.f=1;el.querySelector(".hb").innerHTML=pathBody(RUN.gl[id].mem[k])}}else RUN.openM.delete(key)};
+window.hidGMore=id=>{if(!RUN)return;const g=RUN.gl[id];g.show+=20;const el=document.querySelector('[data-g="'+id+'"] .hb');if(el)el.innerHTML=gBody(g)};
+/* ---------- الواجهة ---------- */
+function ui(){const box=document.getElementById("hid");if(!box)return;const R=RUN;
+ if(!R){const ok=typeof RA!=="undefined"&&RA&&RB&&RA!==RB;box.innerHTML=ok?`<div class="cd"><b>🔎 القرابات الخفية</b><div class="mu" style="margin:6px 0;line-height:1.8">يبحث عن كل مسارات القرابة الممكنة بين الشخصين: دم ومصاهرة وزواج سابق ورضاعة وتبنٍّ، دون حد لطول المسار أو عدد الأجيال. لا يبدأ إلا عند ضغطك، وقد يطول في الشجرة الكبيرة (يمكنك إيقافه ومتابعته).</div><button class="btn" style="width:100%" onclick="hidStart()">اكتشف القرابات الخفية</button></div>`:"";return}
+ const st=R.done?(R.found?"✅ اكتمل البحث بالكامل":"✅ اكتمل البحث: لا مسار في البيانات المسجلة"):R.paused?"⏸ البحث متوقف مؤقتاً — لم ينتهِ بعد":"⏳ جارٍ البحث… لم ينتهِ بعد",
+ why=R.paused?(R.why==="mem"?`وصل عدد المسارات المحفوظة إلى ${R.maxStore.toLocaleString("ar")}. لحماية الجهاز لن تُحفظ المسارات الجديدة عند الاستئناف، بل تُعدّ فقط. ما عُرض حتى الآن صحيح لكنه ليس كل المسارات.`:R.why==="n"?`اكتُشف ${R.found.toLocaleString("ar")} مسار. توقف البحث مؤقتاً ليتسع لك المجال لتصفّح النتائج، اضغط «استئناف» للمتابعة من نفس النقطة.`:""):"",
+ note=R.done&&!R.found?`<div class="mu" style="margin-top:6px;line-height:1.8">لم يجد البحث مساراً في البيانات المسجلة${R.ok?"":" (الشخصان في مجموعتين غير مترابطتين في الشجرة)"}. هذا لا يعني بالضرورة عدم وجود قرابة في الواقع، فقد تكون بعض الصلات غير مسجلة.</div>`:"";
+ const gs=R.gl.slice().sort((a,b)=>a.minLen-b.minLen||b.n-a.n),shown=gs.slice(0,R.showG);
+ const rows=shown.map(g=>{const unc=Array.from(g.rep.hops).some(x=>x&UNC),op=R.open.has(g.id);
+  return`<details class="cd" style="margin:6px 0" data-g="${g.id}"${op?" open":""} ontoggle="hidGrp(this,${g.id})"><summary><b>${Eh(finalName(g.rep.nodes,g.rep.hops))}</b> <span class="mu" style="font-size:12px">· ${g.minLen} ${hl(g.minLen)}${g.n>1?` · ${g.n.toLocaleString("ar")} طرق`:""}${unc?" · فيه علاقة غير مؤكدة":""}</span></summary><div class="hb">${op?gBody(g):""}</div></details>`}).join("");
+ const more=gs.length>R.showG?`<button class="btn o" style="width:100%;margin-top:8px" onclick="hidMore()">عرض ${Math.min(20,gs.length-R.showG)} صلة إضافية (من أصل ${gs.length.toLocaleString("ar")})</button>`:"";
+ const el=Math.round((Date.now()-R.t0)/1000);
+ box.innerHTML=`<div class="cd"><b>🔎 القرابات الخفية</b>
+  <div style="margin-top:8px;font-weight:700">${st}</div>
+  <div class="mu" style="line-height:1.9;margin-top:4px">الصلات المختلفة: <b>${R.gl.length.toLocaleString("ar")}</b> · المسارات المكتشفة: <b>${R.found.toLocaleString("ar")}</b>${R.countedOnly?` (منها ${R.countedOnly.toLocaleString("ar")} معدودة غير محفوظة)`:""}<br>الأشخاص المترابطون بالطرفين: ${R.comp.toLocaleString("ar")}${R.ok?` · الداخلون في البحث: ${R.kept.toLocaleString("ar")}`:""}<br>${R.done?"":R.L>R.L0?`اكتملت المسارات حتى <b>${R.L-1}</b> ${hl(R.L-1)} · يجري الآن البحث بطول <b>${R.L}</b><br>`:`يجري البحث بطول <b>${R.L}</b> ${hl(R.L)} (أقصر طول ممكن)<br>`}خطوات البحث: ${R.steps.toLocaleString("ar")} · ${el} ثانية</div>
+  ${why?`<div class="mu" style="margin-top:6px;color:#d4792c;line-height:1.8">${why}</div>`:""}${note}
+  <div style="display:flex;gap:6px;margin-top:10px">${R.done?`<button class="btn o" style="flex:1" onclick="hidCancel()">إغلاق</button>`:R.paused?`<button class="btn" style="flex:1" onclick="hidResume()">▶ استئناف</button>`:`<button class="btn o" style="flex:1" onclick="hidPause()">⏸ إيقاف مؤقت</button>`}${R.done?"":`<button class="btn o" style="flex:1" onclick="hidCancel()">إلغاء</button>`}</div>
+  ${R.done||R.countOnly?"":`<label class="opt" style="margin-top:8px"><input type="checkbox"${R.cont?" checked":""} onchange="hidCont(this.checked)"> لا تتوقف كل ١٠٠٠ مسار (يستمر حتى ينتهي أو يصل حد الذاكرة)</label>`}</div>
+  ${rows||(R.done?"":`<div class="mu" style="padding:6px 4px">لم يُعثر على مسار بعد…</div>`)}${more}
+  <div class="mu" style="font-size:12px;line-height:1.8;margin:10px 4px">الصلة الواحدة تُعرض مرة واحدة، حتى لو تحققت عبر عدة طرق (مثل المرور بجدك أو بجدتك)؛ افتحها لترى كل طرقها وتسمياتها. تُرتَّب من الأقصر إلى الأطول ولا يُحذف أي مسار. المصاهرة والرضاعة هنا وصفٌ لمسار في البيانات المسجلة، وليست حكماً شرعياً بالمحرمية. العلاقات التي يكون أحد طرفيها «غير معروف» تُعلَّم بأنها غير مؤكدة.</div>`}
+window.hidMore=()=>{if(RUN){RUN.showG+=20;ui()}};
+window.hidStart=()=>{if(typeof RA==="undefined"||!RA||!RB||RA===RB)return;start(RA,RB)};
+window.hidPause=()=>{if(RUN&&!RUN.done){RUN.paused=true;RUN.why="user";clearTimeout(TM);ui()}};
+window.hidResume=()=>{const R=RUN;if(!R||R.done)return;if(R.why==="mem")R.countOnly=true;R.paused=false;R.why="";R.lastPause=R.found;loop();ui()};
+window.hidCancel=()=>{stop();ui()};
+window.hidCont=v=>{if(RUN)RUN.cont=!!v};
+window.hidBtn=()=>{if(RUN&&(typeof RA==="undefined"||RUN.ca!==RA||RUN.cb!==RB))stop();ui()};
+window.HID_TEST={build:()=>{G=build();return G},prepare:(a,b)=>prepare(G.ix.get(a),G.ix.get(b)),run:(a,b)=>{start(a,b);return RUN},cur:()=>RUN,fin:(p)=>finalName(p.nodes,p.hops),codes:()=>G.codes};
+})();
+</script>
 <script id="momk-js">
 window.MOMK=()=>{try{return localStorage.getItem("momk")==="1"}catch(e){return false}};
+window.LQON=()=>{try{return localStorage.getItem("lqc")!=="0"}catch(e){return true}};
+window.cardNm=p=>{const n=p.name||"";if(!LQON()||p.masked)return n;const k=p.nick?String(p.nick).trim():"";return k?n+" "+k:n};
+window.lqSet=v=>{try{v?localStorage.removeItem("lqc"):localStorage.setItem("lqc","0")}catch(e){}try{mcBump()}catch(e){}try{egoC=true}catch(e){}try{render()}catch(e){}};
 window.momkSet=(v,q)=>{try{v?localStorage.setItem("momk","1"):localStorage.removeItem("momk")}catch(e){}try{mcBump()}catch(e){}try{egoC=true}catch(e){}if(!q){try{render()}catch(e){}}};
 </script>
 <script id="gm-js">
@@ -4167,6 +4322,516 @@ window.gmPdf=async()=>{const root=document.querySelector("#scr .sb");if(!root)re
   if(n>=3){n=0;try{navigator.vibrate&&navigator.vibrate(30)}catch(x){}if(typeof window.gmOpen==="function")window.gmOpen();else if(typeof toast==="function")toast("الميزة غير جاهزة، أعد تحميل الصفحة")}};
  document.addEventListener("pointerup",tap,true);document.addEventListener("click",tap,true);
 }catch(e){}})();
+</script>
+<script id="ua-js">
+/* ===== هوية الجهاز: دخول مجهول (Firebase Auth) + ربط الاسم بالجهاز ===== */
+(function(){
+if(window.__GUEST)return;
+const K="AIzaSyBRoEe1PQLz8RtpLyMiFTDIp5dFalJQcEo",B=PV_BASE;
+window.FBU=null;window.UID=null;window.UAB=null;window.UAS="init";window.UAERR="";
+let rt="",tm=null,UNB=null;
+const save=()=>{try{localStorage.setItem("ua",JSON.stringify({rt:rt,u:window.UID}))}catch(e){}};
+const setT=j=>{window.FBU=j.idToken||j.id_token;rt=j.refreshToken||j.refresh_token||rt;window.UID=j.localId||j.user_id||window.UID;save();clearTimeout(tm);tm=setTimeout(()=>{refresh()},Math.max(60,(+(j.expiresIn||j.expires_in)||3600)-120)*1000)};
+async function refresh(){if(!rt)return false;try{const r=await fetch("https://securetoken.googleapis.com/v1/token?key="+K,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(rt)});const j=await r.json();if(!r.ok){if(/TOKEN|USER_NOT_FOUND|INVALID_REFRESH/.test(JSON.stringify(j)))rt="";return false}setT(j);return true}catch(e){return false}}
+async function signUp(){try{const r=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signUp?key="+K,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({returnSecureToken:true})});const j=await r.json();if(!r.ok){window.UAERR=(j.error&&j.error.message)||"فشل";return false}setT(j);return true}catch(e){window.UAERR="offline";return false}}
+async function init(){let st=null;try{st=JSON.parse(localStorage.getItem("ua")||"null")}catch(e){}if(st&&st.rt){rt=st.rt;window.UID=st.u||null;if(await refresh())return true;if(rt)return false}return await signUp()}
+window.uaRefresh=()=>refresh();
+async function ua(m,p,b){const t=()=>window.FBT||window.FBU,q=()=>fetch(FB_URL+"/"+B+"/"+p+".json"+(t()?"?auth="+t():""),{method:m,headers:b!==undefined?{"Content-Type":"application/json"}:undefined,body:b!==undefined?JSON.stringify(b):undefined});
+ let r=await q();if(r.status===401&&!window.FBT){if(await refresh())r=await q()}if(!r.ok){const e=new Error("HTTP "+r.status);e.status=r.status;throw e}const x=await r.text();return x?JSON.parse(x):null}
+async function bind(code){if(UNB){try{await UNB}catch(e){}}
+ try{await ua("PUT","bind/"+code,{uid:window.UID,t:Date.now()})}catch(e){}
+ try{await ua("PUT","users/"+window.UID,{code:code,t:Date.now()});window.UAB=code;return true}catch(e){return false}}
+function afterLoad(f,n){n=n||0;if(typeof loaded!=="undefined"&&loaded)f();else if(n<150)setTimeout(()=>afterLoad(f,n+1),100)}
+async function recon(){
+ let rec=null;try{rec=await ua("GET","users/"+window.UID)}catch(e){return}
+ if(rec&&rec.code){window.UAB=rec.code;afterLoad(()=>{if(ME!==rec.code||!welDone)window.welPick(rec.code)});return}
+ const loc=typeof ME!=="undefined"?ME:null;
+ if(loc){const ok=await bind(loc);if(!ok)afterLoad(()=>{try{localStorage.removeItem("me")}catch(e){}ME=null;welDone=false;try{toast("هذا الاسم مسجّل على جهاز آخر. تواصل مع المشرف لتسجيله على جهازك")}catch(e){}try{remask();showWel()}catch(e){}})}}
+/* اختيار الاسم أول مرة: يُسجَّل على هذا الجهاز ولا يتغير */
+const wp0=welPick;
+welPick=function(c){
+ if(window.UAB&&c!==window.UAB){try{toast("اسمك مسجّل على هذا الجهاز ولا يمكن تغييره")}catch(e){}c=window.UAB}
+ if(window.UAB||window.UAS!=="ok")return wp0.call(this,c);
+ bind(c).then(ok=>{if(ok)wp0(c);else{try{toast("هذا الاسم مسجّل على جهاز آخر. تواصل مع المشرف لتسجيله على جهازك")}catch(e){}}})};
+/* المشرف يغيّر اسم هذا الجهاز (من قفل الاسم) */
+window.uaUnbind=function(){const c=window.UAB,u=window.UID;window.UAB=null;if(!c||!u)return;UNB=(async()=>{try{await ua("DELETE","bind/"+c)}catch(e){}try{await ua("DELETE","users/"+u)}catch(e){}})()};
+/* شاشة المشرف: الأسماء المرتبطة بالأجهزة */
+const nz=s=>String(s||"").replace(/[\u064B-\u065F\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").toLowerCase();
+window.bindAdm=async function(){
+ if(!(window.isAdm&&window.isAdm()))return;cl();scr("ربط الأسماء بالأجهزة",'<div class="cd mu">جارٍ التحميل…</div>');const s=stk[stk.length-1];
+ let u={};try{u=(await ua("GET","users"))||{}}catch(e){s.b='<div class="cd mu">تعذر التحميل: '+E(e.message)+'</div>';drawScr();return}
+ const rows=Object.entries(u).filter(x=>x[1]&&x[1].code).map(x=>({uid:x[0],code:x[1].code,t:x[1].t||0,n:P[x[1].code]?full(x[1].code):x[1].code})).sort((a,b)=>a.n.localeCompare(b.n,"ar")).slice(0,500);
+ s.b='<div class="cd mu" style="line-height:1.9">كل اسم يُسجَّل تلقائياً على أول جهاز يختاره، ولا يقدر صاحبه يغيّره. إذا اختار أحد اسماً غلط أو غيّر جواله، فُكّ ربطه ليختار من جديد.</div><div class="cd"><input class="evi" placeholder="🔍 ابحث بالاسم…" oninput="baQ(this.value)" style="margin:0"><div class="mu" style="margin-top:6px">'+rows.length+' اسم مرتبط</div></div><div class="cd" id="bal">'+(rows.map(r=>'<div class="evrw" data-n="'+E(nz(r.n))+'"><div style="min-width:0"><b>'+E(r.n.split(" بن ")[0])+'</b><small style="display:block">'+E(r.n)+(r.t?" · "+new Date(r.t).toLocaleDateString("ar-u-ca-gregory-nu-latn"):"")+'</small></div><button class="evb" onclick="baDel(\''+r.uid+'\',\''+r.code+'\',this)">فك الربط</button></div>').join("")||'<div class="mu">لا توجد أسماء مرتبطة بعد.</div>')+'</div>';drawScr()};
+window.baQ=v=>{const t=nz(v).split(/\s+/).filter(Boolean);document.querySelectorAll("#bal .evrw").forEach(e=>{const n=e.dataset.n;e.style.display=t.every(w=>n.includes(w))?"":"none"})};
+window.baDel=async(uid,code,btn)=>{if(!confirm("فك ربط هذا الاسم؟ يقدر صاحبه يختار اسمه من جديد على أي جهاز."))return;try{await ua("DELETE","bind/"+code);await ua("DELETE","users/"+uid);const r=btn.closest(".evrw");if(r)r.remove();toast("تم فك الربط",1)}catch(e){toast("تعذر فك الربط: "+e.message)}};
+const m2=menu;menu=function(){m2.apply(this,arguments);try{if(!(window.isAdm&&window.isAdm()))return;const pn=document.querySelector("#sh .pn");if(pn&&!window.SHARE)pn.insertAdjacentHTML("beforeend",'<div class="cd" style="margin-top:14px">'+li("🔗","ربط الأسماء بالأجهزة","bindAdm()","فك ربط اسم اختاره أحد بالغلط")+'</div>')}catch(e){}};
+/* التشغيل */
+const go=()=>init().then(ok=>{window.UAS=ok?"ok":"fail";if(ok)recon()});
+go();
+const retry=()=>{if(window.UAS==="fail")go()};window.addEventListener("online",retry);document.addEventListener("visibilitychange",()=>{if(!document.hidden)retry()});
+})();
+
+</script>
+<style id="ev-css">html.evguest body>*:not(#evg):not(style):not(script){display:none!important}
+#evg{display:none}
+html.evguest #evg{display:block;max-width:560px;margin:0 auto;padding:14px;box-sizing:border-box;min-height:100vh;direction:rtl}
+.evgc{background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:16px;margin-bottom:12px}
+.evgc h1{font-size:24px;line-height:1.5}
+.evgr{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.evgb{border:2px solid var(--ln);background:var(--card);border-radius:14px;padding:13px;font-size:16px;font-weight:700;cursor:pointer;color:inherit}
+.evgb.on{border-color:var(--g);background:var(--gl);color:var(--g)}
+.evgb:disabled,.evgsv:disabled{opacity:.55}
+.evgl{display:block;text-align:center;margin-top:12px;padding:11px;border:1px solid var(--g);border-radius:12px;color:var(--g);font-weight:700;text-decoration:none}
+.evgo{display:flex;align-items:center;gap:10px;padding:9px 2px;font-size:16px}.evgo input{width:20px;height:20px}
+.evgi2{width:100%;box-sizing:border-box;padding:11px;border:1px solid var(--ln);border-radius:10px;background:var(--card);font-size:15px;margin-top:8px}
+.evgsv{width:100%;background:var(--g);color:#fff;border:0;border-radius:14px;padding:15px;font-size:17px;font-weight:800;cursor:pointer}
+.evi{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid var(--ln);border-radius:10px;background:var(--card);font-size:15px;margin-top:6px}
+textarea.evi{resize:vertical;line-height:1.8}
+.evr{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--ln);cursor:pointer}
+.evr input{width:20px;height:20px;flex:0 0 auto}
+.evr .evn{flex:1;min-width:0;display:flex;flex-direction:column}
+.evr small,.evrw small{color:var(--mu);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.evb{border:1px solid var(--ln);background:var(--card);border-radius:8px;padding:5px 8px;font-size:12px;cursor:pointer}
+.evs{width:34px;height:34px;border-radius:10px;border:1px solid var(--g);background:var(--card);color:var(--g);font-size:20px;cursor:pointer}
+.evrw{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--ln)}
+.evwa{background:#25d366;color:#fff;border:0;border-radius:10px;padding:8px 12px;font-weight:700;cursor:pointer}
+.evok{background:var(--g);color:#fff;border:0;border-radius:10px;padding:8px 12px;font-weight:700;cursor:pointer}
+.evx{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:8px 10px;cursor:pointer}
+.evpv{white-space:pre-wrap;line-height:1.9;background:var(--cr);border-radius:12px;padding:12px;margin-top:8px;font-size:14px;color:#1f2937}
+.evg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.evg>div{background:var(--gl);border-radius:12px;padding:10px;text-align:center;font-size:12.5px}.evg b{display:block;font-size:20px}
+</style>
+<script id="ev-js">
+/* ===== المناسبات العائلية: المرحلتان 1 و2 (المناسبات، المدعوون، أفراد الدعوة، واتساب، التذكير) ===== */
+(function(){
+const B=PV_BASE,EV={ev:{},inv:{},ph:{},tpl:{},pk:null,sd:null,sq:null,pend:{},copyFrom:null,ask:null,state:"",err:"",lk:{}};
+const g=id=>document.getElementById(id),adm=()=>!!(window.isAdm&&window.isAdm());
+const mineE=e=>!!e&&(adm()||(!!e.uid&&e.uid===window.UID)),mineId=id=>mineE(EV.ev[id]),canMake=()=>adm()||!!(ME&&P[ME]&&window.UID&&window.FBU);
+const eu=(p,q)=>{const a=[],t=window.FBT||window.FBU;if(t)a.push("auth="+t);if(q)a.push(q);return FB_URL+"/"+B+"/"+p+".json"+(a.length?"?"+a.join("&"):"")};
+async function rq(m,p,b,qs){
+ if(typeof DB==="undefined"||!DB)throw new Error("المناسبات تحتاج اتصالاً بقاعدة البيانات");
+ if(!window.FBT&&!window.FBU)throw new Error(window.UAS==="fail"?"تعذر تسجيل الدخول المجهول. فعّل Anonymous في Firebase Authentication أو تحقق من الاتصال":"جارٍ تسجيل الدخول، أعد المحاولة بعد لحظات");
+ const q=u=>fetch(u,{method:m,headers:b!==undefined?{"Content-Type":"application/json"}:undefined,body:b!==undefined?JSON.stringify(b):undefined});
+ let r;try{r=await q(eu(p,qs));if(r.status===401){let ok=false;try{ok=window.FBT?(window.admRefresh?await window.admRefresh():false):(window.uaRefresh?await window.uaRefresh():false)}catch(e){}if(ok)r=await q(eu(p,qs))}}catch(e){throw new Error("تعذر الاتصال بالإنترنت")}
+ if(!r.ok)throw new Error(r.status===401||r.status===403?"ليس لديك صلاحية على هذه البيانات (تحقق من قواعد Firebase)":"خطأ "+r.status);
+ const t=await r.text();return t?JSON.parse(t):null}
+const nid=()=>"e"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const tok=()=>{const a=new Uint8Array(12);crypto.getRandomValues(a);return[...a].map(x=>x.toString(16).padStart(2,"0")).join("")};
+const D0=()=>new Date().toLocaleDateString("en-CA");
+const fd=(d,o)=>{if(!d)return"";try{return new Date(d+"T12:00:00").toLocaleDateString("ar-u-ca-gregory-nu-latn",o||{weekday:"long",day:"numeric",month:"long",year:"numeric"})}catch(e){return d}};
+const ft=t=>{if(!t)return"";try{return new Date("2000-01-01T"+t).toLocaleTimeString("ar-u-nu-latn",{hour:"numeric",minute:"2-digit"})}catch(e){return t}};
+const fs=ts=>ts?new Date(ts).toLocaleDateString("ar-u-ca-gregory-nu-latn",{day:"numeric",month:"numeric"}):"";
+const N=s=>String(s||"").replace(/[\u064B-\u065F\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").toLowerCase();
+function scn(t,fn,ff){const o={t,b:fn?fn():"",f:ff?ff():"",rf:fn,ff};stk.push(o);drawScr();return o}
+function redo(){stk.forEach(o=>{if(o.rf){o.b=o.rf();if(o.ff)o.f=o.ff()}});drawScr()}
+function ask(msg,lb,fn){EV.ask=fn;sheet('<h2>تأكيد<button class="ic" onclick="cl()">✕</button></h2><div class="cd" style="line-height:1.9">'+E(msg)+'</div><div class="row"><button class="btn o" onclick="cl()">إلغاء</button><button class="btn" style="background:#dc2626" onclick="cl();evAskGo()">'+lb+'</button></div>')}
+/* ---------- القائمة ---------- */
+async function evOpen(){
+ if(typeof DB==="undefined"||!DB){toast("المناسبات تحتاج اتصالاً بقاعدة البيانات، وغير متاحة في وضع التجربة");return}
+ EV.state="load";scn("المناسبات العائلية",listBody,()=>canMake()?'<button class="btn" onclick="evForm()">＋ إنشاء مناسبة جديدة</button>':"");
+ try{EV.ev=(await rq("GET","events",undefined,adm()?"":"orderBy="+encodeURIComponent('"uid"')+"&equalTo="+encodeURIComponent('"'+(window.UID||"-")+'"')))||{};EV.state="ok"}catch(e){EV.state="err";EV.err=e.message}redo()}
+function listBody(){
+ if(EV.state==="load")return'<div class="cd mu">جارٍ التحميل…</div>';
+ if(EV.state==="err")return'<div class="cd mu">'+E(EV.err)+'</div>';
+ const t=D0(),all=Object.entries(EV.ev).map(([id,e])=>({id,...e})).filter(mineE);
+ const up=all.filter(e=>!e.date||e.date>=t).sort((a,b)=>(a.date||"9")>(b.date||"9")?1:-1),past=all.filter(e=>e.date&&e.date<t).sort((a,b)=>a.date<b.date?1:-1);
+ const row=e=>li("🎉",E(e.name||"مناسبة"),"evShow('"+e.id+"')",E(fd(e.date,{day:"numeric",month:"long",year:"numeric"}))+(e.place?" · "+E(e.place):"")+(e.ni?" · "+e.ni+" مدعو":"")+(adm()&&e.byn?" · المنظم: "+E(e.byn):""));
+ let h="";
+ if(!all.length)h='<div class="cd mu" style="text-align:center;padding:26px 12px;line-height:2">لا توجد مناسبات لك بعد.'+(canMake()?"<br>اضغط «إنشاء مناسبة جديدة» للبدء.":"")+'</div>';
+ if(up.length)h+='<div class="mu" style="margin:8px 4px">القادمة ('+up.length+')</div><div class="cd">'+up.map(row).join("")+'</div>';
+ if(past.length)h+='<div class="mu" style="margin:8px 4px">السابقة ('+past.length+')</div><div class="cd">'+past.map(row).join("")+'</div>';
+ return h}
+/* ---------- نموذج المناسبة ---------- */
+function evForm(id,pre){
+ const e=pre||(id&&EV.ev[id])||{};EV.fi={data:null,del:false,copy:(!id&&EV.copyFrom&&e.img)?EV.copyFrom:null};if(id&&e.img&&!EV.imgc[id])rq("GET","evimg/"+id).then(u=>{if(imgOk(u)){EV.imgc[id]=u;const el=g("evimgp");if(el&&EV.fi&&!EV.fi.data&&!EV.fi.del)el.innerHTML='<img src="'+u+'" style="width:100%;border-radius:12px;margin-top:6px">'}}).catch(()=>{});if(id?!mineId(id):!canMake())return toast(id?"هذه المناسبة ليست من تنظيمك":"اختر اسمك في التطبيق أولاً لتنشئ مناسبة");
+ const f=(l,i,v,x)=>'<label style="display:block;margin-top:10px">'+l+'</label><input class="evi" id="'+i+'" value="'+E(v||"")+'" '+(x||"")+'>';
+ scr(id?"تعديل المناسبة":"مناسبة جديدة",'<div class="cd">'+f("اسم المناسبة (زواج، عشاء، اجتماع عائلي…)","evn",e.name)+f("التاريخ","evd",e.date,'type="date"')+f("الوقت","evt",e.time,'type="time"')+f("عنوان / اسم الموقع","evp",e.place)+f("رابط الموقع على خرائط Google","evm",e.map,'type="url" dir="ltr" placeholder="https://maps.app.goo.gl/…"')+'<label style="display:block;margin-top:10px">وصف وتفاصيل إضافية</label><textarea class="evi" id="evx" rows="4">'+E(e.desc||"")+'</textarea>'+imgBlock(id,e)+f("آخر موعد لتأكيد الحضور (اختياري)","evcl",e.cl,'type="date"')+f("آخر موعد لتحديد الموقف من القطية (اختياري)","evqcl",e.qcl,'type="date"')+f("آخر موعد لاختيار الأغراض (اختياري)","evicl",e.icl,'type="date"')+'</div>','<button class="btn" onclick="evSave(\''+(id||"")+'\')">'+(id?"حفظ التعديل":"حفظ ومتابعة لاختيار المدعوين")+'</button>')}
+async function evSave(id){
+ if(id?!mineId(id):!canMake())return toast("لا تملك صلاحية هذه المناسبة");
+ const v=k=>(g(k)?g(k).value:"").trim(),name=v("evn"),date=v("evd");
+ if(!name)return toast("اكتب اسم المناسبة");if(!date)return toast("حدد تاريخ المناسبة");
+ const d={name,date,time:v("evt"),place:v("evp"),map:v("evm"),desc:v("evx"),cl:v("evcl"),qcl:v("evqcl"),icl:v("evicl"),upd:Date.now()},isNew=!id;id=id||nid();
+ if(isNew){d.created=Date.now();d.uid=window.UID||"";d.by=ME||"";d.byn=ME&&P[ME]?P[ME].name:"";const sc=EV.copyFrom&&EV.ev[EV.copyFrom];if(sc){if(sc.q)d.q=sc.q;if(sc.it)d.it=sc.it}}
+ const fi=EV.fi||{};if(fi.data)d.img=1;else if(fi.del)d.img=0;else if(isNew&&fi.copy)d.img=1;
+ try{await rq("PATCH","events/"+id,d);EV.ev[id]={...(EV.ev[id]||{}),...d};if(!isNew)syncSoon(id,"all");
+  if(fi.data){await rq("PUT","evimg/"+id,fi.data);EV.imgc[id]=fi.data}else if(fi.del&&!isNew){try{await rq("DELETE","evimg/"+id)}catch(x){}delete EV.imgc[id]}else if(isNew&&fi.copy){const u=await rq("GET","evimg/"+fi.copy);if(imgOk(u)){await rq("PUT","evimg/"+id,u);EV.imgc[id]=u}}EV.fi=null;
+  if(isNew&&EV.copyFrom){await copyInv(EV.copyFrom,id)}
+  const cp=EV.copyFrom;EV.copyFrom=null;bk();redo();
+  if(isNew&&!cp)evPick(id);else if(isNew)evShow(id)}
+ catch(e){toast("ما قدرت أحفظ: "+e.message)}}
+/* ---------- صفحة المناسبة ---------- */
+async function loadInv(id){EV.inv[id]=(await rq("GET","evinv/"+id))||{};try{EV.lk[id]=(await rq("GET","evlink/"+id))||{}}catch(e){EV.lk[id]={}}}
+async function evShow(id){
+ if(!EV.ev[id]||!mineId(id))return;scn(EV.ev[id].name||"المناسبة",()=>showBody(id));if(EV.ev[id].img&&!EV.imgc[id])rq("GET","evimg/"+id).then(u=>{if(imgOk(u)){EV.imgc[id]=u;redo()}}).catch(()=>{});
+ if(mineId(id)&&!EV.inv[id]){try{await loadInv(id)}catch(e){toast(e.message)}redo()}}
+function stats(id){
+ const iv=EV.inv[id];if(!iv)return null;const k=Object.keys(iv),s={ni:k.length,ppl:0,sent:0,rem:0,op:0,y:0,yp:0,n:0,m:0,no:0,pw:0,pwo:0,pu:0};
+ k.forEach(c=>{const v=iv[c],r=rv(id,c);s.ppl+=v.n||1;if(v.sent)s.sent++;if(v.rem)s.rem++;if(r.op)s.op++;if(r.st==="y"){s.y++;s.yp+=r.cnt||v.n||1}else if(r.st==="n")s.n++;else if(r.st==="m")s.m++;else s.no++;const p=EV.ph[c];if(p===undefined)s.pu++;else if(p)s.pw++;else s.pwo++});return s}
+function showBody(id){
+ const e=EV.ev[id];if(!e)return'<div class="cd mu">المناسبة غير موجودة</div>';
+ const mu=e.map?pvMap(e.map):"";
+ let h='<div class="cd">'+imgHtml(id,e)+'<b style="font-size:19px">'+E(e.name)+'</b><div style="margin-top:8px;line-height:2">📅 '+E(fd(e.date))+(e.time?" · 🕒 "+E(ft(e.time)):"")+'<br>📍 '+E(e.place||"—")+(e.byn?'<br>👤 المنظم: '+E(e.byn):"")+'</div>'+(mu&&mu.u?'<a class="btn o" style="margin-top:8px;display:block;text-align:center;text-decoration:none" href="'+E(mu.u)+'" target="_blank" rel="noopener">فتح الموقع في الخرائط</a>':"")+(e.desc?'<div class="mu" style="margin-top:8px;white-space:pre-wrap">'+E(e.desc)+'</div>':"")+'</div>';
+ if(!mineE(e))return h+'<div class="cd mu">إدارة المناسبة لمنظمها فقط.</div>';
+ const s=stats(id);
+ if(!s)h+='<div class="cd mu">جارٍ تحميل المدعوين…</div>';
+ else h+='<div class="cd"><div class="evg"><div><b>'+s.ni+'</b>مدعو</div><div><b>'+s.ppl+'</b>إجمالي المشمولين</div><div><b>'+s.sent+'</b>أُرسلت لهم</div><div><b>'+(s.ni-s.sent)+'</b>لم تُرسل</div><div><b>'+s.y+'</b>مؤكدون ('+s.yp+' شخص)</div><div><b>'+s.n+'</b>معتذرون</div><div><b>'+s.m+'</b>لم يحددوا</div><div><b>'+s.no+'</b>لم يردوا</div></div>'+
+  '<div class="mu" style="margin-top:10px;line-height:1.9">📞 لديهم أرقام: '+s.pw+' · بدون أرقام: '+s.pwo+' · لم يُفحص: '+s.pu+'</div><button class="btn o" style="margin-top:8px" onclick="evScan(\''+id+'\')">📞 فحص أرقام المدعوين</button></div>';
+ const b=(i,t,f)=>'<button class="btn o" style="margin-top:8px;text-align:right" onclick="'+f+'">'+i+' '+t+'</button>';
+ h+='<div class="cd">'+b("📊","لوحة المتابعة والردود","evDash('"+id+"')")+b("📄","طباعة قائمة المدعوين PDF","evPdf('"+id+"')")+b("👥","اختيار المدعوين","evPick('"+id+"')")+b("📋","قائمة المدعوين وأفراد كل دعوة","evInv('"+id+"')")+b("💬","إرسال الدعوات عبر واتساب","evSend('"+id+"','inv')")+b("🔔","إرسال تذكير","evSend('"+id+"','rem')")+b("💰","القطية","evQat('"+id+"')")+b("🎒","ماذا ستحضر معك؟","evItm('"+id+"')")+b("✏️","تعديل المناسبة","evForm('"+id+"')")+b("📑","نسخ المناسبة وقائمة مدعويها","evCopy('"+id+"')")+'<button class="btn" style="margin-top:8px;background:#dc2626" onclick="evDel(\''+id+'\')">🗑 حذف المناسبة</button></div>';
+ return h}
+async function updCnt(id){const s=stats(id);if(!s)return;EV.ev[id]={...EV.ev[id],ni:s.ni,np:s.ppl};try{await rq("PATCH","events/"+id,{ni:s.ni,np:s.ppl})}catch(e){}}
+function evCopy(id){const e=EV.ev[id];if(!e)return;EV.copyFrom=id;evForm(null,{...e,name:(e.name||"")+" (نسخة)",date:""})}
+async function copyInv(src,dst){const iv=await rq("GET","evinv/"+src)||{},p={};Object.keys(iv).forEach(c=>{const v=iv[c];p[c]={n:v.n||1,who:v.who||[],note:v.note||"",qa:v.qa||0,qx:v.qx||0,ia:v.ia||[],tok:tok(),add:Date.now()}});if(Object.keys(p).length){await rq("PATCH","evinv/"+dst,p);EV.inv[dst]=p;await updCnt(dst);syncSoon(dst,"all")}}
+function evDel(id){const e=EV.ev[id];ask("سيتم حذف المناسبة «"+(e&&e.name||"")+"» وقائمة مدعويها وردودهم نهائياً.","حذف",async()=>{try{await rq("DELETE","evlink/"+id);await rq("DELETE","evinv/"+id);try{await rq("DELETE","evimg/"+id)}catch(x){}await rq("DELETE","events/"+id);delete EV.ev[id];delete EV.inv[id];bk();redo();toast("تم حذف المناسبة",1)}catch(x){toast("تعذر الحذف: "+x.message)}})}
+/* ---------- الأرقام (حسب إعدادات الخصوصية الحالية في التطبيق) ---------- */
+async function phone(c){
+ if(EV.ph[c]!==undefined)return EV.ph[c];
+ let r="";try{const p=P[c];if(p&&ME){const d=pvEff(p,await pvGet(c));if(pvSee(p,ME,d,"p")&&d.phone)r=String(d.phone).trim()}}catch(e){}
+ EV.ph[c]=r;return r}
+function evNum(x){let d=String(x||"").replace(/[^\d+]/g,"");if(d.startsWith("+"))d=d.slice(1);else if(d.startsWith("00"))d=d.slice(2);else if(d.startsWith("0")&&d.length===10)d="966"+d.slice(1);else if(d.length===9&&d[0]==="5")d="966"+d;return d.length>=9?d:""}
+async function evScan(id){
+ if(!ME)toast("اختر نفسك في التطبيق أولاً حتى تظهر لك الأرقام المسموح لك برؤيتها");
+ const ks=Object.keys(EV.inv[id]||{}),q=ks.filter(c=>EV.ph[c]===undefined);let i=0,done=0;
+ const run=async()=>{while(i<q.length){const c=q[i++];await phone(c);done++;if(done%10===0){toast("فحص الأرقام: "+done+" / "+q.length,1)}}};
+ await Promise.all([run(),run(),run(),run(),run()]);redo();toast("تم فحص الأرقام",1)}
+/* ---------- اختيار المدعوين ---------- */
+function evPick(id){
+ const go=()=>{
+  const iv=EV.inv[id]||{},list=Object.values(P).filter(p=>p&&p.name&&!p.dead).sort((a,b)=>a.name.localeCompare(b.name,"ar")||(a.year||0)-(b.year||0));
+  const idx=new Map();list.forEach(p=>idx.set(p.code,N(full(p.code))));
+  EV.pk={id,sel:new Set(Object.keys(iv)),lim:80,q:"",list,idx,t:null,old:iv};
+  const hid=((typeof hideF!=="undefined"&&hideF)||(typeof islT!=="undefined"&&islT))?'<div class="mu" style="margin-bottom:8px">ملاحظة: بعض الأفراد مخفيون حسب «تخصيصات الشجرة»، ألغِ الإخفاء لتظهر أسماؤهم هنا.</div>':"";
+  scr("اختيار المدعوين",hid+'<div class="cd"><input class="evi" id="evq" placeholder="🔍 ابحث بالاسم…" oninput="evPq(this.value)"><div class="row" style="flex-wrap:wrap"><button class="btn o" style="flex:1;padding:9px" onclick="evPsel(\'all\')">تحديد الكل</button><button class="btn o" style="flex:1;padding:9px" onclick="evPsel(\'shown\')">تحديد المعروضين</button><button class="btn o" style="flex:1;padding:9px" onclick="evPsel(\'none\')">إلغاء الكل</button></div><div style="margin-top:10px"><b id="evpc"></b></div><div class="mu" style="margin-top:4px">زر «🌿 فرع» يحدد الشخص وكل ذريته، ويلغيه إذا كانوا محددين.</div></div><div class="cd" id="evpl"></div>','<button class="btn" onclick="evPsave()">حفظ المدعوين ومتابعة ←</button>');
+  evPl()};
+ if(EV.inv[id])go();else loadInv(id).then(go).catch(e=>toast(e.message))}
+function pkF(){const k=EV.pk;if(!k.q)return k.list;const t=N(k.q).split(/\s+/).filter(Boolean);return k.list.filter(p=>{const s=k.idx.get(p.code);return t.every(w=>s.includes(w))})}
+function evPl(){const k=EV.pk;if(!k||!g("evpl"))return;const f=pkF(),sh=f.slice(0,k.lim);
+ g("evpl").innerHTML=(sh.length?sh.map(p=>'<label class="evr"><input type="checkbox" '+(k.sel.has(p.code)?"checked":"")+' onchange="evPt(\''+p.code+'\',this.checked)"><span class="evn"><b>'+E(p.name)+'</b><small>'+E(full(p.code))+'</small></span><button class="evb" onclick="event.preventDefault();evPb(\''+p.code+'\')">🌿 فرع</button></label>').join(""):'<div class="mu" style="padding:10px">لا توجد نتائج.</div>')+(f.length>sh.length?'<button class="btn o" style="margin-top:10px" onclick="evPm()">عرض المزيد ('+(f.length-sh.length)+')</button>':"");evPc()}
+function evPc(){const k=EV.pk;if(k&&g("evpc"))g("evpc").textContent="تم تحديد "+k.sel.size+" من "+k.list.length+" شخص"}
+function evPq(v){const k=EV.pk;clearTimeout(k.t);k.t=setTimeout(()=>{k.q=v;k.lim=80;evPl()},180)}
+function evPm(){EV.pk.lim+=120;evPl()}
+function evPt(c,on){const k=EV.pk;on?k.sel.add(c):k.sel.delete(c);evPc()}
+function evPsel(m){const k=EV.pk;if(m==="none")k.sel.clear();else(m==="all"?k.list:pkF()).forEach(p=>k.sel.add(p.code));evPl()}
+function evPb(c){const k=EV.pk,cs=[c,...descOf(c).map(x=>x.code)].filter(x=>P[x]&&!P[x].dead),all=cs.every(x=>k.sel.has(x));cs.forEach(x=>all?k.sel.delete(x):k.sel.add(x));toast((all?"أُلغي تحديد ":"تم تحديد ")+cs.length+" شخص من الفرع",1);evPl()}
+async function evPsave(){
+ const k=EV.pk,id=k.id,iv=EV.inv[id]||{},add=[...k.sel].filter(c=>!iv[c]),rm=Object.keys(iv).filter(c=>!k.sel.has(c));
+ if(!k.sel.size)return toast("حدد شخصاً واحداً على الأقل");
+ const doit=async()=>{const p={};add.forEach(c=>p[c]={n:1,tok:tok(),add:Date.now()});rm.forEach(c=>p[c]=null);
+  try{if(Object.keys(p).length)await rq("PATCH","evinv/"+id,p);const n={...iv};add.forEach(c=>n[c]=p[c]);rm.forEach(c=>delete n[c]);EV.inv[id]=n;if(rm.length){const u={};rm.forEach(c=>{if(iv[c].tok)u[iv[c].tok]=null});await rq("PATCH","evlink/"+id,u)}await updCnt(id);syncSoon(id,add);bk();redo();toast("تم حفظ المدعوين ("+k.sel.size+")",1);evInv(id)}catch(e){toast("ما قدرت أحفظ: "+e.message)}};
+ const resp=rm.filter(c=>iv[c].sent||iv[c].st);
+ if(resp.length)ask("بين الأشخاص الذين ستُلغي دعوتهم "+resp.length+" أُرسلت لهم دعوة أو سُجّل ردّهم، وسيُحذف سجلّهم. هل تتابع؟","متابعة",doit);else doit()}
+/* ---------- قائمة المدعوين وأفراد الدعوة ---------- */
+const fam=c=>{const p=P[c];if(!p)return[];const sp=(p.spouses||[]).filter(s=>P[s]&&!P[s].dead&&!(p.div||[]).includes(s)),ks=allKids(c).filter(k=>!k.dead).map(k=>k.code);return[...new Set([...sp,...ks])]};
+function evInv(id){EV.iq={id,q:"",lim:40};const o=scn("المدعوون وأفراد الدعوة",()=>invBody(id),()=>'<button class="btn" onclick="evSend(\''+id+'\',\'inv\')">💬 المتابعة لإرسال الدعوات ←</button>')}
+function stTxt(v){return v.st==="y"?"✅ يحضر":v.st==="n"?"❌ معتذر":v.st==="m"?"⏳ لم يحدد":"لم يرد"}
+function invRow(id,c){const v=EV.inv[id][c],p=P[c];if(!p)return"";const r=rv(id,c),who=(v.who||[]).map(x=>P[x]?P[x].name:"").filter(Boolean),ph=EV.ph[c];
+ return'<div class="cd" id="evc_'+c+'"><b>'+E(p.name)+'</b> <small class="mu">'+E(full(c))+'</small>'+(v.sent?' <span class="mu">· ✔ أُرسلت '+fs(v.sent)+'</span>':"")+(ph===""?' <span class="mu">· ⚠️ بدون رقم</span>':"")+(r.op?' <span class="mu">· 👁 فتح الرابط</span>':"")+
+ '<div class="row" style="align-items:center"><span class="mu" style="flex:1">أفراد الدعوة</span><button class="evs" onclick="evN(\''+c+'\',-1)">−</button><b style="min-width:26px;text-align:center">'+(v.n||1)+'</b><button class="evs" onclick="evN(\''+c+'\',1)">＋</button></div>'+
+ (who.length?'<div class="mu" style="margin-top:6px">يشمل: '+E(who.join("، "))+'</div>':"")+
+ '<div class="row"><button class="btn o" style="flex:1;padding:8px" onclick="evFm(\''+c+'\')">👨‍👩‍👧 تضمين الزوجة والأبناء</button></div>'+'<div class="row"><button class="btn o" style="flex:1;padding:8px" onclick="evFem(\''+c+'\')">👩 الإناث فقط</button><button class="btn o" style="flex:1;padding:8px" onclick="evKan(\''+c+'\')">👰 + الكنات</button></div>'+
+ '<div class="row"><select class="evi" style="margin:0" onchange="evSt(\''+c+'\',this.value)"><option value="">الحالة: لم يرد</option><option value="y"'+(r.st==="y"?" selected":"")+'>يحضر</option><option value="m"'+(r.st==="m"?" selected":"")+'>لم يحدد</option><option value="n"'+(r.st==="n"?" selected":"")+'>معتذر</option></select></div>'+(r.st==="y"?'<div class="mu">سيحضر '+(r.cnt||v.n||1)+' من '+(v.n||1)+'</div>':"")+
+ '<div class="row"><button class="btn o" style="flex:1;padding:8px" onclick="evCl(\''+c+'\')">🔗 نسخ رابط الدعوة</button><button class="btn o" style="flex:1;padding:8px" onclick="evLg(\''+c+'\')">📜 السجل</button></div>'+
+ '<input class="evi" placeholder="ملاحظة خاصة بالمنظم (لا تظهر للمدعو)" value="'+E(v.note||"")+'" onchange="evNt(\''+c+'\',this.value)"></div>'}
+function invBody(id){
+ const iv=EV.inv[id];if(!iv)return'<div class="cd mu">جارٍ التحميل…</div>';const q=EV.iq,s=stats(id);
+ let ks=Object.keys(iv).filter(c=>P[c]).sort((a,b)=>P[a].name.localeCompare(P[b].name,"ar"));
+ if(q.q){const t=N(q.q).split(/\s+/).filter(Boolean);ks=ks.filter(c=>{const x=N(full(c));return t.every(w=>x.includes(w))})}
+ const sh=ks.slice(0,q.lim);
+ return'<div class="cd"><b>'+s.ni+' مدعو · '+s.ppl+' شخص مشمول بالدعوات</b><input class="evi" placeholder="🔍 ابحث في المدعوين…" value="'+E(q.q)+'" oninput="evIq(this.value)"><div class="row"><button class="btn o" style="flex:1;padding:9px" onclick="evFmAll(\''+id+'\')">👨‍👩‍👧 تضمين أسرة الجميع</button><button class="btn o" style="flex:1;padding:9px" onclick="evPick(\''+id+'\')">👥 تعديل المدعوين</button></div><div class="row"><button class="btn o" style="flex:1;padding:9px" onclick="evFemAll(\''+id+'\')">👩 إناث الجميع</button><button class="btn o" style="flex:1;padding:9px" onclick="evKanAll(\''+id+'\')">👰 + كنات الجميع</button></div></div><div id="evil">'+(sh.map(c=>invRow(id,c)).join("")||'<div class="cd mu">لا توجد نتائج.</div>')+(ks.length>sh.length?'<button class="btn o" onclick="evIm()">عرض المزيد ('+(ks.length-sh.length)+')</button>':"")+'</div>'}
+let iqT=null;
+function evIq(v){clearTimeout(iqT);iqT=setTimeout(()=>{EV.iq.q=v;EV.iq.lim=40;const s=stk[stk.length-1];if(!s||!s.rf)return;const el=g("evil");const h=invBody(EV.iq.id),d=document.createElement("div");d.innerHTML=h;const n=d.querySelector("#evil");if(el&&n)el.innerHTML=n.innerHTML},200)}
+function evIm(){EV.iq.lim+=60;const el=g("evil"),d=document.createElement("div");d.innerHTML=invBody(EV.iq.id);const n=d.querySelector("#evil");if(el&&n)el.innerHTML=n.innerHTML}
+const sv={};function save(id,c,f){Object.assign(EV.inv[id][c],f);sv[id+"|"+c]={...(sv[id+"|"+c]||{}),...f};clearTimeout(save.t);save.t=setTimeout(async()=>{const b={...sv};Object.keys(sv).forEach(k=>delete sv[k]);try{await Promise.all(Object.keys(b).map(k=>{const[i,cc]=k.split("|");return rq("PATCH","evinv/"+i+"/"+cc,b[k])}));updCnt(id);syncSoon(id,Object.keys(b).map(k=>k.split("|")[1]))}catch(e){toast("ما قدرت أحفظ: "+e.message)}},500)}
+function rowRe(c){const id=EV.iq.id,el=g("evc_"+c);if(el)el.outerHTML=invRow(id,c)}
+function evN(c,d){const id=EV.iq.id,v=EV.inv[id][c];save(id,c,{n:Math.max(1,(v.n||1)+d)});rowRe(c)}
+function evFm(c){const id=EV.iq.id,w=fam(c);save(id,c,{who:w,n:1+w.length,xs:0});rowRe(c);toast(w.length?"أُضيف "+w.length+" من أسرته":"لا توجد زوجة أو أبناء مسجلون في الشجرة",w.length?1:0)}
+function evFmAll(id){const ks=Object.keys(EV.inv[id]);let n=0;ks.forEach(c=>{const w=fam(c);if(w.length){save(id,c,{who:w,n:1+w.length,xs:0});n++}});const s=stk[stk.length-1];if(s&&s.rf){s.b=s.rf();drawScr()}toast("تم تضمين أسرة "+n+" مدعو",1)}
+function evSt(c,v){const id=EV.iq.id,x=EV.inv[id][c],r=rv(id,c);rset(id,c,{st:v,cnt:v==="y"?(r.cnt||x.n||1):0,ts:Date.now()});rowRe(c)}
+function evNt(c,v){save(EV.iq.id,c,{note:v.trim()})}
+/* ---------- قوالب الرسائل ---------- */
+const T0={
+ inv:"السلام عليكم ورحمة الله وبركاته\n\nيسرنا دعوتكم لحضور مناسبة *{اسم المناسبة}*.\n\n📅 التاريخ: {تاريخ المناسبة}\n🕒 الوقت: {وقت المناسبة}\n📍 الموقع: {موقع المناسبة}\n{رابط الموقع}\n\nالدعوة موجهة إلى:\n{المشمولون}\n\nعدد الأشخاص المشمولين بالدعوة: {عدد الأشخاص}\n\nللاطلاع على التفاصيل وتأكيد حضوركم:\n{رابط الدعوة}\n\nحضوركم يسعدنا ويشرفنا، ونتطلع للقائكم.\n\nمع خالص المحبة والتقدير.\n{اسم المنظم}",
+ inv2:"السلام عليكم ورحمة الله وبركاته\n\nحياك الله {اسم المدعو}، ندعوك ومن معك ({عدد الأشخاص}) لحضور *{اسم المناسبة}*\n📅 {تاريخ المناسبة} · 🕒 {وقت المناسبة}\n📍 {موقع المناسبة}\n{رابط الموقع}\n\nننتظركم بكل محبة.\n\nتأكيد الحضور:\n{رابط الدعوة}\n\n{اسم المنظم}",
+ rem:"السلام عليكم ورحمة الله وبركاته\n\nنود تذكيركم بموعد مناسبة *{اسم المناسبة}*.\n\n📅 التاريخ: {التاريخ}\n🕒 الوقت: {الوقت}\n📍 الموقع: {الموقع}\n{رابط الموقع}\n\nنسعد بحضوركم وننتظركم بكل محبة.\n\nلتأكيد أو تعديل ردّكم:\n{رابط الدعوة}\n\n{اسم المنظم}"};
+function evMsg(t,e,c,v){
+ const p=P[c]||{},mu=e.map?pvMap(e.map):"",V={"اسم المناسبة":e.name||"","تاريخ المناسبة":fd(e.date),"وقت المناسبة":ft(e.time),"موقع المناسبة":e.place||"","رابط الموقع":mu&&mu.u||"","اسم المدعو":p.name||"","عدد الأشخاص":String(v&&v.n||1),"التاريخ":fd(e.date),"الوقت":ft(e.time),"الموقع":e.place||"","رابط الدعوة":(v&&v.tok&&EV.sd?lnk(EV.sd.id,v.tok):""),"اسم المنظم":e.byn||"","المشمولون":(v&&v.xs?"نساء أسرة "+(p.name||"")+(v.who&&v.who.length?": "+v.who.map(x=>P[x]?P[x].name:"").filter(Boolean).join("، "):""):(p.name||"")+" ومن معه")};
+ return String(t).split("\n").map(l=>{const r=l.replace(/\{([^}]+)\}/g,(m,k)=>k in V?V[k]:m);return/^\s*\{[^}]+\}\s*$/.test(l)&&!r.trim()?null:r}).filter(l=>l!==null).join("\n").replace(/\n{3,}/g,"\n\n").trim()}
+/* ---------- إرسال الدعوات والتذكيرات ---------- */
+async function evSend(id,kind){
+ if(!EV.inv[id]){try{await loadInv(id)}catch(e){return toast(e.message)}}
+ syncSoon(id,"all"); try{EV.tpl=(await rq("GET","evtpl/"+(window.UID||"-")))||{}}catch(e){EV.tpl={}}
+ EV.sd={id,kind,filter:kind==="inv"?"unsent":"noresp",txt:T0[kind==="inv"?"inv":"rem"],tsel:kind==="inv"?"inv":"rem"};
+ const opts=kind==="inv"?'<option value="unsent">الذين لم تُرسل لهم</option><option value="all">الكل</option><option value="sent">الذين أُرسلت لهم</option>':'<option value="noresp">الذين لم يردوا</option><option value="yes">الذين أكدوا الحضور</option><option value="all">الكل</option>';
+ scr(kind==="inv"?"إرسال الدعوات":"إرسال تذكير",
+ (location.protocol==='file:'?'<div class="cd mu" style="line-height:1.9">⚠️ أنت تفتح الموقع كملف على جهازك، فروابط الدعوات الناتجة لن تعمل عند غيرك. افتح الموقع من رابطه المنشور قبل الإرسال.</div>':'')+'<div class="cd"><label>القالب</label><select class="evi" id="evts" onchange="evTp(this.value)"></select><label style="display:block;margin-top:10px">نص الرسالة (يمكنك تعديله أو كتابة رسالة خاصة)</label><textarea class="evi" id="evtx" rows="12" dir="rtl" oninput="evTx(this.value)"></textarea><div class="mu" style="margin-top:6px;line-height:1.8">المتغيرات: {اسم المدعو} {المشمولون} {عدد الأشخاص} {اسم المنظم} {اسم المناسبة} {تاريخ المناسبة} {وقت المناسبة} {موقع المناسبة} {رابط الموقع}</div><div class="row"><input class="evi" style="margin:0" id="evtn" placeholder="اسم القالب لحفظه"><button class="btn o" style="flex:0 0 auto;width:auto;padding:0 14px" onclick="evTs()">💾 حفظ</button></div></div>'+
+ '<div class="cd"><b>معاينة الرسالة</b><div class="evpv" id="evpv"></div></div>'+
+ '<div class="cd"><label>المستلمون</label><select class="evi" id="evfl" onchange="evFl(this.value)">'+opts+'</select><div class="mu" id="evsc" style="margin:8px 0"></div><button class="btn" onclick="evSeq()">▶ إرسال متتابع (واحد بعد الآخر)</button><div id="evrc" style="margin-top:6px"></div></div>',
+ '<div class="mu" style="text-align:center;font-size:12px">واتساب يفتح برسالة جاهزة وأنت تضغط «إرسال»، ولا تُسجَّل الدعوة «مرسلة» إلا بعد تأكيدك.</div>');
+ tplSel();g("evtx").value=EV.sd.txt;g("evfl").value=EV.sd.filter;evDraw()}
+function tplSel(){const S=EV.sd,t=EV.tpl,b=S.kind==="inv"?'<option value="inv">دعوة رسمية</option><option value="inv2">دعوة مختصرة</option><option value="rem">تذكير جاهز</option>':'<option value="rem">تذكير جاهز</option><option value="inv">دعوة رسمية</option><option value="inv2">دعوة مختصرة</option>';
+ g("evts").innerHTML=b+Object.keys(t).map(k=>'<option value="u:'+k+'">'+E(t[k].name||"قالب")+' (محفوظ)</option>').join("")}
+function evTp(v){const S=EV.sd;S.txt=v.startsWith("u:")?(EV.tpl[v.slice(2)]||{}).text||"":T0[v]||"";g("evtx").value=S.txt;evDraw()}
+function evTx(v){EV.sd.txt=v;evPv()}
+async function evTs(){const n=(g("evtn").value||"").trim(),t=EV.sd.txt.trim();if(!n)return toast("اكتب اسماً للقالب");if(!t)return toast("نص الرسالة فارغ");const k="t"+Date.now().toString(36);try{await rq("PATCH","evtpl/"+(window.UID||"-"),{[k]:{name:n,text:t,t:Date.now()}});EV.tpl[k]={name:n,text:t};tplSel();g("evts").value="u:"+k;g("evtn").value="";toast("تم حفظ القالب",1)}catch(e){toast("ما قدرت أحفظ: "+e.message)}}
+function recips(){const S=EV.sd,iv=EV.inv[S.id]||{};return Object.keys(iv).filter(c=>P[c]).sort((a,b)=>P[a].name.localeCompare(P[b].name,"ar")).filter(c=>{const v=iv[c],k=S.kind==="inv"?"sent":"rem";if(S.filter==="all")return true;if(S.filter==="unsent")return!v.sent;if(S.filter==="sent")return!!v.sent;const rr=rv(S.id,c);if(S.filter==="noresp")return!rr.st||rr.st==="m";if(S.filter==="yes")return rr.st==="y";return true})}
+function evFl(v){EV.sd.filter=v;evDraw()}
+function evPv(){const S=EV.sd,r=recips(),c=r[0],e=EV.ev[S.id];if(!g("evpv"))return;g("evpv").textContent=evMsg(S.txt,e,c||"",c?EV.inv[S.id][c]:{n:1})||"—";if(!c){g("evpv").textContent=evMsg(S.txt,e,"",{n:1}).replace(/\s*$/,"")}}
+function evDraw(){evPv();const S=EV.sd,r=recips(),iv=EV.inv[S.id],k=S.kind==="inv"?"sent":"rem";
+ g("evsc").textContent=r.length+" مستلم"+(r.length?"":" (لا يوجد من يطابق هذا الخيار)");
+ g("evrc").innerHTML=r.map(c=>{const v=iv[c],pd=EV.pend[S.id+"|"+c],ph=EV.ph[c];return'<div class="evrw"><div style="min-width:0"><b>'+E(P[c].name)+'</b><small style="display:block">'+(v.n||1)+' أشخاص · '+(v[k]?"✔ "+(S.kind==="inv"?"أُرسلت ":"ذُكّر ")+fs(v[k]):"لم ترسل")+(ph===""?" · ⚠️ بدون رقم":"")+'</small></div><div class="row" style="margin:0;flex:0 0 auto">'+(pd?'<button class="evok" onclick="evMk(\''+c+'\',1)">✓ تم</button><button class="evx" onclick="evMk(\''+c+'\',0)">✗</button>':'<button class="evwa" onclick="evWa(\''+c+'\')">💬 واتساب</button>')+'</div></div>'}).join("")}
+function noNum(c,bad){sheet('<h2>لا يوجد رقم جوال<button class="ic" onclick="cl()">✕</button></h2><div class="cd" style="line-height:2">'+(bad?"الرقم المسجل لهذا الشخص غير صالح لواتساب. ":"")+'لا يوجد رقم جوال مسجل لهذا الشخص في شجرة العائلة. يرجى إضافة رقم الجوال أولاً حتى تتمكن من إرسال الدعوة عبر WhatsApp.</div><div class="mu" style="margin-bottom:10px">قد يكون الرقم مسجلاً لكنه مخفي عنك حسب إعدادات خصوصية صاحبه.</div><button class="btn" onclick="cl();detail(\''+c+'\')">فتح ملف الشخص وإضافة رقم جواله</button><label style="display:block;margin-top:14px">أو أدخل رقماً لهذه الرسالة فقط (لا يُحفظ في أي مكان)</label><input class="evi" id="evtmp" type="tel" dir="ltr" placeholder="05xxxxxxxx"><button class="btn o" style="margin-top:8px" onclick="evTmp(\''+c+'\')">فتح واتساب بهذا الرقم</button>')}
+function evTmp(c){const n=evNum((g("evtmp")||{}).value);if(!n)return toast("الرقم غير صالح");cl();openWa(c,n)}
+function openWa(c,num,w){const S=EV.sd,e=EV.ev[S.id],v=EV.inv[S.id][c],u="https://wa.me/"+num+"?text="+encodeURIComponent(evMsg(S.txt,e,c,v));
+ if(w&&!w.closed)w.location=u;else window.open(u,"_blank");EV.pend[S.id+"|"+c]=1;if(EV.sq)sqDraw();else if(g("evrc"))evDraw()}
+async function evWa(c){
+ const S=EV.sd,num0=EV.ph[c];let w=null;
+ if(num0===undefined){try{w=window.open("","_blank")}catch(e){}}
+ const ph=num0!==undefined?num0:await phone(c);
+ if(!ph){if(w)w.close();noNum(c);return evDraw()}
+ const n=evNum(ph);if(!n){if(w)w.close();return noNum(c,1)}
+ openWa(c,n,w)}
+async function evMk(c,ok){const S=EV.sd,k=S.kind==="inv"?"sent":"rem";delete EV.pend[S.id+"|"+c];
+ if(ok){const ts=Date.now();try{await rq("PATCH","evinv/"+S.id+"/"+c,{[k]:ts});EV.inv[S.id][c][k]=ts;updCnt(S.id)}catch(e){toast("ما قدرت أسجّل: "+e.message)}}
+ if(EV.sq)sqDraw();else if(g("evrc"))evDraw()}
+/* ---------- إرسال متتابع ---------- */
+function evSeq(){const S=EV.sd,r=recips();if(!r.length)return toast("لا يوجد مستلمون");EV.sq={list:r,i:0};scn("إرسال متتابع",sqBody,sqFoot);prefetch()}
+function prefetch(){const q=EV.sq;[q.i,q.i+1].forEach(i=>{const c=q.list[i];if(c&&EV.ph[c]===undefined)phone(c).then(()=>{if(EV.sq===q)sqDraw()})})}
+function sqBody(){const q=EV.sq,S=EV.sd;if(!q)return"";if(q.i>=q.list.length)return'<div class="cd" style="text-align:center;padding:30px 12px"><div style="font-size:42px">✅</div><b>انتهت القائمة</b></div>';
+ const c=q.list[q.i],v=EV.inv[S.id][c],e=EV.ev[S.id],ph=EV.ph[c],pd=EV.pend[S.id+"|"+c];
+ return'<div class="cd"><div class="mu">'+(q.i+1)+' من '+q.list.length+'</div><b style="font-size:19px">'+E(P[c].name)+'</b><div class="mu">'+(v.n||1)+' أشخاص'+(ph===""?" · ⚠️ لا يوجد رقم":"")+'</div><div class="evpv">'+E(evMsg(S.txt,e,c,v))+'</div></div>'+(pd?'<div class="cd mu" style="text-align:center">بعد ما ترسل في واتساب ارجع هنا واضغط «تم الإرسال».</div>':"")}
+function sqFoot(){const q=EV.sq;if(!q||q.i>=q.list.length)return'<button class="btn" onclick="evSqEnd()">إنهاء</button>';const c=q.list[q.i],pd=EV.pend[EV.sd.id+"|"+c];
+ return pd?'<div class="row" style="margin:0"><button class="btn" style="flex:2" onclick="evSqOk()">✓ تم الإرسال، التالي</button><button class="btn o" style="flex:1" onclick="evSqSkip()">لم أرسل</button></div>':'<div class="row" style="margin:0"><button class="btn" style="flex:2;background:#25d366" onclick="evWa(\''+c+'\')">💬 فتح واتساب</button><button class="btn o" style="flex:1" onclick="evSqSkip()">تخطي</button></div>'}
+function sqDraw(){const s=stk[stk.length-1];if(!s||!EV.sq)return;s.b=sqBody();s.f=sqFoot();drawScr()}
+async function evSqOk(){const q=EV.sq,c=q.list[q.i];await evMk(c,1);q.i++;sqDraw();prefetch()}
+function evSqSkip(){const q=EV.sq,c=q.list[q.i];delete EV.pend[EV.sd.id+"|"+c];q.i++;sqDraw();prefetch()}
+function evSqEnd(){EV.sq=null;bk();if(g("evrc"))evDraw()}
+/* ---------- المرحلة 3 و4: الروابط الخاصة، الردود، القطية، الأغراض، لوحة المتابعة ---------- */
+const rv=(id,c)=>{const v=(EV.inv[id]||{})[c]||{},d=(EV.lk[id]||{})[v.tok],r=d&&d.r||{};return{st:r.st!==undefined?r.st:(v.st||""),cnt:r.cnt!==undefined?+r.cnt:(+v.cnt||0),qc:r.qc||"",qs:r.qs||"",qp:+r.qp||0,it:Array.isArray(r.it)?r.it:(r.it?Object.values(r.it):[]),itx:r.itx||"",op:r.op||0,ts:r.ts||0}};
+const rqq={};
+function rset(id,c,f){const v=EV.inv[id]&&EV.inv[id][c];if(!v||!v.tok)return;const L=EV.lk[id]=EV.lk[id]||{},d=L[v.tok]=L[v.tok]||{};d.r={...(d.r||{}),...f};const k=id+"|"+v.tok;rqq[k]={...(rqq[k]||{}),...f};clearTimeout(rset.t);
+ rset.t=setTimeout(async()=>{const b={...rqq};Object.keys(rqq).forEach(x=>delete rqq[x]);try{await Promise.all(Object.keys(b).map(x=>{const[i,t]=x.split("|");return rq("PATCH","evlink/"+i+"/"+t+"/r",b[x])}))}catch(e){toast("ما قدرت أحفظ: "+e.message)}},500)}
+const lnk=(id,t)=>location.href.split("#")[0]+"#v="+id+"."+t;
+function evCl(c){const id=EV.iq.id,u=lnk(id,EV.inv[id][c].tok),ok=()=>toast("تم نسخ رابط الدعوة",1),fb=()=>sheet('<h2>رابط الدعوة<button class="ic" onclick="cl()">✕</button></h2><div class="cd"><input class="evi" dir="ltr" readonly value="'+E(u)+'" onfocus="this.select()"></div><div class="mu">انسخ الرابط يدوياً وأرسله للمدعو.</div>');try{navigator.clipboard.writeText(u).then(ok,fb)}catch(e){fb()}}
+/* مزامنة النسخة العامة من الدعوة (لا تحتوي أرقاماً ولا ملاحظات المنظم ولا أسماء بقية المدعوين) */
+function pubDoc(id,c){const e=EV.ev[id],v=EV.inv[id][c],p=P[c],q=e.q||{},it=e.it||{};
+ return{eid:id,code:c,name:p?p.name:"",n:v.n||1,xs:v.xs?1:0,who:(v.who||[]).map(x=>P[x]?P[x].name:"").filter(Boolean),ev:{name:e.name||"",date:e.date||"",time:e.time||"",place:e.place||"",map:e.map||"",desc:e.desc||"",cl:e.cl||"",qcl:e.qcl||"",icl:e.icl||"",org:e.byn||"",img:e.img?1:0},
+  q:q.on?{amt:v.qx?0:(+v.qa||0),ex:v.qx?1:0,req:q.req?1:0}:null,it:(it.on?{mode:it.mode||"list",list:it.list||[],asg:v.ia||[]}:null),u:Date.now()}}
+const SY={};
+function syncSoon(id,codes){const s=SY[id]=SY[id]||{t:null,all:false,set:new Set()};if(codes==="all")s.all=true;else(codes||[]).forEach(c=>s.set.add(c));clearTimeout(s.t);s.t=setTimeout(()=>doSync(id),1500)}
+async function doSync(id){const s=SY[id];if(!s)return;const all=s.all,set=s.set;SY[id]=null;
+ try{if(!EV.inv[id])await loadInv(id);const iv=EV.inv[id],cs=(all?Object.keys(iv):[...set]).filter(c=>iv[c]&&iv[c].tok&&P[c]);
+  for(let i=0;i<cs.length;i+=80){const u={};cs.slice(i,i+80).forEach(c=>{const d=pubDoc(id,c),t=iv[c].tok;for(const k in d)u[t+"/"+k]=d[k]});await rq("PATCH","evlink/"+id,u)}}
+ catch(e){toast("تعذر تحديث روابط الدعوات: "+e.message)}}
+async function evRefresh(id){try{EV.lk[id]=(await rq("GET","evlink/"+id))||{}}catch(e){toast(e.message)}}
+const fdt=ts=>ts?new Date(ts).toLocaleString("ar-u-ca-gregory-nu-latn",{day:"numeric",month:"numeric",hour:"numeric",minute:"2-digit"}):"";
+const money=x=>(Math.round((+x||0)*100)/100).toLocaleString("ar-u-nu-latn")+" ريال";
+function qtot(id){const iv=EV.inv[id]||{};let req=0,com=0,paid=0,und=[],yes=0,no=0;Object.keys(iv).forEach(c=>{const v=iv[c];if(v.qx||!P[c])return;const a=+v.qa||0,r=rv(id,c);req+=a;if(r.qc==="y"){com+=a;yes++}else if(r.qc==="n")no++;else und.push(c);
+ paid+=r.qs==="paid"?(r.qp>0?r.qp:a):r.qs==="part"?r.qp:0});return{req,com,paid,rem:Math.max(0,req-paid),und,yes,no}}
+/* ---------- سجل التواصل لكل شخص ---------- */
+function evLg(c){const id=EV.iq.id,v=EV.inv[id][c],r=rv(id,c),e=EV.ev[id],q=e.q||{},st={y:"✅ أكد الحضور",n:"❌ اعتذر",m:"⏳ لم يحدد","":"لم يرد"};
+ const qs={none:"لم يتم الدفع",part:"دُفع جزئياً",paid:"تم الدفع"},qc={y:"ملتزم",n:"معتذر عن المساهمة",m:"لم يحدد"};
+ const row=(k,x)=>'<div class="li" style="cursor:default;align-items:flex-start"><b style="flex:0 0 38%">'+k+'</b><span style="flex:1;font-size:13px">'+x+'</span></div>';
+ sheet('<h2>'+E(P[c].name)+'<button class="ic" onclick="cl()">✕</button></h2><div class="cd">'+row("الدعوة",v.sent?"أُرسلت "+fdt(v.sent):"لم تُرسل")+row("التذكير",v.rem?"أُرسل "+fdt(v.rem):"لم يُرسل")+row("فتح الرابط",r.op?"فتحه "+fdt(r.op)+" (تقريبي)":"لم يُسجَّل فتحه")+row("الحضور",(st[r.st||""]||"لم يرد")+(r.st==="y"?" ("+(r.cnt||v.n||1)+" من "+(v.n||1)+")":""))+
+ (q.on&&!v.qx?row("القطية",(qc[r.qc]||"لم يحدد")+" · المبلغ "+money(v.qa)+" · "+(qs[r.qs||"none"]||"لم يتم الدفع")+(r.qs==="part"?" ("+money(r.qp)+")":"")):q.on?row("القطية","معفى"):"")+
+ (e.it&&e.it.on?row("سيحضر",E([...(v.ia||[]),...r.it,...(r.itx?[r.itx]:[])].join("، ")||"—")):"")+(v.note?row("ملاحظتك",E(v.note)):"")+'</div>')}
+/* ---------- لوحة المتابعة ---------- */
+async function evDash(id){scn("لوحة المتابعة",()=>dashBody(id));try{if(!EV.inv[id])await loadInv(id);else await evRefresh(id)}catch(e){toast(e.message)}redo()}
+function dashBody(id){
+ const e=EV.ev[id],iv=EV.inv[id];if(!e)return"";if(!iv)return'<div class="cd mu">جارٍ التحميل…</div>';
+ const s=stats(id),q=e.q||{},it=e.it||{},g4=a=>'<div class="evg">'+a.map(x=>'<div><b>'+x[0]+'</b>'+x[1]+'</div>').join("")+'</div>',T=qtot(id),H=t=>'<div class="mu" style="margin:12px 4px 4px">'+t+'</div>';
+ let h='<div class="cd"><button class="btn o" onclick="evDashR(\''+id+'\')">🔄 تحديث الردود</button></div>';
+ h+=H("الدعوات")+'<div class="cd">'+g4([[s.ni,"إجمالي المدعوين"],[s.sent,"الدعوات المرسلة"],[s.ni-s.sent,"لم تُرسل"],[s.op,"فتحوا الرابط"],[s.pwo,"بدون رقم جوال"],[s.pu,"لم يُفحص رقمهم"]])+'</div>';
+ h+=H("الحضور")+'<div class="cd">'+g4([[s.y,"أكدوا الحضور"],[s.yp,"إجمالي الأشخاص المؤكدين"],[s.n,"المعتذرون"],[s.m,"لم يحددوا"],[s.no,"لم يردوا"],[s.ppl,"إجمالي المشمولين بالدعوات"]])+'<div class="mu" style="margin-top:10px;line-height:1.9">🪑 تقدير المقاعد والوجبات: <b>'+s.yp+'</b> حسب المؤكدين، وحتى <b>'+s.ppl+'</b> إذا حضر جميع المشمولين.</div></div>';
+ if(q.on){h+=H("القطية")+'<div class="cd">'+g4([[money(T.req),"المطلوبة"],[money(T.com),"الملتزم بها"],[money(T.paid),"المدفوعة"],[money(T.rem),"المتبقية"]])+'<div class="mu" style="margin:10px 0">ملتزمون: '+T.yes+' · معتذرون: '+T.no+' · لم يحددوا: '+T.und.length+'</div>'+(T.und.length?'<b>لم يحددوا موقفهم من القطية:</b><div class="mu" style="line-height:2">'+E(T.und.slice(0,40).map(c=>P[c].name).join("، "))+(T.und.length>40?" …":"")+'</div>':"")+'<button class="btn o" style="margin-top:8px" onclick="evQat(\''+id+'\')">💰 إدارة القطية والدفع</button></div>'}
+ if(it.on){h+=H("ماذا سيحضر المدعوون")+'<div class="cd">'+itemBoard(id)+'<button class="btn o" style="margin-top:8px" onclick="evItm(\''+id+'\')">🎒 إعدادات الأغراض</button></div>'}
+ return h}
+async function evDashR(id){await evRefresh(id);redo();toast("تم تحديث الردود",1)}
+function itemBoard(id){const e=EV.ev[id],it=e.it||{},iv=EV.inv[id],by={},free=[];
+ Object.keys(iv).forEach(c=>{if(!P[c])return;const r=rv(id,c);new Set([...(iv[c].ia||[]),...r.it]).forEach(n=>{(by[n]=by[n]||[]).push(P[c].name)});if(r.itx)free.push([P[c].name,r.itx])});
+ const rw=(a,b,col)=>'<div class="li" style="cursor:default;align-items:flex-start"><b>'+a+'</b><span style="font-size:13px;text-align:left;color:'+(col||"inherit")+'">'+b+'</span></div>';
+ let h="";if(it.mode!=="open")(it.list||[]).forEach(n=>{const w=by[n]||[];h+=rw(E(n),w.length?E(w.join("، "))+(w.length>1?" ⚠️ تكرر "+w.length+" مرات":""):"لم يتكفل به أحد",w.length>1?"#dc2626":w.length?"":"#b45309")});
+ free.forEach(f=>h+=rw(E(f[0]),E(f[1])));return h||'<div class="mu">لم يختر أحد شيئاً بعد.</div>'}
+/* ---------- القطية ---------- */
+function evQat(id){const go=()=>{EV.qi={id,q:"",lim:30};scn("القطية",()=>qatBody(id))};if(EV.inv[id])go();else loadInv(id).then(go).catch(e=>toast(e.message))}
+function qatRow(id,c){const v=EV.inv[id][c],p=P[c];if(!p)return"";const r=rv(id,c),qc={y:"✅ ملتزم",n:"❌ معتذر",m:"⏳ لم يحدد"};
+ return'<div class="cd" id="evq_'+c+'"><b>'+E(p.name)+'</b> <small class="mu">'+(qc[r.qc]||"لم يرد")+'</small><div class="row" style="align-items:center"><label class="opt" style="margin:0;flex:0 0 auto"><input type="checkbox" '+(v.qx?"checked":"")+' onchange="evQx(\''+c+'\',this.checked)">معفى</label><input class="evi" style="margin:0" type="number" inputmode="decimal" min="0" placeholder="المبلغ" value="'+(v.qa||"")+'" '+(v.qx?"disabled":"")+' onchange="evQa(\''+c+'\',this.value)"></div>'+
+ (v.qx?"":'<div class="row"><select class="evi" style="margin:0" onchange="evQs(\''+c+'\',this.value)"><option value="">الدفع: لم يتم</option><option value="part"'+(r.qs==="part"?" selected":"")+'>دُفع جزئياً</option><option value="paid"'+(r.qs==="paid"?" selected":"")+'>تم الدفع</option></select>'+(r.qs==="part"?'<input class="evi" style="margin:0" type="number" inputmode="decimal" placeholder="المدفوع" value="'+(r.qp||"")+'" onchange="evQp(\''+c+'\',this.value)">':"")+'</div>')+'</div>'}
+function qatBody(id){
+ const e=EV.ev[id],q=e.q||{},iv=EV.inv[id],Q=EV.qi,T=qtot(id),rd=(v,l)=>'<label class="opt"><input type="radio" name="qmd" value="'+v+'" '+((q.mode||"tot")===v?"checked":"")+'>'+l+'</label>';
+ let ks=Object.keys(iv).filter(c=>P[c]).sort((a,b)=>P[a].name.localeCompare(P[b].name,"ar"));
+ if(Q.q){const t=N(Q.q).split(/\s+/).filter(Boolean);ks=ks.filter(c=>{const x=N(full(c));return t.every(w=>x.includes(w))})}
+ const sh=ks.slice(0,Q.lim);
+ return'<div class="cd"><label class="opt" style="margin:0"><input type="checkbox" id="qon" '+(q.on?"checked":"")+'>تفعيل القطية لهذه المناسبة</label><div style="margin-top:8px">'+rd("tot","إجمالي مبلغ يُوزَّع بالتساوي على المدعوين")+rd("uni","مبلغ موحد لكل مدعو")+rd("cus","مبلغ مختلف لكل شخص (تعدّله بنفسك)")+'</div><label style="display:block;margin-top:10px">المبلغ بالريال (الإجمالي أو لكل مدعو حسب الخيار)</label><input class="evi" id="qam" type="number" inputmode="decimal" min="0" value="'+(q.mode==="uni"?(q.amount||""):(q.total||""))+'"><label class="opt"><input type="checkbox" id="qrq" '+(q.req?"checked":"")+'>القطية إلزامية</label><button class="btn" style="margin-top:10px" onclick="evQapply(\''+id+'\')">حفظ وتطبيق على المدعوين</button><div class="mu" style="margin-top:6px;line-height:1.8">المعفون لا يدخلون في التوزيع. بعد التطبيق تقدر تعدّل مبلغ أي شخص يدوياً. «الالتزام» غير «الدفع»، وتسجّل الدفع بنفسك.</div></div>'+
+ '<div class="cd"><b>مبلغ لعائلة أو فرع</b><input class="evi" placeholder="🔍 اكتب اسم رأس الفرع" oninput="evQbs(this.value)"><div id="qbr" class="mu" style="margin-top:6px"></div><input class="evi" id="qba" type="number" inputmode="decimal" placeholder="المبلغ لكل فرد في الفرع"></div>'+
+ '<div class="cd"><div class="evg"><div><b>'+money(T.req)+'</b>المطلوبة</div><div><b>'+money(T.com)+'</b>الملتزم بها</div><div><b>'+money(T.paid)+'</b>المدفوعة</div><div><b>'+money(T.rem)+'</b>المتبقية</div></div></div>'+
+ '<div class="cd"><input class="evi" placeholder="🔍 ابحث في المدعوين…" value="'+E(Q.q)+'" oninput="evQq(this.value)" style="margin:0"></div><div id="qal">'+sh.map(c=>qatRow(id,c)).join("")+(ks.length>sh.length?'<button class="btn o" onclick="evQm()">عرض المزيد ('+(ks.length-sh.length)+')</button>':"")+'</div>'}
+async function evQapply(id){
+ const on=g("qon").checked,md=document.querySelector("input[name=qmd]:checked").value,am=parseFloat(g("qam").value)||0,rq_=g("qrq").checked?1:0,iv=EV.inv[id];
+ if(on&&md!=="cus"&&am<=0)return toast("اكتب المبلغ");
+ const q={on:on?1:0,mode:md,req:rq_};if(md==="tot")q.total=am;if(md==="uni")q.amount=am;const u={};
+ if(on&&md!=="cus"){const ks=Object.keys(iv).filter(c=>!iv[c].qx),each=md==="uni"?am:Math.ceil(am/Math.max(1,ks.length));ks.forEach(c=>{iv[c].qa=each;u[c+"/qa"]=each})}
+ try{await rq("PATCH","events/"+id,{q});EV.ev[id].q=q;if(Object.keys(u).length)await rq("PATCH","evinv/"+id,u);syncSoon(id,"all");const s=stk[stk.length-1];if(s&&s.rf){s.b=s.rf();drawScr()}toast("تم حفظ إعدادات القطية",1)}catch(e){toast("ما قدرت أحفظ: "+e.message)}}
+function qaRe(c){const id=EV.qi.id,el=g("evq_"+c);if(el)el.outerHTML=qatRow(id,c)}
+let qqT=null;function qaList(){const el=g("qal"),d=document.createElement("div");d.innerHTML=qatBody(EV.qi.id);const n=d.querySelector("#qal");if(el&&n)el.innerHTML=n.innerHTML}
+function evQq(v){clearTimeout(qqT);qqT=setTimeout(()=>{EV.qi.q=v;EV.qi.lim=30;qaList()},200)}
+function evQm(){EV.qi.lim+=60;qaList()}
+function evQa(c,v){save(EV.qi.id,c,{qa:Math.max(0,parseFloat(v)||0)})}
+function evQx(c,on){save(EV.qi.id,c,{qx:on?1:0});qaRe(c)}
+function evQs(c,v){const id=EV.qi.id,a=+EV.inv[id][c].qa||0;rset(id,c,{qs:v,qp:v==="paid"?a:(v==="part"?rv(id,c).qp:0)});qaRe(c)}
+function evQp(c,v){rset(EV.qi.id,c,{qp:Math.max(0,parseFloat(v)||0)})}
+function evQbs(v){const id=EV.qi.id,iv=EV.inv[id],t=N(v).split(/\s+/).filter(Boolean),el=g("qbr");if(!t.length){el.innerHTML="";return}
+ const m=Object.keys(iv).filter(c=>P[c]&&t.every(w=>N(full(c)).includes(w))).slice(0,6);
+ el.innerHTML=m.length?m.map(c=>'<button class="evb" style="margin:3px" onclick="evQbr(\''+c+'\')">🌿 فرع '+E(P[c].name)+'</button>').join(""):"لا توجد نتائج بين المدعوين."}
+function evQbr(c){const id=EV.qi.id,iv=EV.inv[id],a=parseFloat((g("qba")||{}).value);if(!(a>=0))return toast("اكتب المبلغ أولاً");
+ const cs=[c,...descOf(c).map(x=>x.code)].filter(x=>iv[x]&&!iv[x].qx);cs.forEach(x=>save(id,x,{qa:a}));const s=stk[stk.length-1];if(s&&s.rf){s.b=s.rf();drawScr()}toast("طُبّق "+money(a)+" على "+cs.length+" مدعو من فرع "+P[c].name,1)}
+/* ---------- ماذا ستحضر معك؟ ---------- */
+function evItm(id){const go=()=>{EV.ii={id,q:"",lim:30};scn("ماذا ستحضر معك؟",()=>itmBody(id))};if(EV.inv[id])go();else loadInv(id).then(go).catch(e=>toast(e.message))}
+function itmBody(id){
+ const e=EV.ev[id],it=e.it||{},iv=EV.inv[id],Q=EV.ii,rd=(v,l)=>'<label class="opt"><input type="radio" name="imd" value="'+v+'" '+((it.mode||"list")===v?"checked":"")+'>'+l+'</label>';
+ let ks=Object.keys(iv).filter(c=>P[c]).sort((a,b)=>P[a].name.localeCompare(P[b].name,"ar"));
+ if(Q.q){const t=N(Q.q).split(/\s+/).filter(Boolean);ks=ks.filter(c=>{const x=N(full(c));return t.every(w=>x.includes(w))})}
+ const sh=ks.slice(0,Q.lim);
+ return'<div class="cd"><label class="opt" style="margin:0"><input type="checkbox" id="ion" '+(it.on?"checked":"")+'>تفعيل «ماذا ستحضر معك؟»</label><div style="margin-top:8px">'+rd("list","قائمة محددة من المنظم (يختار المدعو منها)")+rd("open","قائمة مفتوحة (يكتب المدعو ما ينوي إحضاره)")+'</div><label style="display:block;margin-top:10px">الأشياء المطلوبة (كل شيء في سطر)</label><textarea class="evi" id="ilt" rows="6" placeholder="القهوة&#10;التمر&#10;الحلويات&#10;العصائر&#10;الماء">'+E((it.list||[]).join("\n"))+'</textarea><button class="btn" style="margin-top:10px" onclick="evIapply(\''+id+'\')">حفظ</button></div>'+
+ '<div class="cd"><b>الاختيارات الحالية</b><div style="margin-top:6px">'+itemBoard(id)+'</div></div>'+
+ ((it.mode||"list")==="list"&&(it.list||[]).length?'<div class="cd"><b>تخصيص أشياء لأشخاص بعينهم</b><input class="evi" placeholder="🔍 ابحث عن مدعو…" oninput="evIq2(this.value)"><div id="ial">'+sh.map(c=>itmRow(id,c)).join("")+'</div></div>':"")}
+function itmRow(id,c){const v=EV.inv[id][c];return'<div class="evrw"><div style="min-width:0"><b>'+E(P[c].name)+'</b><small style="display:block">'+(v.ia&&v.ia.length?E(v.ia.join("، ")):"لا شيء مخصص")+'</small></div><button class="evb" onclick="evIa(\''+c+'\')">✎ تخصيص</button></div>'}
+async function evIapply(id){const on=g("ion").checked,md=document.querySelector("input[name=imd]:checked").value,list=[...new Set((g("ilt").value||"").split("\n").map(x=>x.trim()).filter(Boolean))];
+ if(on&&md==="list"&&!list.length)return toast("اكتب شيئاً واحداً على الأقل في القائمة");
+ const it={on:on?1:0,mode:md,list};try{await rq("PATCH","events/"+id,{it});EV.ev[id].it=it;syncSoon(id,"all");const s=stk[stk.length-1];if(s&&s.rf){s.b=s.rf();drawScr()}toast("تم حفظ إعدادات الأغراض",1)}catch(e){toast("ما قدرت أحفظ: "+e.message)}}
+let iqT2=null;function evIq2(v){clearTimeout(iqT2);iqT2=setTimeout(()=>{EV.ii.q=v;const el=g("ial"),d=document.createElement("div");d.innerHTML=itmBody(EV.ii.id);const n=d.querySelector("#ial");if(el&&n)el.innerHTML=n.innerHTML},200)}
+function evIa(c){const id=EV.ii.id,it=EV.ev[id].it||{},cur=EV.inv[id][c].ia||[];
+ sheet('<h2>'+E(P[c].name)+'<button class="ic" onclick="cl()">✕</button></h2><div class="cd">'+(it.list||[]).map((n,i)=>'<label class="opt"><input type="checkbox" class="evia" value="'+i+'" '+(cur.includes(n)?"checked":"")+'>'+E(n)+'</label>').join("")+'</div><button class="btn" onclick="evIas(\''+c+'\')">حفظ</button>')}
+function evIas(c){const id=EV.ii.id,it=EV.ev[id].it||{},a=[...document.querySelectorAll(".evia:checked")].map(x=>(it.list||[])[+x.value]).filter(Boolean);save(id,c,{ia:a});cl();setTimeout(()=>{const s=stk[stk.length-1];if(s&&s.rf){s.b=s.rf();drawScr()}},50)}
+
+
+/* ---------- مناسبة نسائية: الإناث والكنات ---------- */
+const fem=c=>{const p=P[c];if(!p)return[];const sp=(p.spouses||[]).filter(x=>P[x]&&!P[x].dead&&P[x].sex==="F"&&!(p.div||[]).includes(x)),ds=allKids(c).filter(k=>!k.dead&&k.sex==="F").map(k=>k.code);return[...new Set([...sp,...ds])]};
+const kan=c=>{const o=[];allKids(c).filter(k=>!k.dead&&k.sex!=="F").forEach(s=>(s.spouses||[]).forEach(w=>{if(P[w]&&!P[w].dead&&P[w].sex==="F"&&!(s.div||[]).includes(w))o.push(w)}));return[...new Set(o)]};
+function femSet(id,c,quiet){const p=P[c],w=fem(c);if(!w.length)return 0;const xs=p.sex!=="F"?1:0;save(id,c,{who:w,xs:xs,n:w.length+(xs?0:1)});return w.length}
+function kanAdd(id,c){const v=EV.inv[id][c],w=kan(c);if(!w.length)return 0;const who=[...new Set([...(v.who||[]),...w])];save(id,c,{who:who,n:who.length+(v.xs?0:1)});return w.length}
+const dupW=(id,c)=>(EV.inv[id][c].who||[]).filter(x=>EV.inv[id][x]).length;
+function evFem(c){const id=EV.iq.id,n=femSet(id,c);if(!n){toast("لا توجد إناث مسجلات (زوجة أو بنات) لهذا الشخص");return}rowRe(c);const d=dupW(id,c);toast("تم تحديد "+n+" من الإناث"+(d?" · "+d+" منهن مدعوات أيضاً بدعوة مستقلة":""),1)}
+function evKan(c){const id=EV.iq.id,n=kanAdd(id,c);if(!n){toast("لا توجد كنات مسجلات (زوجات أبناء) لهذا الشخص");return}rowRe(c);const d=dupW(id,c);toast("أُضيف "+n+" من الكنات"+(d?" · "+d+" مدعوات أيضاً بدعوة مستقلة":""),1)}
+function evFemAll(id){const ks=Object.keys(EV.inv[id]);let ok=0,no=0;ks.forEach(c=>{femSet(id,c)?ok++:no++});const s=stk[stk.length-1];if(s&&s.rf){s.b=s.rf();drawScr()}toast("تم تحديد الإناث لـ "+ok+" مدعو"+(no?" · "+no+" لا إناث مسجلات لهم":""),1)}
+function evKanAll(id){const ks=Object.keys(EV.inv[id]);let ok=0,no=0;ks.forEach(c=>{kanAdd(id,c)?ok++:no++});const s=stk[stk.length-1];if(s&&s.rf){s.b=s.rf();drawScr()}toast("أُضيفت الكنات لـ "+ok+" مدعو"+(no?" · "+no+" لا كنات مسجلات لهم":""),1)}
+/* ---------- صورة المناسبة ---------- */
+EV.imgc={};EV.fi=null;
+const imgOk=u=>typeof u==="string"&&u.length<400000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(u);
+const imgHtml=(id,e)=>{const u=EV.imgc[id];return e&&e.img&&imgOk(u)?'<img src="'+u+'" style="width:100%;border-radius:14px;margin-bottom:10px;display:block">':""};
+function imgBlock(id,e){const u=id?EV.imgc[id]:null,has=e&&e.img;
+ return'<label style="display:block;margin-top:12px">صورة المناسبة (اختياري)</label><div id="evimgp">'+(u&&imgOk(u)?'<img src="'+u+'" style="width:100%;border-radius:12px;margin-top:6px">':(has?'<div class="mu" style="margin-top:6px">'+(id?"جارٍ تحميل الصورة…":"ستُنسخ صورة المناسبة السابقة")+'</div>':""))+'</div><div class="row"><button class="btn o" style="flex:1" onclick="document.getElementById(\'evimgf\').click()">📷 اختيار صورة</button><button class="btn o" style="flex:0 0 auto;width:auto;padding:0 16px" onclick="evImgDel()">حذف</button></div><input type="file" id="evimgf" accept="image/*" style="display:none" onchange="evImgPick(this)">'}
+function shrink(f){return new Promise((res,rej)=>{const fr=new FileReader();fr.onerror=rej;fr.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{let max=1000;for(let t=0;t<4;t++){const k=Math.min(1,max/Math.max(im.width,im.height)),w=Math.max(1,Math.round(im.width*k)),h=Math.max(1,Math.round(im.height*k)),cv=document.createElement("canvas");cv.width=w;cv.height=h;const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);let q=.82,u=cv.toDataURL("image/jpeg",q);while(u.length>360000&&q>.35){q-=.1;u=cv.toDataURL("image/jpeg",q)}if(u.length<=360000)return res(u);max=Math.round(max*.75)}rej(new Error("big"))};im.src=fr.result};fr.readAsDataURL(f)})}
+async function evImgPick(inp){const f=inp.files&&inp.files[0];if(!f)return;if(!/^image\//.test(f.type)){toast("اختر ملف صورة");return}
+ try{const u=await shrink(f);EV.fi={...(EV.fi||{}),data:u,del:false,copy:null};const el=g("evimgp");if(el)el.innerHTML='<img src="'+u+'" style="width:100%;border-radius:12px;margin-top:6px">';toast("تم تجهيز الصورة ("+Math.round(u.length/1024)+" ك.ب)",1)}catch(e){toast("تعذر قراءة الصورة، جرّب صورة أخرى")}inp.value=""}
+function evImgDel(){EV.fi={...(EV.fi||{}),data:null,del:true,copy:null};const el=g("evimgp");if(el)el.innerHTML="";toast("ستُحذف الصورة عند الحفظ",1)}
+/* ---------- طباعة قائمة المدعوين PDF ---------- */
+const PGW=1240,PGH=1754,MG=56;
+function pdfFromJpegs(pgs){const en=s=>new TextEncoder().encode(s),parts=[],off=[];let len=0;const add=b=>{parts.push(b);len+=b.length},n=pgs.length;
+ add(en("%PDF-1.4\n"));const ob=(num,body,bin)=>{off[num]=len;add(en(num+" 0 obj\n"+body));if(bin){add(bin);add(en("\nendstream"))}add(en("\nendobj\n"))};
+ ob(1,"<< /Type /Catalog /Pages 2 0 R >>");ob(2,"<< /Type /Pages /Kids ["+pgs.map((_,i)=>(3+3*i)+" 0 R").join(" ")+"] /Count "+n+" >>");
+ pgs.forEach((p,i)=>{const pg=3+3*i,ct=4+3*i,im=5+3*i,cs="q 595 0 0 842 0 0 cm /Im0 Do Q";ob(pg,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im0 "+im+" 0 R >> >> /Contents "+ct+" 0 R >>");ob(ct,"<< /Length "+cs.length+" >>\nstream\n"+cs+"\nendstream");ob(im,"<< /Type /XObject /Subtype /Image /Width "+p.w+" /Height "+p.h+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+p.u8.length+" >>\nstream\n",p.u8)});
+ const xo=len,tot=3+3*n;add(en("xref\n0 "+tot+"\n0000000000 65535 f \n"+Array.from({length:tot-1},(_,k)=>String(off[k+1]).padStart(10,"0")+" 00000 n \n").join("")+"trailer\n<< /Size "+tot+" /Root 1 0 R >>\nstartxref\n"+xo+"\n%%EOF"));return new Blob(parts,{type:"application/pdf"})}
+async function evPdf(id){
+ try{if(!EV.inv[id])await loadInv(id);else await evRefresh(id)}catch(e){return toast(e.message)}
+ const e=EV.ev[id];if(!e)return;toast("جارٍ تجهيز ملف PDF…",1);
+ try{await document.fonts.load('700 24px Tajawal');await document.fonts.load('400 22px Tajawal')}catch(x){}
+ const q=e.q||{},iv=EV.inv[id],s=stats(id),T=qtot(id),FN='Tajawal,"Segoe UI",Arial,sans-serif',R=PGW-MG;
+ const ks=Object.keys(iv).filter(c=>P[c]).sort((a,b)=>P[a].name.localeCompare(P[b].name,"ar"));
+ const cols=q.on?[["م",46,"c"],["الاسم",270,"r"],["الدعوة",86,"c"],["الرد",124,"c"],["الحاضرون",116,"c"],["المبلغ",104,"c"],["الالتزام",124,"c"],["الدفع",136,"c"],["حضر",114,"c"]]:[["م",52,"c"],["الاسم",400,"r"],["الدعوة",120,"c"],["الرد",190,"c"],["الحاضرون",150,"c"],["حضر",208,"c"]];
+ const RH=50,HH=58,Y1=q.on?400:340,Y2=150,cap1=Math.floor((PGH-70-Y1-HH)/RH),cap2=Math.floor((PGH-70-Y2-HH)/RH);
+ const pagesRows=[];let i=0;pagesRows.push(ks.slice(0,cap1));i=cap1;while(i<ks.length){pagesRows.push(ks.slice(i,i+cap2));i+=cap2}
+ const N=pagesRows.length,cvs=[];
+ const fit=(x,t,w)=>{t=String(t);if(x.measureText(t).width<=w)return t;while(t.length>1&&x.measureText(t+"…").width>w)t=t.slice(0,-1);return t+"…"};
+ const st={y:"يحضر",n:"معتذر",m:"لم يحدد","":"لم يرد"},qc={y:"ملتزم",n:"معتذر",m:"لم يحدد"};
+ pagesRows.forEach((rows,pi)=>{
+  const cv=document.createElement("canvas");cv.width=PGW;cv.height=PGH;const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,PGW,PGH);x.direction="rtl";x.textBaseline="middle";
+  const T0=(t,px,py,w,f,col,al)=>{x.font=f;x.fillStyle=col||"#111";x.textAlign=al||"right";x.fillText(fit(x,t,w||1120),px,py)};
+  let y0=Y2;
+  if(pi===0){
+   T0(e.name||"مناسبة",R,70,1120,"800 48px "+FN,"#14532d");
+   T0([fd(e.date),e.time?ft(e.time):"",e.place||""].filter(Boolean).join("  ·  "),R,128,1120,"400 26px "+FN,"#333");
+   if(e.byn)T0("المنظم: "+e.byn,R,168,1120,"400 24px "+FN,"#555");
+   x.fillStyle="#eef6f0";x.fillRect(MG,200,1120,q.on?150:100);
+   T0("مدعوون: "+s.ni+"   ·   أشخاص مشمولون: "+s.ppl+"   ·   مؤكدون: "+s.y+" ("+s.yp+" شخص)   ·   معتذرون: "+s.n+"   ·   لم يردوا: "+s.no,R-16,240,1088,"600 23px "+FN);
+   if(q.on)T0("القطية: المطلوبة "+money(T.req)+"   ·   الملتزم بها "+money(T.com)+"   ·   المدفوعة "+money(T.paid)+"   ·   المتبقية "+money(T.rem),R-16,300,1088,"600 23px "+FN);
+   T0("قائمة المدعوين والحضور",R,q.on?378:322,700,"700 26px "+FN,"#14532d");
+   y0=Y1}
+  else{T0((e.name||"")+" — قائمة المدعوين",R,70,1000,"700 28px "+FN,"#14532d");y0=Y2}
+  // رأس الجدول
+  x.fillStyle="#d6ecdc";x.fillRect(MG,y0,1120,HH);let cx=R;cols.forEach(c=>{const w=c[1];T0(c[0],c[2]==="r"?cx-12:cx-w/2,y0+HH/2,w-14,"700 22px "+FN,"#14532d",c[2]==="r"?"right":"center");cx-=w});
+  x.strokeStyle="#9ab8a3";x.lineWidth=2;x.strokeRect(MG,y0,1120,HH);
+  rows.forEach((c,ri)=>{const v=iv[c],r=rv(id,c),n=v.n||1,y=y0+HH+ri*RH,idx=(pi===0?0:cap1+(pi-1)*cap2)+ri+1;
+   if(ri%2)x.fillStyle="#f6faf7",x.fillRect(MG,y,1120,RH);
+   const vals=[String(idx),full(c),String(n),st[r.st||""],r.st==="y"?String(r.cnt||n):"—"];
+   if(q.on)vals.push(v.qx?"معفى":String(v.qa||0),v.qx?"—":(qc[r.qc]||"—"),v.qx?"—":(r.qs==="paid"?"مدفوع":r.qs==="part"?"جزئي "+r.qp:"لم يُدفع"));
+   vals.push("");let cx2=R;
+   cols.forEach((col,k)=>{const w=col[1];if(k===cols.length-1){x.strokeStyle="#555";x.lineWidth=2;x.strokeRect(cx2-w/2-15,y+11,30,28)}else T0(vals[k],col[2]==="r"?cx2-12:cx2-w/2,y+RH/2,w-14,(k===1?"600 21px ":"400 22px ")+FN,(k===3&&r.st==="n")?"#b91c1c":"#111",col[2]==="r"?"right":"center");cx2-=w});
+   x.strokeStyle="#d5ddd7";x.lineWidth=1;x.beginPath();x.moveTo(MG,y+RH);x.lineTo(MG+1120,y+RH);x.stroke()});
+  // خطوط الأعمدة
+  const hgt=HH+rows.length*RH;x.strokeStyle="#c7d3ca";x.lineWidth=1;let lx=R;cols.forEach(c=>{lx-=c[1];x.beginPath();x.moveTo(lx,y0);x.lineTo(lx,y0+hgt);x.stroke()});x.strokeStyle="#9ab8a3";x.lineWidth=2;x.strokeRect(MG,y0,1120,hgt);
+  T0("صفحة "+(pi+1)+" من "+N+"  ·  "+new Date().toLocaleDateString("ar-u-ca-gregory-nu-latn"),PGW/2,PGH-34,700,"400 20px "+FN,"#777","center");
+  cvs.push(cv)});
+ const u8=u=>{const b=atob(u.split(",")[1]),a=new Uint8Array(b.length);for(let k=0;k<b.length;k++)a[k]=b.charCodeAt(k);return a};
+ const blob=pdfFromJpegs(cvs.map(cv=>({u8:u8(cv.toDataURL("image/jpeg",.9)),w:cv.width,h:cv.height})));
+ expBlob=blob;expName="قائمة-"+(e.name||"مناسبة").replace(/[\\/:*?"<>|]/g,"")+".pdf";
+ scr("طباعة PDF",'<div class="cd">تم إنشاء ملف PDF من '+N+' صفحة ('+Math.round(blob.size/1024)+' ك.ب). اضغط الزر لحفظه أو مشاركته أو طباعته. فيه عمود «حضر» فاضي لتعليم الحاضرين عند الباب.</div><img src="'+cvs[0].toDataURL("image/jpeg",.6)+'" style="width:100%;border-radius:12px;border:1px solid var(--ln)">','<button class="btn" onclick="expSave()">⬇ حفظ / مشاركة / طباعة</button>')}
+
+Object.assign(window,{evPdf,evImgPick,evImgDel,evFem,evKan,evFemAll,evKanAll,evCl,evLg,evDash,evDashR,evQat,evQapply,evQq,evQm,evQa,evQx,evQs,evQp,evQbs,evQbr,evItm,evIapply,evIq2,evIa,evIas,evOpen,evForm,evSave,evShow,evScan,evPick,evPq,evPm,evPt,evPsel,evPb,evPsave,evInv,evIq,evIm,evN,evFm,evFmAll,evSt,evNt,evSend,evTp,evTx,evTs,evFl,evWa,evMk,evTmp,evSeq,evSqOk,evSqSkip,evSqEnd,evCopy,evDel,evAskGo:()=>{const f=EV.ask;EV.ask=null;f&&f()}});
+["evPick","evInv","evSend","evQat","evItm","evDash","evDashR","evDel","evCopy","evScan","evPdf"].forEach(n=>{const f=window[n];window[n]=(id,...a)=>{if(!mineId(id)){toast("هذه المناسبة ليست من تنظيمك");return}return f(id,...a)}});
+})();
+
+</script>
+<script id="ev-guest-js">
+/* صفحة المدعو الخاصة: تفتح من رابط الدعوة فقط، وتقرأ وتكتب نسخة هذه الدعوة وحدها */
+(function(){
+const G=window.__GUEST;if(!G)return;
+const E=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const base=FB_URL+"/"+PV_BASE+"/evlink/"+G[0]+"/"+G[1];
+const jf=async(m,p,b)=>{const r=await fetch(base+p+".json",{method:m,headers:b!==undefined?{"Content-Type":"application/json"}:undefined,body:b!==undefined?JSON.stringify(b):undefined});if(!r.ok)throw new Error("خطأ "+r.status);const t=await r.text();return t?JSON.parse(t):null};
+const root=document.createElement("div");root.id="evg";document.body.appendChild(root);
+const fd=d=>{try{return new Date(d+"T12:00:00").toLocaleDateString("ar-u-ca-gregory-nu-latn",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}catch(e){return d}};
+const ft=t=>{try{return new Date("2000-01-01T"+t).toLocaleTimeString("ar-u-nu-latn",{hour:"numeric",minute:"2-digit"})}catch(e){return t}};
+const endOf=d=>d?new Date(d+"T23:59:59").getTime():0,over=d=>!!d&&Date.now()>endOf(d);
+const money=x=>(Math.round((+x||0)*100)/100).toLocaleString("ar-u-nu-latn")+" ريال";
+let IMG="",doc=null,S={st:"",cnt:1,qc:"",it:[],itx:""},msg="",verified=false,idErr="";
+const nz=s=>String(s||"").replace(/[\u064B-\u065F\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").trim().toLowerCase();
+const first=s=>nz(s).split(/\s+/).filter(w=>w&&!["بن","ابن","بنت"].includes(w))[0]||"";
+function idCard(){return'<div class="evgc"><div style="font-size:42px;text-align:center">🎉</div><h2 style="text-align:center;margin:6px 0">دعوة خاصة لك</h2><p class="mu" style="text-align:center;line-height:2">اكتب اسمك لعرض دعوتك.</p><input id="evgn" class="evgi2" placeholder="اسمك الأول" autocomplete="off" style="text-align:center;font-size:18px">'+(idErr?'<div style="color:#dc2626;text-align:center;margin-top:8px;line-height:1.8">'+E(idErr)+'</div>':"")+'<button class="evgsv" style="margin-top:12px" data-a="id">متابعة</button><p class="mu" style="text-align:center;line-height:1.9;margin-top:10px;font-size:12.5px">سيُحفظ اسمك على جهازك، فلا تحتاج لكتابته مرة أخرى عند دخول شجرة العائلة.</p></div>'}
+function verify(){const el=document.getElementById("evgn"),t=el?el.value:"";if(first(t)&&first(t)===first(doc.name)){try{localStorage.setItem("evok:"+G[1],"1");if(!localStorage.getItem("me"))localStorage.setItem("me",doc.code)}catch(e){}verified=true;idErr="";jf("PATCH","/r",{vf:Date.now()}).catch(()=>{});draw()}else{idErr="الاسم غير مطابق لصاحب الدعوة. إذا وصلك الرابط بالخطأ تواصل مع المنظم.";draw()}}
+const mapUrl=m=>{m=String(m||"").trim();if(!m)return"";return/^https?:\/\//i.test(m)?m:"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(m)};
+function collect(){const c=document.getElementById("evgc");if(c)S.cnt=+c.value||1;S.it=[...root.querySelectorAll(".evgi:checked")].map(x=>x.value);const t=document.getElementById("evgx");if(t)S.itx=t.value}
+function draw(){
+ if(!doc){root.innerHTML='<div class="evgc"><div style="font-size:42px;text-align:center">🔒</div><h2 style="text-align:center">الرابط غير صالح</h2><p class="mu" style="text-align:center;line-height:2">هذا الرابط غير صحيح أو لم يعد متاحاً. تواصل مع منظم المناسبة للحصول على رابط جديد.</p></div>';return}
+ if(!verified){root.innerHTML=idCard();return}
+ const e=doc.ev||{},n=Math.max(1,+doc.n||1),q=doc.q,it=doc.it,evClosed=over(e.date)||over(e.cl),qClosed=evClosed||over(e.qcl),iClosed=evClosed||over(e.icl),mu=mapUrl(e.map);
+ const opt=(v,l,cur,dis)=>'<button class="evgb'+(cur===v?" on":"")+'" data-a="st" data-v="'+v+'" '+(dis?"disabled":"")+'>'+l+'</button>';
+ let h='<div class="evgc">'+(IMG?'<img src="'+IMG+'" style="width:100%;border-radius:14px;margin-bottom:12px;display:block">':'<div style="font-size:34px;text-align:center">🎉</div>')+'<h1 style="text-align:center;margin:6px 0">'+E(e.name)+'</h1><div style="line-height:2.1;text-align:center">📅 '+E(fd(e.date))+(e.time?"<br>🕒 "+E(ft(e.time)):"")+(e.place?"<br>📍 "+E(e.place):"")+(e.org?"<br>👤 المنظم: "+E(e.org):"")+'</div>'+(mu?'<a class="evgl" href="'+E(mu)+'" target="_blank" rel="noopener">فتح الموقع في الخرائط</a>':"")+(e.desc?'<p class="mu" style="white-space:pre-wrap;line-height:1.9;margin-top:12px">'+E(e.desc)+'</p>':"")+'</div>';
+ h+='<div class="evgc"><div class="mu">الدعوة موجهة إلى</div><div style="font-size:19px;font-weight:800;margin:4px 0">'+(doc.xs?'أهل بيت '+E(doc.name):E(doc.name)+' ومن معه')+'</div>'+(doc.who&&doc.who.length?'<div class="mu" style="line-height:1.9">'+(doc.xs?'المدعوات: ':'يشمل: ')+E(doc.who.join("، "))+'</div>':"")+'<div style="margin-top:8px">عدد الأشخاص المسموح لهم بالحضور: <b>'+n+'</b></div></div>';
+ h+='<div class="evgc"><b>هل ستحضر؟</b>'+(evClosed?'<div class="mu" style="margin:8px 0">أُغلق استقبال الردود، ويمكنك الاطلاع على ردّك المسجّل.</div>':"")+'<div class="evgr">'+opt("y","✅ أؤكد الحضور",S.st,evClosed)+opt("n","❌ أعتذر",S.st,evClosed)+opt("m","⏳ لم أحدد بعد",S.st,evClosed)+'</div>'+(S.st==="y"?'<div style="margin-top:10px"><label>'+(doc.xs?"كم شخصاً سيحضر؟":"كم شخصاً سيحضر معك (شاملاً نفسك)؟")+'</label><select id="evgc" class="evgi2" '+(evClosed?"disabled":"")+'>'+Array.from({length:n},(_,i)=>'<option value="'+(i+1)+'" '+(S.cnt===i+1?"selected":"")+'>'+(i+1)+'</option>').join("")+'</select></div>':"")+'</div>';
+ if(q&&!q.ex){h+='<div class="evgc"><b>💰 القطية</b><div style="font-size:22px;font-weight:800;margin:8px 0">القطية المطلوبة: '+money(q.amt)+'</div>'+(q.req?'<div class="mu">القطية إلزامية في هذه المناسبة.</div>':"")+(qClosed?'<div class="mu" style="margin:8px 0">انتهى موعد تحديد الموقف من القطية.</div>':"")+'<div class="evgr">'+['y|✅ أؤكد الالتزام بالقطية','n|❌ أعتذر عن المساهمة','m|⏳ لم أحدد بعد'].map(x=>{const[v,l]=x.split("|");return'<button class="evgb'+(S.qc===v?" on":"")+'" data-a="qc" data-v="'+v+'" '+(qClosed?"disabled":"")+'>'+l+'</button>'}).join("")+'</div><div class="mu" style="margin-top:8px;line-height:1.8">تأكيد الالتزام لا يعني أن المبلغ تم دفعه. يسجّل المنظم الدفع عند استلامه.</div></div>'}
+ else if(q&&q.ex)h+='<div class="evgc mu">أنت معفى من القطية في هذه المناسبة.</div>';
+ if(it){const asg=it.asg||[];h+='<div class="evgc"><b>🎒 ماذا ستحضر معك؟</b>'+(iClosed?'<div class="mu" style="margin:8px 0">انتهى موعد اختيار الأغراض.</div>':"");
+  if(asg.length)h+='<div style="margin:8px 0">المطلوب منك: <b>'+E(asg.join("، "))+'</b></div>';
+  if(it.mode==="open")h+='<textarea id="evgx" class="evgi2" rows="3" placeholder="مثال: سأحضر معي الحلويات والقهوة" '+(iClosed?"disabled":"")+'>'+E(S.itx)+'</textarea>';
+  else h+=(it.list||[]).map(x=>'<label class="evgo"><input type="checkbox" class="evgi" value="'+E(x)+'" '+(S.it.includes(x)?"checked":"")+' '+(iClosed?"disabled":"")+'>'+E(x)+'</label>').join("")+'<textarea id="evgx" class="evgi2" rows="2" placeholder="أو اكتب شيئاً آخر ستحضره (اختياري)" '+(iClosed?"disabled":"")+'>'+E(S.itx)+'</textarea>';
+  h+='</div>'}
+ if(!(evClosed&&(!q||qClosed)&&(!it||iClosed)))h+='<button class="evgsv" data-a="save">حفظ ردّي</button><div class="mu" style="text-align:center;margin:8px 0 24px;line-height:1.8">'+(msg?'<b style="color:var(--g)">'+E(msg)+'</b><br>':"")+'تستطيع العودة لهذا الرابط وتعديل ردّك قبل موعد المناسبة.</div>';
+ root.innerHTML=h}
+root.addEventListener("click",async ev=>{const b=ev.target.closest("[data-a]");if(!b||b.disabled)return;const a=b.dataset.a;if(a==="id"){verify();return}collect();
+ if(a==="st"){S.st=b.dataset.v;if(S.st==="y"&&!S.cnt)S.cnt=1;msg="";draw()}
+ else if(a==="qc"){S.qc=b.dataset.v;msg="";draw()}
+ else if(a==="save"){if(!S.st&&!S.qc&&!S.it.length&&!S.itx){msg="";alert0("اختر ردّك أولاً");return}
+  const n=Math.max(1,+doc.n||1),r={ts:Date.now()};if(S.st){r.st=S.st;r.cnt=S.st==="y"?Math.min(n,Math.max(1,S.cnt||1)):0}
+  if(doc.q&&!doc.q.ex&&S.qc)r.qc=S.qc;if(doc.it){r.it=S.it;r.itx=(S.itx||"").trim().slice(0,300)}
+  b.disabled=true;try{await jf("PATCH","/r",r);msg="تم حفظ ردّك ✓ شكراً لك"}catch(e){msg="تعذر الحفظ، تحقق من الاتصال وحاول مرة أخرى"}draw()}});
+function alert0(t){msg=t;draw()}
+(async()=>{root.innerHTML='<div class="evgc mu" style="text-align:center">جارٍ التحميل…</div>';
+ try{doc=await jf("GET","");if(doc&&!doc.ev)doc=null}catch(e){root.innerHTML='<div class="evgc mu" style="text-align:center;line-height:2">تعذر الاتصال. تحقق من الإنترنت ثم أعد فتح الرابط.</div>';return}
+ if(doc){const r=doc.r||{};S={st:r.st||"",cnt:+r.cnt||Math.max(1,+doc.n||1),qc:r.qc||"",it:Array.isArray(r.it)?r.it:(r.it?Object.values(r.it):[]),itx:r.itx||""};try{verified=localStorage.getItem("evok:"+G[1])==="1"||localStorage.getItem("me")===doc.code}catch(e){verified=false}document.title=verified?(doc.ev.name||"دعوة"):"دعوة";if(!r.op)jf("PATCH","/r",{op:Date.now()}).catch(()=>{})}
+ if(doc&&doc.ev&&doc.ev.img){try{const ri=await Promise.race([fetch(FB_URL+"/"+PV_BASE+"/evimg/"+G[0]+".json").then(x=>x.ok?x.json():null),new Promise(z=>setTimeout(()=>z(null),3500))]);if(typeof ri==="string"&&ri.length<400000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(ri))IMG=ri}catch(e){}}
+ draw()})();
+root.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.id==="evgn"){e.preventDefault();verify()}});
+})();
+
 </script>
 </body>
 </html>
