@@ -601,7 +601,7 @@ async function boardCanvas(sc){
   else{x.beginPath();x.arc(px,py,Math.max(5,w*.42),0,7);x.fill();x.stroke();x.setLineDash([])}});
  return cv}
 (()=>{try{const v=localStorage.getItem("theme");if(v==="navy"){document.documentElement.setAttribute("data-theme","dark");document.documentElement.setAttribute("data-tone","navy")}else if(v==="light"||v==="dark")document.documentElement.setAttribute("data-theme",v)}catch(e){}})();
-function menu(){sheet(`<h2><span></span><button class="ic" onclick="cl()">✕</button></h2><div class="avw" style="text-align:center"><div class="avl"><svg width="44" height="44" viewBox="0 0 40 40" aria-hidden="true"><rect x="18" y="24" width="4" height="12" rx="1.5" fill="#8a5a2b"/><circle cx="20" cy="15" r="9" fill="#2f9e57"/><circle cx="12" cy="21" r="6.5" fill="#3fb86a"/><circle cx="28" cy="21" r="6.5" fill="#3fb86a"/></svg></div><b style="display:block;margin-top:8px">${E(fname())}</b><small class="mu" data-orph="1">${Object.keys(P).length} فرد</small></div><div class="mu" style="margin-top:10px">أدوات العائلة</div><div class="cd">${li("📖","نبذة عن العائلة","cl();aboutFam()","نبذة عن القبيلة المسجّلة في الشجرة")}${li("🤝","فضل صلة الرحم","cl();fadlScr()","آيات وأحاديث في عِظَم صلة الرحم")}${li("🕌","صلة الرحم","rahmScr()","الأقارب الواجب والمستحب صلتهم")}${li("\u{1F465}","حاسبة القرابة","cl();relCalc()","اعرف صلة القرابة بين أي فردين")}${li("\u{1F558}","سجل التعديلات","logs()","آخر الإضافات والتعديلات والحذف")}${li("\u{1F332}","مشجرة العائلة","cl();orgOpen()","الأب والأم وصلة القرابة بينهما")}${li("\u{1F4CA}","الإحصائيات","cl();stats()","الأجيال وأكثر الأفراد أبناءً")}${(window.evFeat?window.evFeat():li("🎉","المناسبات العائلية","cl();evOpen()","دعوات وحضور وقطية وأغراض"))}${(window.myPendCount&&window.myPendCount())?li("⏳","تعديلاتي المنتظرة ("+window.myPendCount()+")","cl();pendSheet()","تعديلات بانتظار موافقة المشرف"):""}</div>${ME&&P[ME]?'<div class="mu">الخصوصية</div><div class="cd">'+li("🔐","بياناتي وخصوصيتي","cl();myData()","جوالك وموقعك"+(P[ME].sex==="F"?"":" وصورتك")+" ومن يراها")+'</div>':'<div class="mu">الخصوصية</div><div class="cd">'+li("🔐","بياناتي وخصوصيتي","cl();showWel()","اختر اسمك أولاً لتتحكم بجوالك وموقعك وصورتك")+'</div>'}<div class="mu">التصدير والنسخ</div><div class="cd">${li("📸","تصدير الشجرة إلى صورة","awSheet()","شجرة شخص أو فرد وذريته بدقة عالية")}${li("\u{1F5BC}","تصدير الشجرة إلى لوحة","posterSheet()","شجرة مزخرفة للطباعة والتعليق: الفرد في الجذع وذريته أوراق")}</div><div class="mu">الإعدادات</div><div class="cd">${li("🎨","المظهر","themeSheet()","الألوان وعرض الشجرة وملء الشاشة")}${li("\u{1F4A1}","إرشادات سريعة","cl();qGuide()","طريقة الاستخدام في دقيقة")}${li("📘","دليل الاستخدام","helpSheet()","جولة تعريفية بكل مميزات التطبيق")}</div>`)}
+function menu(){sheet(`<h2><span></span><button class="ic" onclick="cl()">✕</button></h2><div class="avw" style="text-align:center"><div class="avl"><svg width="44" height="44" viewBox="0 0 40 40" aria-hidden="true"><rect x="18" y="24" width="4" height="12" rx="1.5" fill="#8a5a2b"/><circle cx="20" cy="15" r="9" fill="#2f9e57"/><circle cx="12" cy="21" r="6.5" fill="#3fb86a"/><circle cx="28" cy="21" r="6.5" fill="#3fb86a"/></svg></div><b style="display:block;margin-top:8px">${E(fname())}</b><small class="mu" data-orph="1">${Object.keys(P).length} فرد</small></div><div class="mu" style="margin-top:10px">أدوات العائلة</div><div class="cd">${li("📖","نبذة عن العائلة","cl();aboutFam()","نبذة عن القبيلة المسجّلة في الشجرة")}${li("🤝","فضل صلة الرحم","cl();fadlScr()","آيات وأحاديث في عِظَم صلة الرحم")}${li("🕌","صلة الرحم","rahmScr()","الأقارب الواجب والمستحب صلتهم")}${li("\u{1F465}","حاسبة القرابة","cl();relCalc()","اعرف صلة القرابة بين أي فردين")}${li("\u{1F558}","سجل التعديلات","logs()","آخر الإضافات والتعديلات والحذف")}${li("\u{1F332}","مشجرة العائلة","cl();orgOpen()","الأب والأم وصلة القرابة بينهما")}${li("\u{1F4CA}","الإحصائيات","cl();stats()","الأجيال وأكثر الأفراد أبناءً")}${(window.evFeat?window.evFeat():li("🎉","المناسبات العائلية","cl();evOpen()","دعوات وحضور وقطية وأغراض"))}${(window.myPendCount&&window.myPendCount())?li("⏳","تعديلاتي المنتظرة ("+window.myPendCount()+")","cl();pendSheet()","تعديلات بانتظار موافقة المشرف"):""}</div>${ME&&P[ME]?'<div class="mu">الخصوصية</div><div class="cd">'+li("🔐","بياناتي وخصوصيتي","cl();myData()","جوالك وموقعك"+(P[ME].sex==="F"?"":" وصورتك")+" ومن يراها")+'</div>':'<div class="mu">الخصوصية</div><div class="cd">'+li("🔐","بياناتي وخصوصيتي","cl();showWel()","اختر اسمك أولاً لتتحكم بجوالك وموقعك وصورتك")+'</div>'}<div class="mu">التصدير والنسخ</div><div class="cd">${li("📸","تصدير الشجرة إلى صورة","awSheet()","شجرة شخص أو فرد وذريته بدقة عالية")}${li("\u{1F5BC}","تصدير الشجرة إلى لوحة","posterSheet()","شجرة مزخرفة للتعليق: الفرد في الجذع وذريته أوراق")}${li("\u{1F5A8}","طباعة الشجرة","printSheet()","اختر مقاس الورق (A4 فما فوق) وتطلع لك لوحة جاهزة للطباعة بخط مناسب للمقاس")}</div><div class="mu">الإعدادات</div><div class="cd">${li("🎨","المظهر","themeSheet()","الألوان وعرض الشجرة وملء الشاشة")}${li("\u{1F4A1}","إرشادات سريعة","cl();qGuide()","طريقة الاستخدام في دقيقة")}${li("📘","دليل الاستخدام","helpSheet()","جولة تعريفية بكل مميزات التطبيق")}</div>`)}
 let RA=null,RB=null;
 function relCalc(){RA=RB=null;scr("حاسبة القرابة",`<div class="cd"><label>الفرد الأول</label><input id="ra" placeholder="ابحث بالاسم" oninput="rp('a',this.value)"><div id="la"></div><label>الفرد الثاني</label><input id="rb" placeholder="ابحث بالاسم" oninput="rp('b',this.value)"><div id="lb"></div></div><div id="rr"></div><div id="hid"></div>`)}
 function rp(w,v){const l=$("l"+w);v=v.trim();if(!v){l.innerHTML="";return}l.innerHTML=Object.values(P).filter(p=>NM(p,v)).sort(rk(v)).slice(0,8).map(p=>`<div class="li" onclick="rs('${w}','${p.code}')"><span>${E(full(p.code))}</span></div>`).join("")||'<div class="mu" style="padding:8px">لا نتائج</div>'}
@@ -1586,7 +1586,7 @@ async function awEgoCanvasFull(c){const T=awEgoTree(c);if(!T)return toast("اخ�
 async function awPosterCanvas(c,hideF){
  const u=P[c];if(!u)return toast("اختر الاسم أولاً"),null;
  if(hideF&&u.sex==="F")return toast("الفرد المحدد أنثى، ألغِ «إخفاء الإناث» أو اختر غيره"),null;
- const NEW=typeof AWPN==="undefined"||AWPN!==false,MOM=NEW&&u.mother&&P[u.mother]?P[u.mother].name:"";
+ const NEW=typeof AWPN==="undefined"||AWPN!==false,MOM=NEW&&u.mother&&P[u.mother]?P[u.mother].name:"",PRN=typeof AWPR!=="undefined"&&!!AWPR&&typeof AWPAPER!=="undefined"&&!!AWPAPER[AWPR];
  const seen=new Set([c]),root=awBuild(u,hideF,seen,allKids);
  if(!root.kids.length)return toast("ما لهذا الفرد أبناء مسجّلون"),null;
  await awFont();
@@ -1605,35 +1605,35 @@ async function awPosterCanvas(c,hideF){
  let fs,rad,Rmax,medR,S1=1,S2=1;
  /* حساب أنصاف الأقطار؛ sc = تكبير أوراق الجيل الأول (أبناء الفرد) إذا كانت الصورة غير مزدحمة */
  const lay=(fv,sc,sc2,sc3)=>{cm.font=`700 ${fv}px ${FF}`;all.forEach(n=>{n.sc=n.d===1?sc:n.d===2?(sc2||1):n.d>=3?(sc3||1):1;n.w=(cm.measureText(n.p.name).width+fv*1.3)*n.sc});
-  const th0=fv*1.75,lm=byD.map(a=>a?Math.max(...a.map(n=>n.w)):0),mR=Math.max(62,fv*3.1),rd=[0],bw=[0],kk=[0],gp=d=>lm[d]/2+lm[d+1]/2+fv*.8;
+  const th0=fv*(PRN?1.5:1.75),lm=byD.map(a=>a?Math.max(...a.map(n=>n.w)):0),mR=Math.max(62,fv*3.1),rd=[0],bw=[0],kk=[0],gp=d=>lm[d]/2+lm[d+1]/2+fv*(PRN?.5:.8);
   for(let d=1;d<=maxD;d++){
    const arr=byD[d].slice().sort((x,y)=>x.a-y.a),thd=th0*(d===1?sc:d===2?(sc2||1):(sc3||1));
-   const r0=d===1?mR*1.8+lm[1]/2:rd[d-1]+bw[d-1]+lm[d-1]/2+lm[d]/2+fv*.8;
+   const r0=d===1?mR*1.8+lm[1]/2:rd[d-1]+bw[d-1]+lm[d-1]/2+lm[d]/2+fv*(PRN?.5:.8);
    let md=1e9;for(let i=1;i<arr.length;i++)md=Math.min(md,arr[i].a-arr[i-1].a);
-   const need=arr.length>1&&md>1e-6?thd*1.08/md:0,step=lm[d]*.6;
+   const need=arr.length>1&&md>1e-6?thd*(PRN?1.02:1.08)/md:0,step=lm[d]*.6;
    let bk=1,br0=Math.max(r0,need),be=br0;
-   if(d>=2)for(let k=2;k<=3;k++){const rk=Math.max(r0,need/k),e=rk+(k-1)*step;if(e<be-1){be=e;bk=k;br0=rk}}
+   if(d>=2)for(let k=2;k<=(PRN?5:3);k++){const rk=Math.max(r0,need/k),e=rk+(k-1)*step;if(e<be-1){be=e;bk=k;br0=rk}}
    rd[d]=br0;kk[d]=bk;bw[d]=(bk-1)*step;
    arr.forEach((n,i)=>{n.row=bk>1?i%bk:0;n.stp=step})}
   const Rt0=rd[maxD]+bw[maxD]+lm[maxD]/2,fr=[0,.3,.5,.68,.8,.88];
   for(let d=maxD-1;d>=1;d--){const lim=rd[d+1]-bw[d]-gp(d),want=Math.min((fr[d]||.9)*Rt0,lim);if(want>rd[d])rd[d]=want}
   let R=0;all.forEach(n=>{if(!n.d)return;n.r=rd[n.d]+n.row*n.stp;R=Math.max(R,n.r+n.w/2)});
   return{mR,rd,R}};
- let L0;for(fs=N>600?18:N>300?23:N>150?29:N>60?35:42;;fs--){L0=lay(fs,1,1);if(L0.R<=3400||fs<=11)break}
- {const Rlim=Math.min(3400,Math.max(L0.R*1.12,720));for(const c of[2.4,2.1,1.8,1.55,1.35,1.2]){if(lay(fs,c,1).R<=Rlim){S1=c;break}}
+ let L0;for(fs=PRN?100:N>600?18:N>300?23:N>150?29:N>60?35:42;;fs--){L0=lay(fs,1,1);if(L0.R<=(PRN?4200:3400)||fs<=11)break}
+ if(!PRN){const Rlim=Math.min(3400,Math.max(L0.R*1.12,720));for(const c of[2.4,2.1,1.8,1.55,1.35,1.2]){if(lay(fs,c,1).R<=Rlim){S1=c;break}}
   const Rl2=Math.min(3600,Math.max(L0.R*1.3,780));for(const c of[2,1.75,1.5,1.3,1.15]){if(lay(fs,S1,c).R<=Rl2){S2=c;break}}}
- let S3=1;{const R3=lay(fs,S1,S2,1).R,Rl3=Math.min(3700,Math.max(R3*1.2,800));for(const c of[1.25,1.18,1.12,1.08]){if(lay(fs,S1,S2,c).R<=Rl3){S3=c;break}}}
+ let S3=1;if(!PRN){const R3=lay(fs,S1,S2,1).R,Rl3=Math.min(3700,Math.max(R3*1.2,800));for(const c of[1.25,1.18,1.12,1.08]){if(lay(fs,S1,S2,c).R<=Rl3){S3=c;break}}}
  {const LF=lay(fs,S1,S2,S3);medR=LF.mR;rad=LF.rd;Rmax=LF.R}
- const th=fs*1.75;
+ const th=fs*(PRN?1.5:1.75);
  const TK=NEW?Math.max(2,Math.min(4.6,1.4+root.kids.length*.18)):1,tw=TK*.72*Math.max(medR*1.35,Math.min(.04*Rmax,medR*1.6)),rows=Math.min(anc.length,26),secMin=Math.max(58,fs*2.2),secMax=Math.max(secMin,tw*(NEW?1.25:1.5)),rootZ=Math.max(150,tw*(NEW?.6:1.2));
  /* الجذع أقسام: الفرد في الأعلى (الأصغر)، وكل جد أكبر من اللي فوقه، وأكبرها الجد الأقدم في الأسفل */
  const Ht0=Math.max(520,(rows+1)*secMin+rootZ+60,Rmax*(NEW?.4:.3)),secH=Math.max(secMin,Math.min(secMax,(Ht0-rootZ)/(rows+1))),Ht=Math.max(Ht0,(rows+1)*secH+rootZ),rowH=secH;
  const secW=q=>tw*(1+1.1*(1-Math.exp(-q/3.5)));
- const W0=2*Rmax+520,kt=Math.max(1,Math.min(2.6,W0/1700)),W=Math.max(1500,Math.ceil(2*Rmax+300*kt));
+ const W0=2*Rmax+520,kt=Math.max(1,Math.min(PRN?5:2.6,W0/1700)),W=Math.max(1500,Math.ceil(2*Rmax+300*kt));
  const HD=Math.round(300*kt),Dc=Rmax*Math.sin(.3*PI)+th*.4,cyC=HD+Rmax+70*kt,cy0=cyC+Dc,cx=W/2,baseY=cy0+Ht,FT=Math.round(150*kt);
- const SPN=(u.spouses||[]).map(k=>P[k]).filter(Boolean).map(q=>q.name),H=Math.ceil(Math.max(baseY+(190+100*((SPN.length?1:0)+(MOM?1:0)))*kt,cy0+Rmax*.2+130*kt)+FT),s=awScale(W,H);
- const cv=document.createElement("canvas");cv.width=Math.ceil(W*s);cv.height=Math.ceil(H*s);
- const x=cv.getContext("2d");x.scale(s,s);x.direction="rtl";x.textBaseline="alphabetic";
+ const SPN=(u.spouses||[]).map(k=>P[k]).filter(Boolean).map(q=>q.name),H=Math.ceil(Math.max(baseY+(190+100*((SPN.length?1:0)+(MOM?1:0)))*kt,cy0+Rmax*.2+130*kt)+FT),PG=PRN?AWPAPER[AWPR]:null,DPI=PRN?Math.min(300,Math.sqrt(16e6/((PG[0]/25.4)*(PG[1]/25.4)))):0,PW=PRN?Math.round(PG[0]/25.4*DPI):0,PH=PRN?Math.round(PG[1]/25.4*DPI):0,KP=PRN?Math.min(PW/W,PH/H):0,s=PRN?KP:awScale(W,H);
+ const cv=document.createElement("canvas");cv.width=PRN?PW:Math.ceil(W*s);cv.height=PRN?PH:Math.ceil(H*s);
+ const x=cv.getContext("2d");if(PRN){x.fillStyle="#ecd9ad";x.fillRect(0,0,PW,PH);x.translate((PW-W*KP)/2,(PH-H*KP)/2)}x.scale(s,s);x.direction="rtl";x.textBaseline="alphabetic";
  let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
  /* الخلفية: ورق قديم */
  {const g=x.createRadialGradient(W/2,H/2,Math.min(W,H)*.12,W/2,H/2,Math.max(W,H)*.78);g.addColorStop(0,"#fcf2dc");g.addColorStop(1,"#e8cd9b");x.fillStyle=g;x.fillRect(0,0,W,H);
@@ -1739,13 +1739,14 @@ async function awPosterCanvas(c,hideF){
  if(u.sex!=="F"&&all.some(n=>n.ml)){const lt=NEW?"الجد وأبناؤه وأحفاده الذكور (حاملو لقب القبيلة)":"الأبناء الذكور وأبناؤهم (حاملو اسم الأسرة)";x.font=`700 ${22*kt}px ${FF}`;const lw=x.measureText(lt).width,sw=26*kt,lx=cx+(lw+sw+14*kt)/2,ly=H-118*kt;awRR(x,lx-sw,ly-sw*.8,sw,sw,6*kt);x.fillStyle="#7c4dcc";x.fill();x.strokeStyle="rgba(60,50,10,.5)";x.lineWidth=1.5*kt;x.stroke();x.fillStyle="#6b4a20";x.textAlign="right";x.fillText(lt,lx-sw-14*kt,ly)}
  /* التذييل */
  {x.textAlign="center";x.fillStyle="#6b4a20";x.font=`700 ${24*kt}px ${FF}`;x.fillText(awStats(real)+"  ·  الأجيال "+(maxD+1),W/2,H-82*kt,W-260*kt);x.font=`400 ${19*kt}px ${FF}`;x.fillText(awDate()+"  ·  صلة الرحم · شجرة العائلة",W/2,H-52*kt,W-260*kt)}
+ if(PRN){const full=cv,kq=Math.min(1,2800/Math.max(full.width,full.height)),pc=document.createElement("canvas");pc.width=Math.round(full.width*kq);pc.height=Math.round(full.height*kq);pc.getContext("2d").drawImage(full,0,0,pc.width,pc.height);window.AWPRINT={cv:full,paper:AWPR,mm:PG,dpi:DPI,pt:fs*KP/DPI*72,name:u.name};return{cv:pc,name:u.name,lw:W}}
  return{cv,name:u.name,lw:W}}
 
 /* تصدير «شجرة شخص»: الشخص في الوسط، أجداده على اليمين، وأبناؤه وأحفاده على اليسار (نفس تصميم «الفرد وذريته») */
 
 function awSheet(){cl();let m="";try{m=localStorage.getItem("meP")||""}catch(e){}AWP=[m,typeof ME!=="undefined"?ME:"",egoOf,sel].find(c=>c&&P[c])||defEgo();AWM="ego";
  scr("تصدير الشجرة إلى صورة",awBody(),'<button class="btn" onclick="awGo()">🖼️ إنشاء الصورة</button>')}
-function posterSheet(){cl();let m="";try{m=localStorage.getItem("meP")||""}catch(e){}AWP=[m,typeof ME!=="undefined"?ME:"",egoOf,sel].find(c=>c&&P[c])||defEgo();AWM="poster";
+function posterSheet(){AWPR=null;cl();let m="";try{m=localStorage.getItem("meP")||""}catch(e){}AWP=[m,typeof ME!=="undefined"?ME:"",egoOf,sel].find(c=>c&&P[c])||defEgo();AWM="poster";
  scr("تصدير الشجرة إلى لوحة",awBody(),'<button class="btn" onclick="awGo()">🖼️ إنشاء اللوحة</button>')}
 function awBody(){const o=(v,t,d)=>`<label class="opt" style="align-items:flex-start"><input type="radio" name="awm" value="${v}"${AWM===v?" checked":""} onchange="awMode('${v}')"><span style="flex:1"><b>${t}</b><div class="mu" style="font-size:12.5px;margin-top:2px">${d}</div></span></label>`;
  return`<div class="cd"><h3>${AWM==="poster"?"محتوى اللوحة":"محتوى الصورة"}</h3>${AWM==="poster"?o("poster","لوحة (شجرة مزخرفة)","الفرد في رأس الجذع وأجداده داخل الجذع، وذريته أوراق على أغصان شجرة كبيرة بإطار مزخرف، مناسبة للطباعة والتعليق"):o("ego","شجرة شخص","الأجداد والأعمام والأخوال في الأعلى، ثم الشخص وإخوانه في الوسط، وتحتهم أبناؤهم وأحفادهم، والرضاعة في أسفل الصورة")+o("desc","فرد محدد وذريته","الفرد في الوسط وأبناؤه وأحفاده على الجانبين")}</div>
@@ -1883,11 +1884,15 @@ function pgEnd(){clearInterval(PGT);PGT=null;PGV=100;pgDraw("اكتمل ✓");se
 (function(){const W=(n,lbl)=>{const f=window[n];if(typeof f!=="function")return;window[n]=async function(){pgStart(lbl);await new Promise(r=>setTimeout(r,60));try{return await f.apply(this,arguments)}finally{pgEnd()}}};
  W("awGo","جاري تجهيز الصورة");W("exportPNG","جاري تجهيز الصورة");W("boardGo","جاري تجهيز اللوحة");W("expGo","جاري تجهيز اللوحة")})();
 /* سؤال المشرف عند تصدير «لوحة»: هل يطبّق التعديلات الجديدة (اسم الوالدة + لون حاملي لقب القبيلة)؟ */
-let AWPN=true;
+let AWPR=null;const AWPAPER={A4:[210,297],A3:[297,420],A2:[420,594],A1:[594,841],A0:[841,1189]};
+let AWPN=false; /* false = الشكل القديم. غيّرها إلى true ويرجع الشكل الجديد مع السؤال */
+function awPaperCard(){return`<div class="cd"><h3>مقاس الورق</h3>`+Object.keys(AWPAPER).map(k=>`<label class="opt" style="align-items:flex-start"><input type="radio" name="awpr" value="${k}"${AWPR===k?" checked":""} onchange="AWPR=this.value"><span><b>${k}</b><div class="mu" style="font-size:12.5px">${AWPAPER[k][0]/10} × ${AWPAPER[k][1]/10} سم</div></span></label>`).join("")+`<div class="mu" style="font-size:12.5px;margin-top:6px">كل ما كبر الورق كبر الاسم على الورقة، والخط يتكيّف مع المقاس. كل الأفراد يظهرون ولا يُحذف أحد. بعد التجهيز أعرض لك حجم الاسم الفعلي بالنقطة.</div></div>`}
+function printSheet(){cl();let m="";try{m=localStorage.getItem("meP")||""}catch(e){}AWP=[m,typeof ME!=="undefined"?ME:"",egoOf,sel].find(c=>c&&P[c])||defEgo();AWM="poster";AWPR=AWPR||"A3";
+ scr("طباعة الشجرة",awPaperCard()+awBody(),'<button class="btn" onclick="awGo()">🖨 تجهيز للطباعة</button>')}
 function awAskPoster(){return new Promise(res=>{const d=document.createElement("div");d.id="awq";d.style.cssText="position:fixed;inset:0;z-index:600;background:#0009;display:flex;align-items:center;justify-content:center;padding:20px;direction:rtl";
  d.innerHTML='<div style="background:var(--card);color:var(--tx);border:1px solid var(--ln);border-radius:18px;padding:18px;max-width:420px;width:100%;line-height:1.9"><b style="font-size:17px;display:block;margin-bottom:6px">تعديلات جديدة على اللوحة</b><div style="font-size:14px">• اسم الوالدة يظهر في أسفل الشجرة تحت اسم الوالد، بنفس شكل الخانة.<br>• الجد وأبناؤه وأحفاده الذكور (حاملو لقب القبيلة) بلون مميز.<br>• جذع أكبر بلون الخشب تطلع منه الأغصان، واسم الأب بعرض الجذع.</div><div style="margin:8px 0 12px;font-size:14px"><b>تبغى تطبقها على هذي اللوحة؟</b></div><div style="display:flex;gap:8px"><button class="btn" data-v="1">نعم، طبّقها</button><button class="btn o" data-v="0">لا، بدونها</button></div><button class="btn o" data-v="" style="margin-top:8px;border-color:var(--ln);color:var(--mu)">إلغاء</button></div>';
  d.addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;d.remove();res(b.dataset.v===""?null:b.dataset.v==="1")});document.body.appendChild(d)})}
-(function(){const f=window.awGo;if(typeof f!=="function")return;window.awGo=async function(){if(AWM==="poster"){const a=await awAskPoster();if(a===null)return;AWPN=a}return f.apply(this,arguments)}})();
+(function(){const f=window.awGo;if(typeof f!=="function")return;window.awGo=async function(){return f.apply(this,arguments)}})();
 </script>
 <style id="req-css">
 .pn.full{height:100%;max-height:100%;border-radius:0;padding-top:0;animation:fade .2s both}
@@ -4969,6 +4974,33 @@ function alert0(t){msg=t;draw()}
 root.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.id==="evgn"){e.preventDefault();verify()}});
 })();
 
+</script>
+<script id="print-js">
+/* طباعة الشجرة: بعد تجهيز اللوحة بمقاس الورق، أزرار PDF بمقاس الورقة الحقيقي وطباعة مباشرة */
+(function(){
+ const g=window.awGo;if(typeof g!=="function")return;
+ const pdfOf=async p=>{
+  const jb=await new Promise(r=>p.cv.toBlob(r,"image/jpeg",.92));if(!jb)throw new Error("jpeg");
+  const j=new Uint8Array(await jb.arrayBuffer()),en=new TextEncoder(),pr=[],of=[];let n0=0;
+  const ad=x=>{pr.push(x);n0+=x.length},ob=(n,s)=>{of[n]=n0;ad(en.encode(`${n} 0 obj\n${s}\nendobj\n`))};
+  const wp=(p.mm[0]/25.4*72).toFixed(2),hp=(p.mm[1]/25.4*72).toFixed(2);
+  ad(en.encode("%PDF-1.4\n"));ob(1,"<</Type/Catalog/Pages 2 0 R>>");ob(2,"<</Type/Pages/Kids[3 0 R]/Count 1>>");ob(3,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${wp} ${hp}]/Resources<</XObject<</Im0 4 0 R>>>>/Contents 5 0 R>>`);
+  of[4]=n0;ad(en.encode(`4 0 obj\n<</Type/XObject/Subtype/Image/Width ${p.cv.width}/Height ${p.cv.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${j.length}>>\nstream\n`));ad(j);ad(en.encode("\nendstream\nendobj\n"));
+  const cs=`q ${wp} 0 0 ${hp} 0 0 cm /Im0 Do Q`;ob(5,`<</Length ${cs.length}>>\nstream\n${cs}\nendstream`);
+  const xo=n0;ad(en.encode("xref\n0 6\n0000000000 65535 f \n"+[1,2,3,4,5].map(n=>String(of[n]).padStart(10,"0")+" 00000 n \n").join("")+`trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${xo}\n%%EOF`));
+  return new Blob(pr,{type:"application/pdf"})};
+ window.awPrintGo=async function(mode){try{const p=window.AWPRINT;if(!p)return toast("جهّز اللوحة أولاً");toast("جاري تجهيز ملف PDF…");
+  const blob=await pdfOf(p),name="شجرة-"+p.name+"-"+p.paper+".pdf",f=new File([blob],name,{type:"application/pdf"});
+  if(mode==="print"){const url=URL.createObjectURL(blob);try{const fr=document.createElement("iframe");fr.style.cssText="position:fixed;right:0;bottom:0;width:0;height:0;border:0";fr.onload=()=>{try{fr.contentWindow.focus();fr.contentWindow.print()}catch(e){window.open(url,"_blank")}};fr.src=url;document.body.appendChild(fr);setTimeout(()=>fr.remove(),120000);return}catch(e){window.open(url,"_blank");return}}
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==="AbortError")return}
+  try{const dl=await claude.use("downloads");await dl.save({filename:name,data:blob});return}catch(e){}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();toast("بدأ التحميل كملف",1)}catch(e){toast("ما قدرت أجهّز الملف: "+(e.message||e))}};
+ window.awGo=async function(){window.AWPRINT=null;const r=await g.apply(this,arguments);
+  try{const p=window.AWPRINT;if(AWM==="poster"&&AWPR&&p){const s=stk[stk.length-1];if(s&&s.t==="المعاينة"){
+   const pt=p.pt,v=pt>=8?"مريح للقراءة":pt>=6?"مقبول لكنه صغير على كبار السن":"صغير جداً، اختر مقاساً أكبر";
+   s.b=`<div class="cd"><b>${p.paper} (${p.mm[0]/10} × ${p.mm[1]/10} سم)</b><div class="mu" style="margin-top:4px;line-height:1.9">حجم الاسم على الورقة ≈ ${pt.toFixed(1)} نقطة، ${v}. الدقة ${Math.round(p.dpi)} نقطة في البوصة.</div></div>`+s.b;
+   s.f='<button class="btn" onclick="awPrintGo(\'share\')">📎 حفظ / مشاركة PDF للطباعة</button><button class="btn o" style="margin-top:8px" onclick="awPrintGo(\'print\')">🖨 طباعة الآن</button>';drawScr()}}}catch(e){}
+  return r}})();
 </script>
 </body>
 </html>
