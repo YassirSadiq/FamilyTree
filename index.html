@@ -5354,17 +5354,28 @@ window.undoAsk=function(){if(!UJ.length)return undoLast();
   if(d.sp||d.sh)Object.values(R).forEach(x=>{if(x&&x.sex===p.sex&&!x.dead&&ok(x.code))al[x.code]=1});
   return{allow:al,pacl:ph}};
  window.pvMigrateAcl=async function(){
-  const R=RAW||P,L=Object.values(R).filter(p=>p&&p.code);let n=0,f=0;
-  for(const p of L){try{
-   const pr=await pvReq("GET","private/"+p.code),d=pvEff(p,pr),ac=pvAcl(p,d);
-   if(pr&&typeof pr==="object")await pvReq("PATCH","private/"+p.code,{allow:ac.allow});
-   if(p.sex!=="F")await pvReq("PUT","photoacl/"+p.code,ac.pacl);n++}catch(e){f++}}
+  const R=RAW||P,L=Object.values(R).filter(p=>p&&p.code);let n=0,f=0,i=0,err="";
+  const box=document.createElement("div");
+  box.style.cssText="position:fixed;bottom:80px;left:16px;right:16px;z-index:99999;background:#14264a;color:#fff;padding:12px;border-radius:14px;text-align:center;direction:rtl;pointer-events:none";
+  document.body.appendChild(box);
+  const show=()=>box.textContent="جاري تحديث الصلاحيات… "+(n+f)+" من "+L.length;
+  const req=(m,u,b)=>Promise.race([pvReq(m,u,b),new Promise((_,no)=>setTimeout(()=>no(new Error("انتهت مهلة الاتصال")),15000))]);
+  const one=async p=>{try{
+   const pr=await req("GET","private/"+p.code);
+   await new Promise(r=>setTimeout(r,0));
+   const d=pvEff(p,pr),ac=pvAcl(p,d);
+   if(pr&&typeof pr==="object")await req("PATCH","private/"+p.code,{allow:ac.allow});
+   if(p.sex!=="F")await req("PUT","photoacl/"+p.code,ac.pacl);n++}catch(e){f++;err=(e&&e.message)||""}
+   show()};
+  show();
+  while(i<L.length){await Promise.all(L.slice(i,i+4).map(one));i+=4;if(!n&&f>=8)break}
+  box.remove();
   if(!f)try{localStorage.setItem("aclMig1","1")}catch(e){}
-  toast("تم تحديث الصلاحيات لـ "+n+" شخص"+(f?" (تعذّر "+f+")":""),!f)};
+  if(f)alert("تم تحديث "+n+" وتعذّر "+f+(err?"\nالسبب: "+err:""));else toast("تم تحديث الصلاحيات لـ "+n+" شخص",true)};
  let askedA=false;
  setInterval(()=>{try{
-  if(askedA||!adm()||!RAW||!window.pvReq)return;let f="";try{f=localStorage.getItem("aclMig1")}catch(e){}if(f)return;askedA=true;
-  if(confirm("تحديث صلاحيات قراءة الجوال والموقع والصور لكل الأعضاء (مرة واحدة). تأكد أنك نشرت قواعد Firebase الجديدة أولًا. متابعة؟"))pvMigrateAcl()
+  if(askedA||!adm()||!RAW||!window.pvReq)return;let f="";try{f=localStorage.getItem("aclMig1")}catch(e){}if(f)return;try{if(Date.now()-(+localStorage.getItem("aclLater")||0)<864e5)return}catch(e){}askedA=true;
+  if(confirm("تحديث صلاحيات قراءة الجوال والموقع والصور لكل الأعضاء (مرة واحدة). تأكد أنك نشرت قواعد Firebase الجديدة أولًا. متابعة؟"))pvMigrateAcl();else try{localStorage.setItem("aclLater",Date.now())}catch(e){}
  }catch(e){}},5000);
 })();
 </script>
