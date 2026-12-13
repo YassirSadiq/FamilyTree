@@ -3,24 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script>
-/* تحجيم حسب عرض الشاشة: الجوال الأعرض من جوال التصميم يعرض نفس التصميم مكبّرًا بنفس النسبة (بدل ما تتغير النسب).
-   للتجربة: أضف ?w=1 للرابط لعرض عرض الشاشة، أو ?refw=393 لتغيير العرض المرجعي على هذا الجهاز، أو ?refw=0 لإيقاف التحجيم. */
-(function(){
- var REF=360,mv=document.querySelector('meta[name="viewport"]'),B="width=device-width, initial-scale=1, viewport-fit=cover";
- try{var q=location.search.match(/[?&]refw=(\d+)/);if(q)localStorage.setItem("refw",q[1]);var s=parseInt(localStorage.getItem("refw"));if(s>=0)REF=s;
-  if(/[?&]w=1(&|$)/.test(location.search))addEventListener("load",function(){alert("عرض شاشتك: "+Math.min(screen.width,screen.height)+"\nالعرض المرجعي: "+REF)})}catch(e){}
- function dev(){return Math.min(screen.width,screen.height)}
- function apply(){
-  if(!mv)return;var c=mv.getAttribute("content")||"";if(c.indexOf("user-scalable=no")>-1)return;
-  var land=matchMedia("(orientation: landscape)").matches,d=dev(),on=REF>=300&&!land&&d<=600&&d>REF;
-  window.__vpS=on?d/REF:1;
-  var n=on?"width="+REF+", viewport-fit=cover":B;if(c!==n)mv.setAttribute("content",n)
- }
- apply();
- try{matchMedia("(orientation: landscape)").addEventListener("change",apply)}catch(e){addEventListener("orientationchange",apply)}
-})();
-</script>
 <meta name="theme-color" content="#fbf8ec">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1783,16 +1765,23 @@ async function awEgoCanvasFull(c){const T=awEgoTree(c);if(!T)return toast("اخ�
  return{cv,name:u.name,lw:W}}
 /* ===== تصدير «لوحة»: شجرة مزخرفة، جذعها سلسلة النسب وأوراقها الذرية (على شكل اللوحات الجدارية) ===== */
 async function awPosterCanvas(c,hideF){
+ if(typeof AWPR!=="undefined"&&AWPR&&typeof AWPAPER!=="undefined"&&AWPAPER[AWPR]&&!(window.AWT&&window.AWT.go)){
+  const cands=[];for(const sp of(awSt()==="natural"?[[.36,4],[.36,2],[.3,2]]:[[.47,4],[.47,2],[.42,4],[.3,2]]))cands.push({span:sp[0],p:sp[1]});
+  let best=null;try{for(const cc of cands){window.AWT={...cc,dry:1,go:1};const r=await awPosterCanvas(c,hideF);if(r&&r.pt&&(!best||r.pt>best.pt))best={cc,pt:r.pt}}
+   window.AWT={...(best?best.cc:{}),go:1};return await awPosterCanvas(c,hideF)}finally{window.AWT=null}}
  const u=P[c];if(!u)return toast("اختر الاسم أولاً"),null;
  if(hideF&&u.sex==="F")return toast("الفرد المحدد أنثى، ألغِ «إخفاء الإناث» أو اختر غيره"),null;
- const NEW=typeof AWPN==="undefined"||AWPN!==false,MOM=NEW&&u.mother&&P[u.mother]?P[u.mother].name:"",PRN=typeof AWPR!=="undefined"&&!!AWPR&&typeof AWPAPER!=="undefined"&&!!AWPAPER[AWPR],CMP=PRN;
+ const NAT=typeof awSt==="function"&&awSt()==="natural",NEW=NAT||(typeof AWPN==="undefined"||AWPN!==false),MOM=NEW&&u.mother&&P[u.mother]?P[u.mother].name:"",PRN=typeof AWPR!=="undefined"&&!!AWPR&&typeof AWPAPER!=="undefined"&&!!AWPAPER[AWPR],CMP=PRN;
  const seen=new Set([c]),root=awBuild(u,hideF,seen,allKids);
  if(!root.kids.length)return toast("ما لهذا الفرد أبناء مسجّلون"),null;
  await awFont();
- const FF="Tajawal,system-ui,sans-serif",PI=Math.PI,A0=-.3*PI,A1=1.3*PI;
+ const FF="Tajawal,system-ui,sans-serif",PI=Math.PI,AT=window.AWT||{},SP=CMP?(AT.span||.42):.3,A0=-SP*PI,A1=(1+SP)*PI,PP=CMP?(AT.p||4):2,EX=CMP?(AT.ex||1):1,EY=CMP?(AT.ey||1):1;
+ /* شكل التاج للطباعة: دائرة ممتدة نحو الزوايا (شبه مربع) لاستغلال مساحة الورقة */
+ const gf=PP>2?a=>1/Math.pow(Math.pow(Math.abs(Math.cos(a)),PP)+Math.pow(Math.abs(Math.sin(a)),PP),1/PP):a=>1,
+  mf=a=>{if(!(PP>2)&&EX===1&&EY===1)return 1;const e=2e-3,f=t=>[EX*gf(t)*Math.cos(t),EY*gf(t)*Math.sin(t)],p1=f(a+e),p0=f(a-e);return Math.hypot(p1[0]-p0[0],p1[1]-p0[1])/(2*e)};
  const all=[];(function col(n){all.push(n);n.kids.forEach(col)})(root);
  {const TRIBE_D=2;const mk=(n,pm)=>n.kids.forEach(k=>{k.ml=!!pm&&k.p.sex==="M"&&(!NEW||(k.d<=TRIBE_D&&!/\(رضاعة\)/.test(k.p.name)));mk(k,k.ml)});mk(root,u.sex!=="F")}
- const TRB=NEW&&u.sex!=="F"&&all.some(n=>n.ml);
+ const TRB=NEW&&awMl()&&u.sex!=="F"&&all.some(n=>n.ml);
  const real=[...new Set(all.map(n=>n.p))],N=all.length-1,maxD=Math.max(...all.map(n=>n.d));
  const cm=document.createElement("canvas").getContext("2d");cm.direction="rtl";
  let li=0;const L=root.lv;
@@ -1804,11 +1793,11 @@ async function awPosterCanvas(c,hideF){
  let fs,rad,Rmax,medR,S1=1,S2=1;
  /* حساب أنصاف الأقطار؛ sc = تكبير أوراق الجيل الأول (أبناء الفرد) إذا كانت الصورة غير مزدحمة */
  const lay=(fv,sc,sc2,sc3)=>{cm.font=`700 ${fv}px ${FF}`;all.forEach(n=>{n.sc=n.d===1?sc:n.d===2?(sc2||1):n.d>=3?(sc3||1):1;n.w=(cm.measureText(n.p.name).width+fv*1.3)*n.sc});
-  const th0=fv*(CMP?1.3:1.75),lm=byD.map(a=>a?Math.max(...a.map(n=>n.w)):0),mR=Math.max(62,fv*3.1),rd=[0],bw=[0],kk=[0],gp=d=>lm[d]/2+lm[d+1]/2+fv*(CMP?.4:.8);
+  const th0=fv*(CMP?(AT.th||1.3):1.75),lm=byD.map(a=>a?Math.max(...a.map(n=>n.w)):0),mR=Math.max(62,fv*3.1),rd=[0],bw=[0],kk=[0],gp=d=>lm[d]/2+lm[d+1]/2+fv*(CMP?.4:.8);
   for(let d=1;d<=maxD;d++){
    const arr=byD[d].slice().sort((x,y)=>x.a-y.a),thd=th0*(d===1?sc:d===2?(sc2||1):(sc3||1));
    const r0=d===1?mR*1.8+lm[1]/2:rd[d-1]+bw[d-1]+lm[d-1]/2+lm[d]/2+fv*(CMP?.4:.8);
-   let md=1e9;for(let i=1;i<arr.length;i++)md=Math.min(md,arr[i].a-arr[i-1].a);
+   let md=1e9;for(let i=1;i<arr.length;i++)md=Math.min(md,(arr[i].a-arr[i-1].a)*mf((arr[i].a+arr[i-1].a)/2));
    const need=arr.length>1&&md>1e-6?thd*(CMP?1.0:1.08)/md:0,step=lm[d]*.6;
    let bk=1,br0=Math.max(r0,need),be=br0;
    if(d>=2)for(let k=2;k<=(CMP?6:3);k++){const rk=Math.max(r0,need/k),e=rk+(k-1)*step;if(e<be-1){be=e;bk=k;br0=rk}}
@@ -1823,23 +1812,26 @@ async function awPosterCanvas(c,hideF){
   const Rl2=Math.min(3600,Math.max(L0.R*1.3,780));for(const c of[2,1.75,1.5,1.3,1.15]){if(lay(fs,S1,c).R<=Rl2){S2=c;break}}}
  let S3=1;if(!CMP){const R3=lay(fs,S1,S2,1).R,Rl3=Math.min(3700,Math.max(R3*1.2,800));for(const c of[1.25,1.18,1.12,1.08]){if(lay(fs,S1,S2,c).R<=Rl3){S3=c;break}}}
  {const LF=lay(fs,S1,S2,S3);medR=LF.mR;rad=LF.rd;Rmax=LF.R}
- const th=fs*(CMP?1.3:1.75);
- const TK=NEW?Math.max(2,Math.min(4.6,1.4+root.kids.length*.18)):1,tw=TK*.72*Math.max(medR*1.35,Math.min(.04*Rmax,medR*1.6)),rows=Math.min(anc.length,26),secMin=Math.max(58,fs*2.2),secMax=Math.max(secMin,tw*(NEW?1.25:1.5)),rootZ=Math.max(150,tw*(NEW?.6:1.2));
+ const th=fs*(CMP?(AT.th||1.3):1.75);
+ let Rx=Rmax,Ru=Rmax,Rd=Rmax*Math.sin(.3*PI);
+ if(CMP){Rx=0;Ru=0;Rd=0;all.forEach(n=>{if(!n.d)return;const a=n.a,rr=n.r*gf(a),hl=n.w/2+fs*.2*(n.sc||1),hh=th*(n.sc||1)*.5,th2=Math.atan2(-EY*Math.sin(a),EX*Math.cos(a)),ca=Math.cos(th2),sa=-Math.sin(th2),cxn=EX*rr*Math.cos(a),cyn=-EY*rr*Math.sin(a),hx=hl*Math.abs(ca)+hh*Math.abs(sa),hy=hl*Math.abs(sa)+hh*Math.abs(ca);Rx=Math.max(Rx,Math.abs(cxn)+hx);Ru=Math.max(Ru,-cyn+hy);Rd=Math.max(Rd,cyn+hy)})}
+ const TK=NEW?(NAT?Math.max(1.8,Math.min(3,1.1+root.kids.length*.1)):Math.max(2,Math.min(4.6,1.4+root.kids.length*.18))):1,tw=NAT?Rmax*Math.max(.1,Math.min(.15,.07+root.kids.length*.006)):TK*.72*Math.max(medR*1.35,Math.min(.04*Rmax,medR*1.6)),rows=Math.min(anc.length,26),secMin=Math.max(58,fs*2.2),secMax=Math.max(secMin,tw*(NEW?1.25:1.5)),rootZ=Math.max(150,tw*(NEW||CMP?.6:1.2));
  /* الجذع أقسام: الفرد في الأعلى (الأصغر)، وكل جد أكبر من اللي فوقه، وأكبرها الجد الأقدم في الأسفل */
- const Ht0=Math.max(520,(rows+1)*secMin+rootZ+60,Rmax*(NEW?.4:.3)),secH=Math.max(secMin,Math.min(secMax,(Ht0-rootZ)/(rows+1))),Ht=Math.max(Ht0,(rows+1)*secH+rootZ),rowH=secH;
+ const Ht0=Math.max(520,(rows+1)*secMin+rootZ+60,Rmax*(NEW?.4:CMP?.2:.3)),secH=Math.max(secMin,Math.min(secMax,(Ht0-rootZ)/(rows+1))),Ht=Math.max(Ht0,(rows+1)*secH+rootZ),rowH=secH;
  const secW=q=>tw*(1+1.1*(1-Math.exp(-q/3.5)));
- const W0=2*Rmax+520,kt=Math.max(1,Math.min(CMP?5:2.6,W0/1700)),W=Math.max(1500,Math.ceil(2*Rmax+300*kt));
- const HD=Math.round(300*kt),Dc=Rmax*Math.sin(.3*PI)+th*.4,cyC=HD+Rmax+70*kt,cy0=cyC+Dc,cx=W/2,baseY=cy0+Ht,FT=Math.round(150*kt);
- const SPN=awSp("poster")?awWives(u):[],H=Math.ceil(Math.max(baseY+(190+100*((SPN.length?1:0)+(MOM?1:0)))*kt,cy0+Rmax*.2+130*kt)+FT),PG=PRN?AWPAPER[AWPR]:null,DPI=PRN?Math.min(300,Math.sqrt(16e6/((PG[0]/25.4)*(PG[1]/25.4)))):0,PW=PRN?Math.round(PG[0]/25.4*DPI):0,PH=PRN?Math.round(PG[1]/25.4*DPI):0,KP=PRN?Math.min(PW/W,PH/H):0,s=PRN?KP:awScale(W,H);
+ const W0=2*Rmax+520,kt=Math.max(1,Math.min(CMP?5:2.6,W0/1700)),W=Math.max(1500,Math.ceil(2*Rx+(CMP?(AT.wpad||170):300)*kt));
+ const HD=Math.round((CMP?215:300)*kt),Dc=Rd+th*.4,cyC=HD+Ru+(CMP?30:70)*kt,cy0=cyC+Dc,cx=W/2,baseY=cy0+Ht,FT=Math.round((CMP?130:150)*kt);
+ const SPN=awSp("poster")?awWives(u):[],H=Math.ceil(Math.max(baseY+(CMP?125+104*((SPN.length?1:0)+(MOM?1:0)):190+100*((SPN.length?1:0)+(MOM?1:0)))*kt,cy0+Rmax*.2+130*kt)+FT),PG=PRN?AWPAPER[AWPR]:null,DPI=PRN?Math.min(300,Math.sqrt(16e6/((PG[0]/25.4)*(PG[1]/25.4)))):0,PW=PRN?Math.round(PG[0]/25.4*DPI):0,PH=PRN?Math.round(PG[1]/25.4*DPI):0,KP=PRN?Math.min(PW/W,PH/H):0,s=PRN?KP:awScale(W,H);
+ if(AT.dry)return{pt:fs*KP/DPI*72};
  const cv=document.createElement("canvas");cv.width=PRN?PW:Math.ceil(W*s);cv.height=PRN?PH:Math.ceil(H*s);
- const x=cv.getContext("2d");if(PRN){x.fillStyle="#ecd9ad";x.fillRect(0,0,PW,PH);x.translate((PW-W*KP)/2,(PH-H*KP)/2)}x.scale(s,s);x.direction="rtl";x.textBaseline="alphabetic";
+ const x=cv.getContext("2d");if(PRN){x.fillStyle=NAT?"#f8f1e0":"#ecd9ad";x.fillRect(0,0,PW,PH);x.translate((PW-W*KP)/2,(PH-H*KP)/2)}x.scale(s,s);x.direction="rtl";x.textBaseline="alphabetic";
  let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
  /* الخلفية: ورق قديم */
- {const g=x.createRadialGradient(W/2,H/2,Math.min(W,H)*.12,W/2,H/2,Math.max(W,H)*.78);g.addColorStop(0,"#fcf2dc");g.addColorStop(1,"#e8cd9b");x.fillStyle=g;x.fillRect(0,0,W,H);
+ if(NAT){x.fillStyle="#f8f1e0";x.fillRect(0,0,W,H)}else {const g=x.createRadialGradient(W/2,H/2,Math.min(W,H)*.12,W/2,H/2,Math.max(W,H)*.78);g.addColorStop(0,"#fcf2dc");g.addColorStop(1,"#e8cd9b");x.fillStyle=g;x.fillRect(0,0,W,H);
   for(let i=0;i<Math.min(9000,W*H/3200);i++){x.fillStyle=`rgba(${110+rnd()*30|0},${70+rnd()*30|0},30,${.03+rnd()*.05})`;x.beginPath();x.arc(rnd()*W,rnd()*H,(.6+rnd()*2.2)*kt,0,7);x.fill()}
   for(let i=0;i<14;i++){const gx=rnd()*W,gy=rnd()*H,gr=(80+rnd()*220)*kt,g2=x.createRadialGradient(gx,gy,0,gx,gy,gr);g2.addColorStop(0,"rgba(150,100,40,.07)");g2.addColorStop(1,"rgba(150,100,40,0)");x.fillStyle=g2;x.fillRect(gx-gr,gy-gr,gr*2,gr*2)}}
  /* الإطار المزخرف */
- {const m1=26*kt,m2=50*kt,mm=(m1+m2)/2,dia=(X,Y,r)=>{x.beginPath();x.moveTo(X,Y-r);x.lineTo(X+r,Y);x.lineTo(X,Y+r);x.lineTo(X-r,Y);x.closePath();x.fill()};
+ if(!NAT){const m1=26*kt,m2=50*kt,mm=(m1+m2)/2,dia=(X,Y,r)=>{x.beginPath();x.moveTo(X,Y-r);x.lineTo(X+r,Y);x.lineTo(X,Y+r);x.lineTo(X-r,Y);x.closePath();x.fill()};
   x.lineJoin="round";x.strokeStyle="#7d4f22";x.lineWidth=8*kt;x.strokeRect(m1,m1,W-2*m1,H-2*m1);x.strokeStyle="#c79a4a";x.lineWidth=2.4*kt;x.strokeRect(m2,m2,W-2*m2,H-2*m2);
   x.fillStyle="#b8873f";const st=36*kt;for(let X=m2+st;X<W-m2-10;X+=st){dia(X,mm,5*kt);dia(X,H-mm,5*kt)}for(let Y=m2+st;Y<H-m2-10;Y+=st){dia(mm,Y,5*kt);dia(W-mm,Y,5*kt)}
   const cor=(ox,oy,sx,sy)=>{x.save();x.translate(ox,oy);x.scale(sx,sy);const cl=["#7d4f22","#c79a4a","#a8742f","#c79a4a"];[110,88,66,44].forEach((r,i)=>{x.strokeStyle=cl[i];x.lineWidth=(i%2?2.4:4.4)*kt;x.beginPath();x.arc(0,0,r*kt,0,PI/2);x.stroke()});
@@ -1847,21 +1839,22 @@ async function awPosterCanvas(c,hideF){
    x.strokeStyle="#7d4f22";x.lineWidth=3*kt;x.beginPath();x.moveTo(10*kt,10*kt);x.bezierCurveTo(60*kt,20*kt,30*kt,70*kt,70*kt,70*kt);x.stroke();x.restore()};
   cor(m1,m1,1,1);cor(W-m1,m1,-1,1);cor(m1,H-m1,1,-1);cor(W-m1,H-m1,-1,-1)}
  /* العنوان */
- {const cw=Math.min(W*.74,1500*kt),ch=170*kt,cx0=W/2-cw/2,cy1=96*kt;awRR(x,cx0,cy1,cw,ch,ch/2.2);x.fillStyle="rgba(255,249,228,.82)";x.fill();x.strokeStyle="#9a6a2c";x.lineWidth=5*kt;x.stroke();
+ {const cw=Math.min(W*.74,1500*kt),ch=(CMP?130:170)*kt,cx0=W/2-cw/2,cy1=(CMP?66:96)*kt;awRR(x,cx0,cy1,cw,ch,ch/2.2);x.fillStyle="rgba(255,249,228,.82)";x.fill();x.strokeStyle="#9a6a2c";x.lineWidth=5*kt;x.stroke();
   awRR(x,cx0+12*kt,cy1+12*kt,cw-24*kt,ch-24*kt,ch/2.6);x.strokeStyle="#c79a4a";x.lineWidth=2*kt;x.stroke();
-  x.textAlign="center";x.fillStyle="#5a1f2b";x.font=`800 ${62*kt}px ${FF}`;x.fillText(/^\s*شجرة/.test(fname())?fname():"شجرة "+fname(),W/2,cy1+ch*.5,cw-120*kt);
-  x.fillStyle="#7a5524";x.font=`700 ${30*kt}px ${FF}`;x.fillText("ذرية "+u.name,W/2,cy1+ch*.5+46*kt,cw-120*kt)}
- const pos=(r,a)=>[cx+r*Math.cos(a),cyC-r*Math.sin(a)];
+  x.textAlign="center";x.fillStyle="#5a1f2b";x.font=`800 ${(CMP?50:62)*kt}px ${FF}`;x.fillText(/^\s*شجرة/.test(fname())?fname():"شجرة "+fname(),W/2,cy1+ch*.5,cw-120*kt);
+  x.fillStyle="#7a5524";x.font=`700 ${(CMP?26:30)*kt}px ${FF}`;x.fillText("ذرية "+u.name,W/2,cy1+ch*.5+(CMP?38:46)*kt,cw-120*kt)}
+ const pos=(r,a)=>{const g=gf(a);return[cx+EX*r*g*Math.cos(a),cyC-EY*r*g*Math.sin(a)]};
  /* الجذع والجذور */
  const hw=t=>{const y=t*Ht,sf=y/secH-.5,yE=(rows+1)*secH;let w;if(sf<=0)w=tw;else{const a=Math.min(rows,Math.floor(sf)),b=Math.min(rows,a+1),f=Math.min(1,sf-a);w=secW(a)*(1-f)+secW(b)*f}
   if(y>yE){const q=Math.min(1,(y-yE)/Math.max(1,Ht-yE));w=secW(rows)+tw*1.3*q*q}return w};
-  const Zt=NEW?Math.min(Dc*1.0,tw*10):Math.min(Dc*.42,tw*3.4),yT=cy0-Zt,thw=y=>{if(y>=cy0)return hw((y-cy0)/Ht);const v=Math.max(0,(y-yT)/Zt);return hw(0)*((NEW?.72:.3)+(NEW?.28:.7)*Math.sin(v*PI/2))};
+  const Zt=NEW?Math.min(Dc*1.0,tw*10):Math.min(Dc*.42,tw*3.4),yT=cy0-Zt,thw=y=>{if(y>=cy0)return hw((y-cy0)/Ht);const v=Math.max(0,(y-yT)/Zt);return hw(0)*((NAT?.4:NEW?.72:.3)+(NAT?.6:NEW?.28:.7)*Math.sin(v*PI/2))};
  {const g=x.createLinearGradient(cx-tw*2.8,0,cx+tw*2.8,0);g.addColorStop(0,NEW?"#4a2c14":"#4b1722");g.addColorStop(.5,NEW?"#9c6b3a":"#85303f");g.addColorStop(1,NEW?"#4a2c14":"#4b1722");
-  x.lineCap="round";x.strokeStyle=NEW?"#4a2c14":"#4b1722";for(const sg of[-1,1])for(let i=0;i<4;i++){const ox=cx+sg*hw(1)*(.3+i*.28),ex=cx+sg*(hw(1)+tw*(.5+i*.75)),ey=baseY+(30+i*26)*kt;x.lineWidth=Math.max(8,tw*.32-i*tw*.06);x.beginPath();x.moveTo(ox,baseY-30*kt);x.bezierCurveTo(ox+sg*tw*.3,baseY+10*kt,ex-sg*tw*.4,ey,ex,ey);x.stroke()}
+  x.lineCap="round";x.strokeStyle=NEW?"#4a2c14":"#4b1722";for(const sg of[-1,1])for(let i=0;i<4;i++){const ox=cx+sg*hw(1)*(.3+i*.28),ex=cx+sg*(hw(1)+tw*(.5+i*.75)*(NAT?.55:1)),ey=baseY+(30+i*26)*kt;x.lineWidth=Math.max(8,(tw*.32-i*tw*.06)*(NAT?.7:1));x.beginPath();x.moveTo(ox,baseY-30*kt);x.bezierCurveTo(ox+sg*tw*.3,baseY+10*kt,ex-sg*tw*.4,ey,ex,ey);x.stroke()}
   x.beginPath();x.moveTo(cx-thw(yT),yT);for(let y=yT+Zt/14;y<cy0;y+=Zt/14)x.lineTo(cx-thw(y),y);for(let t=0;t<=1.0001;t+=.02)x.lineTo(cx-hw(t),cy0+Ht*t);for(let t=1;t>=-.0001;t-=.02)x.lineTo(cx+hw(t),cy0+Ht*t);for(let y=cy0-Zt/14;y>=yT;y-=Zt/14)x.lineTo(cx+thw(y),y);x.closePath();x.fillStyle=g;x.fill();x.strokeStyle=NEW?"#2e1a0b":"#33101a";x.lineWidth=4*kt;x.stroke();if(NEW){const rt=thw(yT+4);x.beginPath();x.ellipse(cx,yT+2,rt,rt*.6,0,0,7);x.fillStyle="#6b4423";x.fill()}
   if(NEW){x.strokeStyle="rgba(240,195,135,.2)";x.lineWidth=2.6*kt;for(let i=-4;i<=4;i++){if(!i)continue;x.beginPath();for(let t=0;t<=1.0001;t+=.05){const px=cx+(i+.5)*hw(t)*.22+Math.sin(t*7+i*2)*tw*.04;t?x.lineTo(px,cy0+Ht*t):x.moveTo(px,cy0)}x.stroke()}
   x.strokeStyle="rgba(40,22,8,.3)";for(let i=-3;i<=3;i++){x.beginPath();for(let y=yT;y<=cy0+1;y+=Zt/14){const px=cx+i*thw(y)*.3+Math.sin(y/90+i)*tw*.03;y===yT?x.moveTo(px,y):x.lineTo(px,y)}x.stroke()}}
   x.strokeStyle=NEW?"rgba(40,22,8,.34)":"rgba(30,8,14,.28)";x.lineWidth=2*kt;for(let i=-3;i<=3;i++){if(!i)continue;x.beginPath();for(let t=0;t<=1.0001;t+=.05){const px=cx+i*hw(t)*.27+Math.sin(t*9+i)*tw*.03;t?x.lineTo(px,cy0+Ht*t):x.moveTo(px,cy0)}x.stroke()}}
+ if(NAT){x.lineWidth=2.4*kt;for(let i=1;i<=6;i++){x.strokeStyle=`rgba(236,192,132,${.34-i*.035})`;x.beginPath();x.ellipse(cx-tw*.1,cy0+Ht*.2,tw*(.1+i*.11),tw*(.07+i*.07),0,0,7);x.stroke()}}
  /* الأغصان */
  const bw=d=>Math.max(2,fs*.72*Math.pow(.74,d-1)*(kt>1.4?1.15:1));
  /* الأغصان: تخرج من الجذع بنفس سماكته ثم تصغر شيئاً فشيئاً مع كل جيل حتى تصير خطاً رفيعاً */
@@ -1879,25 +1872,33 @@ async function awPosterCanvas(c,hideF){
     Lp.push([px+nx*w,py+ny*w]);Rp.push([px-nx*w,py-ny*w])}
    x.beginPath();Lp.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));for(let i=NN;i>=0;i--)x.lineTo(Rp[i][0],Rp[i][1]);x.closePath();x.fill()};
   const br=(n,pr,pa)=>{const r=n.r,[X1,Y1]=pos(r,n.a);let X0,Y0,c1x,c1y,c2x,c2y;
-  if(!pr&&NEW){const sa=Math.sin(n.a),ca=Math.cos(n.a),tp=thw(yT+4);Y0=yT+tp*.55*(1-sa);X0=cx+ca*tp*.8;const dx=X1-X0,dy=Y0-Y1,up=Math.max(60*kt,dy*.3);c1x=X0+dx*.3;c1y=Y0-up*.5;[c2x,c2y]=pos(r*.7,n.a)}
+  if(!pr&&NAT&&AT1.get(n)){const A=AT1.get(n);X0=A.x;Y0=A.y;const L=Math.hypot(X1-X0,Y1-Y0),sg=A.sd||(X1>=cx?1:-1),d0=A.sd===0?[0,-1]:[sg*Math.cos(.62),-Math.sin(.62)];c1x=X0+d0[0]*L*.4;c1y=Y0+d0[1]*L*.4;c2x=X1-Math.cos(n.a)*L*.3;c2y=Y1+Math.sin(n.a)*L*.3}
+  else if(!pr&&NEW){const sa=Math.sin(n.a),ca=Math.cos(n.a),tp=thw(yT+4);Y0=yT+tp*.55*(1-sa);X0=cx+ca*tp*.8;const dx=X1-X0,dy=Y0-Y1,up=Math.max(60*kt,dy*.3);c1x=X0+dx*.3;c1y=Y0-up*.5;[c2x,c2y]=pos(r*.7,n.a)}
   else if(!pr){const sa=Math.sin(n.a),ca=Math.cos(n.a),u=Math.pow(Math.min(1,Math.max(0,1-sa*.9)),1.15);Y0=yT+(cy0-.1*secH-yT)*u;X0=cx+Math.sign(ca||1)*thw(Y0)*.8*Math.min(1,Math.abs(ca)*1.6);
    const up=Math.max(70*kt,(Y0-Y1)*.38);c1x=X0+(X1-X0)*.06;c1y=Y0-up;[c2x,c2y]=pos(r*.7,n.a)}
   else{[X0,Y0]=pos(pr,pa);const da=n.a-pa;[c1x,c1y]=pos(pr+(r-pr)*.45,pa+da*.12);[c2x,c2y]=pos(pr+(r-pr)*.8,n.a-da*.12)}
   const w0=WT(n.d-1),w1=n.kids.length?WT(n.d):Math.max(2.4,Math.min(WT(n.d),th*(n.sc||1)*.3));
    x.fillStyle=NEW?(n.d%2?"#6b4423":"#80552d"):(n.d%2?"#6d2a44":"#7b3550");taper(X0,Y0,c1x,c1y,c2x,c2y,X1,Y1,w0,Math.min(w0,w1));if(NEW){x.strokeStyle="rgba(45,25,8,.5)";x.lineWidth=Math.max(.8,kt*.8);x.stroke()}deco(X0,Y0,c1x,c1y,c2x,c2y,X1,Y1,n.d*97+Math.round(X1+Y1));n.kids.forEach(k=>br(k,r,n.a))};
+  const AT1=new Map();
+  if(NAT){const info=root.kids.map(n=>{const[X,Y]=pos(n.r,n.a);return{n,X,Y,dx:X-cx}}),gap=WT1*1.25,yLo=cy0-WT1*.5,yHi=yT+WT1*.55,tw0=thw(yT+4);
+   for(const sd of[-1,1,0]){const g=info.filter(o=>sd===0?Math.abs(o.dx)<tw*.45:(Math.sign(o.dx)===sd&&Math.abs(o.dx)>=tw*.45));if(!g.length)continue;
+    if(sd===0){g.sort((a,b)=>a.dx-b.dx);g.forEach((o,i)=>{const fx=g.length>1?(i/(g.length-1)-.5)*2:0;AT1.set(o.n,{x:cx+fx*tw0*.75,y:yT+tw0*.2*Math.abs(fx),sd:0})});continue}
+    g.sort((a,b)=>b.Y-a.Y);let prev=yLo+gap;g.forEach(o=>{let y=o.Y+Math.abs(o.dx)*Math.tan(.62);y=Math.min(y,yLo);y=Math.max(y,yHi);y=Math.min(y,prev-gap);o.ay=y;prev=y});
+    const mn=Math.min(...g.map(o=>o.ay));if(mn<yHi){const k=(yLo-yHi)/(yLo-mn);g.forEach(o=>{o.ay=yLo-(yLo-o.ay)*k})}
+    g.forEach(o=>AT1.set(o.n,{x:cx+sd*Math.max(0,thw(o.ay)-WT1*.15),y:o.ay,sd}))}}
   root.kids.forEach(k=>br(k,0,PI/2))}
  /* الأوراق */
  const COL=["","#2ea6e6","#f3aa8c","#7fcf7a","#f6d743","#f9e57a"];
  {x.textAlign="center";x.font=`700 ${fs}px ${FF}`;
-  all.forEach(n=>{if(!n.d)return;const[X,Y]=pos(n.r,n.a),sc=n.sc||1,len=n.w+fs*.4*sc,hh=th*sc/2;let a=-n.a;
-   x.save();x.translate(X,Y);x.rotate(a);const fill=n.ml&&awMl()?"#7c4dcc":"#7fcf7a";
+  all.forEach(n=>{if(!n.d)return;const[X,Y]=pos(n.r,n.a),sc=n.sc||1,len=n.w+fs*.4*sc,hh=th*sc/2;let a=CMP&&(EX!==1||EY!==1)?Math.atan2(-EY*Math.sin(n.a),EX*Math.cos(n.a)):-n.a;
+   x.save();x.translate(X,Y);x.rotate(a);const fill=n.ml&&awMl()?"#7c4dcc":NAT?(n.p.sex==="F"?"#f4b3cf":"#a9d98b"):"#7fcf7a";
    x.beginPath();x.moveTo(-len/2,0);x.quadraticCurveTo(-len*.1,-hh*1.95,len/2,0);x.quadraticCurveTo(-len*.1,hh*1.95,-len/2,0);x.closePath();x.fillStyle=fill;x.fill();x.strokeStyle="rgba(60,50,10,.45)";x.lineWidth=1.2;x.stroke();
    x.restore();
    x.save();x.translate(X,Y);if(Math.cos(a)<0)a+=PI;x.rotate(a);x.font=`700 ${fs*sc}px ${FF}`;x.fillStyle=n.ml&&awMl()?"#fff":"#2b2410";x.fillText(n.p.name,0,fs*.33*sc,n.w);x.restore()})}
  /* أقسام الجذع: الفرد ثم آباؤه، كل قسم بحجمه واسمه واضح */
  {x.strokeStyle="rgba(30,8,14,.4)";x.lineWidth=3*kt;for(let q=1;q<=rows+1;q++){const y=cy0+q*secH,w=hw((q*secH)/Ht);x.beginPath();x.moveTo(cx-w+2*kt,y);x.quadraticCurveTo(cx,y+8*kt,cx+w-2*kt,y);x.stroke()}
   for(let q=0;q<=rows;q++){const person=q===0?u:anc[q-1],y=cy0+q*secH+secH*.12,ph=secH*.76,wc=secW(q),w=NEW?2*Math.min(hw((q*secH+secH*.12)/Ht),hw((q*secH+secH*.88)/Ht))-24*kt:wc*2-34*kt,bx=cx-w/2;
-   awRR(x,bx,y,w,ph,ph/2.4);x.fillStyle=NEW?(q===0&&TRB?"#e6dbf8":"#fffaf0"):q===0?(TRB?"#e6dbf8":"#fbe8a6"):"#f6e9c8";x.fill();x.strokeStyle=NEW?(q===0&&TRB?"#7c4dcc":"#cdb88a"):q===0?(TRB?"#7c4dcc":"#9a6a2c"):"#cfa75a";x.lineWidth=(q===0?3.4:2.4)*kt;x.stroke();
+   awRR(x,bx,y,w,ph,ph/2.4);x.fillStyle=NEW?(q===0&&TRB?"#e6dbf8":NAT?"#fffefb":"#fffaf0"):q===0?(TRB?"#e6dbf8":"#fbe8a6"):"#f6e9c8";x.fill();x.strokeStyle=NEW?(q===0&&TRB?"#7c4dcc":"#cdb88a"):q===0?(TRB?"#7c4dcc":"#9a6a2c"):"#cfa75a";x.lineWidth=(q===0?3.4:2.4)*kt;x.stroke();
    let f3=NEW?100:Math.min(ph*.58,wc*.4,52);x.font=`800 ${f3}px ${FF}`;const nm=person.name,tw2=x.measureText(nm).width;if(NEW)f3=Math.min(ph*.7,f3*(w-40*kt)/tw2);else if(tw2>w-24)f3*=(w-24)/tw2;x.font=`800 ${f3}px ${FF}`;x.fillStyle=q===0?"#5a1f2b":"#4a2b12";x.textAlign="center";x.fillText(nm,cx,y+ph/2+f3*.34,w-20)}}
  /* دوائر الإخوة والأعمام بجانب الجذع */
  const cluster=(names,dir,fill,tc,label)=>{if(!names.length)return;names=names.slice(0,30);const cr=Math.max(36,Math.min(52,tw*.3)),bx=cx+dir*(hw(.62)+cr*.9),by=cy0+Ht*.64;let ring=0,i=0,mx=0;
@@ -2179,14 +2180,14 @@ applyFL();
  if(!sh||!vp)return;
  function fit(){
   try{
-   if(sh.hidden||vp.scale/(window.__vpS||1)<=1.02){
+   if(sh.hidden||vp.scale<=1.02){
     sh.style.inset="";sh.style.width="";sh.style.height="";sh.style.transform="";sh.style.transformOrigin="";return}
    const de=document.documentElement;
    sh.style.inset="0 auto auto 0";
    sh.style.width=de.clientWidth+"px";
    sh.style.height=de.clientHeight+"px";
    sh.style.transformOrigin="0 0";
-   sh.style.transform="translate("+vp.offsetLeft+"px,"+vp.offsetTop+"px) scale("+(1/(vp.scale/(window.__vpS||1)))+")";
+   sh.style.transform="translate("+vp.offsetLeft+"px,"+vp.offsetTop+"px) scale("+(1/vp.scale)+")";
   }catch(e){}
  }
  vp.addEventListener("resize",fit);
@@ -2456,16 +2457,16 @@ function rahmSync(){
 (function(){
  const vp=window.visualViewport,mv=document.querySelector('meta[name="viewport"]'),es=document.getElementById("scr");
  if(!es)return;
- let base=mv?mv.getAttribute("content"):"";let locked=false;
- const lock=()=>{if(mv&&!locked){locked=true;base=mv.getAttribute("content");const S=(window.__vpS||1).toFixed(3);mv.setAttribute("content",base+",minimum-scale="+S+",maximum-scale="+S+",user-scalable=no")}};
+ const base=mv?mv.getAttribute("content"):"";let locked=false;
+ const lock=()=>{if(mv&&!locked){locked=true;mv.setAttribute("content",base+",minimum-scale=1,maximum-scale=1,user-scalable=no")}};
  const unlock=()=>{if(mv&&locked){locked=false;mv.setAttribute("content",base)}};
  function fit(){
   try{
    if(!vp)return;
-   if(es.hidden||vp.scale/(window.__vpS||1)<=1.02){es.style.inset="";es.style.width="";es.style.height="";es.style.transform="";es.style.transformOrigin="";return}
+   if(es.hidden||vp.scale<=1.02){es.style.inset="";es.style.width="";es.style.height="";es.style.transform="";es.style.transformOrigin="";return}
    const de=document.documentElement;
    es.style.inset="0 auto auto 0";es.style.width=de.clientWidth+"px";es.style.height=de.clientHeight+"px";
-   es.style.transformOrigin="0 0";es.style.transform="translate("+vp.offsetLeft+"px,"+vp.offsetTop+"px) scale("+(1/(vp.scale/(window.__vpS||1)))+")"
+   es.style.transformOrigin="0 0";es.style.transform="translate("+vp.offsetLeft+"px,"+vp.offsetTop+"px) scale("+(1/vp.scale)+")"
   }catch(e){}}
  function sync(){if(es.hidden){unlock();fit()}else{lock();fit();setTimeout(fit,150);setTimeout(fit,500)}}
  const d0=drawScr;
@@ -2561,15 +2562,17 @@ if(islT&&RAW){try{remask();render()}catch(e){}}
 function awSp(m){let v=null;try{v=localStorage.getItem("awsp")}catch(e){}return v===null?m==="poster":v==="1"}
 function awWives(u){return(u.spouses||[]).filter(k=>P[k]).map(k=>P[k].name+((u.div||[]).includes(k)?" (مطلّقة)":""))}
 function awMl(){try{return localStorage.getItem("awml")==="1"}catch(e){return false}}
-function awOptTxt(){const a=[];if(awMl())a.push("تلوين حاملي اسم الجد");if(awSp(AWM))a.push("إظهار الزوجات");if(hideF)a.push("إخفاء الإناث");if(islT)a.push("الشجرة الإسلامية");if(window.MOMK&&MOMK())a.push("تكرار الأبناء عند الأم");return a.length?"مفعّل: "+a.join(" · "):"بدون تخصيصات. اضغط لتعديل شكل الشجرة قبل التصدير."}
-function awOptSet(k,v){if(k==="h")setHideF(v);else if(k==="i")setIslamic(v);else if(k==="s"){try{localStorage.setItem("awsp",v?"1":"0")}catch(e){}}else if(k==="l"){try{localStorage.setItem("awml",v?"1":"0")}catch(e){}}else momkSet(v);const p=stk[stk.length-2];if(p&&p.rf)p.b=p.rf()}
+function awSt(){try{return localStorage.getItem("awst")==="natural"?"natural":"classic"}catch(e){return"classic"}}
+function awOptTxt(){const a=[];if(awMl())a.push("تلوين حاملي اسم الجد");if(awSt()==="natural")a.push("الشكل الطبيعي");if(awSp(AWM))a.push("إظهار الزوجات");if(hideF)a.push("إخفاء الإناث");if(islT)a.push("الشجرة الإسلامية");if(window.MOMK&&MOMK())a.push("تكرار الأبناء عند الأم");return a.length?"مفعّل: "+a.join(" · "):"بدون تخصيصات. اضغط لتعديل شكل الشجرة قبل التصدير."}
+function awOptSet(k,v){if(k==="h")setHideF(v);else if(k==="i")setIslamic(v);else if(k==="s"){try{localStorage.setItem("awsp",v?"1":"0")}catch(e){}}else if(k==="l"){try{localStorage.setItem("awml",v?"1":"0")}catch(e){}}else if(k==="t"){try{localStorage.setItem("awst",v==="natural"?"natural":"classic")}catch(e){}}else momkSet(v);const p=stk[stk.length-2];if(p&&p.rf)p.b=p.rf()}
 function awOpt(){const o=(chk,k,t,d)=>`<div class="cd"><label class="opt" style="margin:0"><input type="checkbox"${chk?" checked":""} onchange="awOptSet('${k}',this.checked)"><span><b>${t}</b><br><span class="mu" style="font-size:12.5px;line-height:1.8">${d}</span></span></label></div>`;
  scn("تخصيصات الشجرة",()=>`<div class="cd mu" style="line-height:1.9">هذه الخيارات تغيّر طريقة عرض الشجرة وتنعكس على التصدير، ولا تغيّر بياناتك ولا تحذف منها شيئاً. ترجع الأسماء عند إلغاء الخيار.</div>`
  +o(hideF,"h","1 · إخفاء الإناث","لا تظهر أي أنثى في الشجرة أبداً: لا بنات ولا زوجات ولا أمهات، ويُخفى معهن كل من ينتسب للشجرة عن طريق أمه فقط.")
  +o(islT,"i","2 · إخفاء ذرية الإناث (الأسباط) — الشجرة الإسلامية","يظهر لكل شخص أبناؤه الذكور والإناث، وتُكمل ذرية الذكور فقط. أما أبناء البنات (الأسباط) فيُخفون لأن النسب من جهة الأب. تبقى البنت نفسها ظاهرة، وإن كان أبو الطفل موجوداً في الشجرة يظهر عند أبيه.")
  +o(window.MOMK&&MOMK(),"m","3 · تكرار الأبناء عند الأم","إذا تزوّج أقارب من الشجرة (مثل أبناء عم)، يظهر أبناؤهم عند الأب فقط وهذا هو الأصل. فعّل الخيار ليظهروا عند الأب وعند الأم معاً، في الشجرة وفي التصدير.")
  +o(awMl(),"l","4 · تغيير ألوان حاملي اسم الجد (في اللوحة)","يظهر الأبناء الذكور وأبناؤهم الذكور (الذين يحملون اسم الجد) بلون بنفسجي مميز مع مفتاح أسفل اللوحة. إذا ألغيت الخيار تصير كل الأوراق بلون وتنسيق واحد.")
- +o(awSp(AWM),"s","5 · إظهار زوجات صاحب الشجرة","تظهر كل زوجات الشخص تحت اسمه (والمطلّقة بعلامة «مطلّقة»)، في اللوحة وفي صورة «شجرة شخص». أما في «فرد وذريته» فالزوجات تظهر دائماً بين الأب وأبنائه."))}
+  +`<div class="cd"><b>5 · شكل اللوحة</b><label class="opt" style="align-items:flex-start;margin-top:8px"><input type="radio" name="awst" value="classic"${awSt()==="classic"?" checked":""} onchange="awOptSet('t',this.value)"><span><b>الشكل الحالي</b><br><span class="mu" style="font-size:12.5px;line-height:1.8">جذع محمر في أسفل اللوحة عليه خانات أسماء الفرد وآبائه، وتحته شريط بالاسم الكامل. أغصان رفيعة طويلة تخرج من أعلى الجذع، كل غصن ينتهي بورقة اسم ابن أو بنت، وأولادهم أوراق في حلقات حول الجذع على شكل نصف دائرة، كل جيل أبعد من اللي قبله، داخل إطار مزخرف وورق قديم.</span></span></label><label class="opt" style="align-items:flex-start;margin-top:8px"><input type="radio" name="awst" value="natural"${awSt()==="natural"?" checked":""} onchange="awOptSet('t',this.value)"><span><b>الشكل الطبيعي (الجديد)</b><br><span class="mu" style="font-size:12.5px;line-height:1.8">شجرة طبيعية: جذع بني بعروق الخشب يتدرّج بالضيق للأعلى، وتتفرع منه الأغصان يميناً ويساراً على ارتفاعات مختلفة ولا تتلامس، وخانات الأسماء البيضاء على الجذع بعرضه، وأوراق وردية للإناث وخضراء للذكور، على خلفية كريمية سادة.</span></span></label></div>`
+ +o(awSp(AWM),"s","6 · إظهار زوجات صاحب الشجرة","تظهر كل زوجات الشخص تحت اسمه (والمطلّقة بعلامة «مطلّقة»)، في اللوحة وفي صورة «شجرة شخص». أما في «فرد وذريته» فالزوجات تظهر دائماً بين الأب وأبنائه."))}
 function treeOptSheet(){const o=(chk,fn,t,d)=>`<div class="cd"><label class="opt" style="margin:0"><input type="checkbox"${chk?" checked":""} onchange="${fn}(this.checked)"><span><b>${t}</b><br><span class="mu" style="font-size:12.5px;line-height:1.8">${d}</span></span></label></div>`;
  scr("تخصيصات الشجرة",`<div class="cd mu" style="line-height:1.9">اختر كيف تُعرض الشجرة. كل الخيارات للعرض فقط، ولا تغيّر بياناتك ولا تحذف منها شيئاً، وترجع الأسماء عند إلغاء الخيار.</div>`
  +o(hideF,"setHideF","1 · إخفاء الإناث","لا تظهر أي أنثى في الشجرة أبداً: لا بنات ولا زوجات ولا أمهات، ويُخفى معهن كل من ينتسب للشجرة عن طريق أمه فقط.")
@@ -5235,6 +5238,8 @@ root.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.id===
   return r}})();
 </script>
 <script id="edits-js">
+/* شاشة بمحتوى يتحدّث عند التغيير (تحتاجها «تخصيصات الشجرة»؛ نسختها الأصلية محلية داخل سكربت المناسبات فلا تعمل من خارجه) */
+if(typeof window.scn!=="function")window.scn=function(t,fn,ff){const o={t,b:fn?fn():"",f:ff?ff():"",rf:fn,ff};stk.push(o);drawScr();return o};
 /* إخفاء اسم زوجة الأخ (غير محرم) عن بطاقة الأخ */
 window.hideSpOf=function(p){try{if(!p||p.sex!=="M")return false;let m="";try{m=localStorage.getItem("meP")||""}catch(e){}if(!m&&typeof ME!=="undefined")m=ME;const me=P[m];
  if(!me||me.code===p.code)return false;return !!((p.father&&p.father===me.father)||(p.mother&&p.mother===me.mother))}catch(e){return false}};
@@ -5353,29 +5358,48 @@ window.undoAsk=function(){if(!UJ.length)return undoLast();
   ms.forEach(m=>{if(ok(m)&&R[m]&&pvAllowed(p,m,d)){al[m]=1;if(p.sex!=="F"&&!d.hf)ph[m]=1}});
   if(d.sp||d.sh)Object.values(R).forEach(x=>{if(x&&x.sex===p.sex&&!x.dead&&ok(x.code))al[x.code]=1});
   return{allow:al,pacl:ph}};
+ /* تحديث الصلاحيات (مرة واحدة): يحفظ تقدّمه شخصاً شخصاً، فإذا انقطع (إغلاق الصفحة، النت، تعليق المتصفح) يكمل من حيث وقف بدل ما يبدأ من الصفر */
+ const AK="aclDone1",SK="aclSkip1",sleep=t=>new Promise(r=>setTimeout(r,t));
+ const ldA=()=>{let d=[],k={};try{d=JSON.parse(localStorage.getItem(AK)||"[]");k=JSON.parse(localStorage.getItem(SK)||"{}")}catch(e){}return{done:new Set(d),skip:k&&typeof k==="object"?k:{}}};
+ let migRun=false;
  window.pvMigrateAcl=async function(){
-  const R=RAW||P,L=Object.values(R).filter(p=>p&&p.code);let n=0,f=0,i=0,err="";
-  const box=document.createElement("div");
-  box.style.cssText="position:fixed;bottom:80px;left:16px;right:16px;z-index:99999;background:#14264a;color:#fff;padding:12px;border-radius:14px;text-align:center;direction:rtl;pointer-events:none";
-  document.body.appendChild(box);
-  const show=()=>box.textContent="جاري تحديث الصلاحيات… "+(n+f)+" من "+L.length;
-  const req=(m,u,b)=>Promise.race([pvReq(m,u,b),new Promise((_,no)=>setTimeout(()=>no(new Error("انتهت مهلة الاتصال")),15000))]);
-  const one=async p=>{try{
-   const pr=await req("GET","private/"+p.code);
-   await new Promise(r=>setTimeout(r,0));
-   const d=pvEff(p,pr),ac=pvAcl(p,d);
-   if(pr&&typeof pr==="object")await req("PATCH","private/"+p.code,{allow:ac.allow});
-   if(p.sex!=="F")await req("PUT","photoacl/"+p.code,ac.pacl);n++}catch(e){f++;err=(e&&e.message)||""}
-   show()};
-  show();
-  while(i<L.length){await Promise.all(L.slice(i,i+4).map(one));i+=4;if(!n&&f>=8)break}
-  box.remove();
-  if(!f)try{localStorage.setItem("aclMig1","1")}catch(e){}
-  if(f)alert("تم تحديث "+n+" وتعذّر "+f+(err?"\nالسبب: "+err:""));else toast("تم تحديث الصلاحيات لـ "+n+" شخص",true)};
+  if(migRun)return;migRun=true;
+  const R=RAW||P,L=Object.values(R).filter(p=>p&&p.code),st=ldA(),done=st.done,skip=st.skip,total=L.length;
+  const save=()=>{try{localStorage.setItem(AK,JSON.stringify([...done]));localStorage.setItem(SK,JSON.stringify(skip))}catch(e){}};
+  let box=document.getElementById("aclp");if(box)box.remove();
+  box=document.createElement("div");box.id="aclp";box.style.cssText="position:fixed;left:12px;right:12px;top:12px;z-index:9999;background:#0f1d4a;color:#fff;border:1px solid #2a3a7a;border-radius:16px;padding:12px 14px;box-shadow:0 8px 30px #0008;direction:rtl;font:600 14px/1.8 system-ui,sans-serif";
+  box.innerHTML='<div id="aclt"></div><div style="height:8px;background:#27356b;border-radius:6px;margin-top:6px;overflow:hidden"><div id="aclb" style="height:100%;width:0;background:#22c55e;transition:width .25s"></div></div><div style="font-weight:400;font-size:12px;opacity:.8;margin-top:6px">لا تغلق الصفحة. لو انقطع شي يكمل من حيث وقف.</div>';document.body.appendChild(box);
+  const upd=()=>{const n=done.size+Object.keys(skip).length;const t=document.getElementById("aclt"),b=document.getElementById("aclb");if(t)t.textContent="جاري تحديث الصلاحيات: "+n+" من "+total;if(b)b.style.width=(total?Math.round(n*100/total):100)+"%"};
+  let wl=null;try{if(navigator.wakeLock)wl=await navigator.wakeLock.request("screen")}catch(e){}
+  const one=async p=>{
+   for(let t=0;t<3;t++){
+    try{
+     const pr=await pvReq("GET","private/"+p.code),d=pvEff(p,pr),ac=pvAcl(p,d);
+     if(pr&&typeof pr==="object")await pvReq("PATCH","private/"+p.code,{allow:ac.allow});
+     if(p.sex!=="F")await pvReq("PUT","photoacl/"+p.code,ac.pacl);
+     done.add(p.code);return true}
+    catch(e){const m=String(e&&e.message||e);
+     if(/صلاحية|لا يمكن الحفظ/.test(m)){skip[p.code]=m.slice(0,70);return false}
+     await sleep(700*(t+1))}}
+   return false};
+  const pending=()=>L.filter(p=>!done.has(p.code)&&!skip[p.code]);
+  try{
+   for(let round=0;round<3&&pending().length;round++){
+    const q=pending();let i=0;
+    const worker=async()=>{while(i<q.length){const p=q[i++];while(document.hidden)await sleep(700);await one(p);upd();if((done.size+i)%5===0)save()}};
+    await Promise.all([worker(),worker(),worker(),worker()]);save();
+    if(pending().length&&round<2)await sleep(3000)}
+  }finally{save();try{wl&&wl.release()}catch(e){}if(box)box.remove();migRun=false}
+  const left=pending().length,sk=Object.keys(skip).length;
+  if(!left){try{localStorage.setItem("aclMig1","1")}catch(e){}
+   toast("تم تحديث الصلاحيات لـ "+done.size+" شخص"+(sk?" وتم تخطي "+sk+" (لا تتوفر صلاحية الكتابة لهم)":""),!sk);
+   if(sk)console.log("aclSkip",skip)}
+  else toast("توقف التحديث عند "+(done.size+sk)+" من "+total+" بسبب الاتصال. افتح التطبيق مرة ثانية ويكمل من هنا ولا يعيد اللي خلص.")};
  let askedA=false;
  setInterval(()=>{try{
-  if(askedA||!adm()||!RAW||!window.pvReq)return;let f="";try{f=localStorage.getItem("aclMig1")}catch(e){}if(f)return;try{if(Date.now()-(+localStorage.getItem("aclLater")||0)<864e5)return}catch(e){}askedA=true;
-  if(confirm("تحديث صلاحيات قراءة الجوال والموقع والصور لكل الأعضاء (مرة واحدة). تأكد أنك نشرت قواعد Firebase الجديدة أولًا. متابعة؟"))pvMigrateAcl();else try{localStorage.setItem("aclLater",Date.now())}catch(e){}
+  if(askedA||!adm()||!RAW||!window.pvReq)return;let f="";try{f=localStorage.getItem("aclMig1")}catch(e){}if(f)return;askedA=true;
+  const st=ldA(),n=st.done.size+Object.keys(st.skip).length;
+  if(confirm(n?"إكمال تحديث صلاحيات قراءة الجوال والموقع والصور (تم "+n+" شخص سابقاً ولن يُعاد). متابعة؟":"تحديث صلاحيات قراءة الجوال والموقع والصور لكل الأعضاء (مرة واحدة). تأكد أنك نشرت قواعد Firebase الجديدة أولًا. متابعة؟"))pvMigrateAcl()
  }catch(e){}},5000);
 })();
 </script>
