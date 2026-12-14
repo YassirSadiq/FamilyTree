@@ -3,6 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+/* تحجيم حسب عرض الشاشة: الجوال الأعرض من جوال التصميم يعرض نفس التصميم مكبّرًا بنفس النسبة (بدل ما تتغير النسب).
+   للتجربة: أضف ?w=1 للرابط لعرض عرض الشاشة، أو ?refw=393 لتغيير العرض المرجعي على هذا الجهاز، أو ?refw=0 لإيقاف التحجيم. */
+(function(){
+ var REF=360,mv=document.querySelector('meta[name="viewport"]'),B="width=device-width, initial-scale=1, viewport-fit=cover";
+ try{var q=location.search.match(/[?&]refw=(\d+)/);if(q)localStorage.setItem("refw",q[1]);var s=parseInt(localStorage.getItem("refw"));if(s>=0)REF=s;
+  if(/[?&]w=1(&|$)/.test(location.search))addEventListener("load",function(){alert("عرض شاشتك: "+Math.min(screen.width,screen.height)+"\nالعرض المرجعي: "+REF)})}catch(e){}
+ function dev(){return Math.min(screen.width,screen.height)}
+ function apply(){
+  if(!mv)return;var c=mv.getAttribute("content")||"";if(c.indexOf("user-scalable=no")>-1)return;
+  var land=matchMedia("(orientation: landscape)").matches,d=dev(),on=REF>=300&&!land&&d<=600&&d>REF;
+  window.__vpS=on?d/REF:1;
+  var n=on?"width="+REF+", viewport-fit=cover":B;if(c!==n)mv.setAttribute("content",n)
+ }
+ apply();
+ try{matchMedia("(orientation: landscape)").addEventListener("change",apply)}catch(e){addEventListener("orientationchange",apply)}
+})();
+</script>
 <meta name="theme-color" content="#fbf8ec">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2180,14 +2198,14 @@ applyFL();
  if(!sh||!vp)return;
  function fit(){
   try{
-   if(sh.hidden||vp.scale<=1.02){
+   if(sh.hidden||vp.scale/(window.__vpS||1)<=1.02){
     sh.style.inset="";sh.style.width="";sh.style.height="";sh.style.transform="";sh.style.transformOrigin="";return}
    const de=document.documentElement;
    sh.style.inset="0 auto auto 0";
    sh.style.width=de.clientWidth+"px";
    sh.style.height=de.clientHeight+"px";
    sh.style.transformOrigin="0 0";
-   sh.style.transform="translate("+vp.offsetLeft+"px,"+vp.offsetTop+"px) scale("+(1/vp.scale)+")";
+   sh.style.transform="translate("+vp.offsetLeft+"px,"+vp.offsetTop+"px) scale("+(1/(vp.scale/(window.__vpS||1)))+")";
   }catch(e){}
  }
  vp.addEventListener("resize",fit);
@@ -2457,16 +2475,16 @@ function rahmSync(){
 (function(){
  const vp=window.visualViewport,mv=document.querySelector('meta[name="viewport"]'),es=document.getElementById("scr");
  if(!es)return;
- const base=mv?mv.getAttribute("content"):"";let locked=false;
- const lock=()=>{if(mv&&!locked){locked=true;mv.setAttribute("content",base+",minimum-scale=1,maximum-scale=1,user-scalable=no")}};
+ let base=mv?mv.getAttribute("content"):"";let locked=false;
+ const lock=()=>{if(mv&&!locked){locked=true;base=mv.getAttribute("content");const S=(window.__vpS||1).toFixed(3);mv.setAttribute("content",base+",minimum-scale="+S+",maximum-scale="+S+",user-scalable=no")}};
  const unlock=()=>{if(mv&&locked){locked=false;mv.setAttribute("content",base)}};
  function fit(){
   try{
    if(!vp)return;
-   if(es.hidden||vp.scale<=1.02){es.style.inset="";es.style.width="";es.style.height="";es.style.transform="";es.style.transformOrigin="";return}
+   if(es.hidden||vp.scale/(window.__vpS||1)<=1.02){es.style.inset="";es.style.width="";es.style.height="";es.style.transform="";es.style.transformOrigin="";return}
    const de=document.documentElement;
    es.style.inset="0 auto auto 0";es.style.width=de.clientWidth+"px";es.style.height=de.clientHeight+"px";
-   es.style.transformOrigin="0 0";es.style.transform="translate("+vp.offsetLeft+"px,"+vp.offsetTop+"px) scale("+(1/vp.scale)+")"
+   es.style.transformOrigin="0 0";es.style.transform="translate("+vp.offsetLeft+"px,"+vp.offsetTop+"px) scale("+(1/(vp.scale/(window.__vpS||1)))+")"
   }catch(e){}}
  function sync(){if(es.hidden){unlock();fit()}else{lock();fit();setTimeout(fit,150);setTimeout(fit,500)}}
  const d0=drawScr;
@@ -5403,5 +5421,89 @@ window.undoAsk=function(){if(!UJ.length)return undoLast();
  }catch(e){}},5000);
 })();
 </script>
+
+<style>
+#ftAiFab{position:fixed;bottom:calc(78px + env(safe-area-inset-bottom));left:14px;z-index:9998;border:0;border-radius:28px;padding:12px 17px;background:#256b45;color:#fff;font:700 14px Tajawal,sans-serif;box-shadow:0 3px 14px #0003;cursor:pointer}
+#ftAiPanel{position:fixed;inset:0;z-index:9999;background:#0007;display:none;align-items:flex-end;justify-content:center;padding:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom));font-family:Tajawal,sans-serif}
+#ftAiPanel.open{display:flex}#ftAiCard{width:min(100%,560px);max-height:88vh;background:var(--card,#fff);color:var(--tx,#222);border-radius:20px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 8px 35px #0004}
+#ftAiHead{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;border-bottom:1px solid var(--ln,#ddd);font-weight:800}
+#ftAiClose{border:0;background:transparent;font-size:24px;color:inherit}#ftAiMsgs{padding:14px;overflow:auto;min-height:180px;max-height:55vh;display:flex;flex-direction:column;gap:10px}
+.ftAiMsg{padding:10px 13px;border-radius:14px;max-width:94%;white-space:pre-wrap;line-height:1.7;font-size:14px;overflow-wrap:anywhere}.ftAiUser{align-self:flex-start;background:#e8f2eb;color:#173d28}.ftAiBot{align-self:flex-end;background:var(--bg,#f5f5f5)}
+#ftAiForm{display:flex;gap:7px;padding:12px;border-top:1px solid var(--ln,#ddd)}#ftAiInput{flex:1;min-width:0;border:1px solid var(--ln,#ccc);border-radius:12px;padding:11px;font:14px Tajawal,sans-serif;background:var(--card,#fff);color:inherit}#ftAiSendBtn,#ftAiMic{border:0;border-radius:12px;padding:0 14px;background:#256b45;color:#fff;font:700 14px Tajawal,sans-serif}#ftAiHint{font-size:11px;color:var(--mu,#777);padding:0 14px 10px}
+</style>
+<button id="ftAiFab" type="button" onclick="ftAiOpen()">✨ المساعد الذكي</button>
+<div id="ftAiPanel" role="dialog" aria-modal="true" aria-label="المساعد الذكي" onclick="if(event.target===this)ftAiClose()">
+ <section id="ftAiCard">
+  <header id="ftAiHead"><span>✨ مساعد شجرة العائلة</span><button id="ftAiClose" type="button" onclick="ftAiClose()" aria-label="إغلاق">×</button></header>
+  <div id="ftAiMsgs"><div class="ftAiMsg ftAiBot">أهلًا! اسألني عن الأشخاص الموجودين في الشجرة. سأستخدم بيانات الشجرة المتاحة فقط، ولن أحفظ أي تعديل نيابةً عنك.</div></div>
+  <form id="ftAiForm" onsubmit="ftAiSend(event)"><input id="ftAiInput" autocomplete="off" placeholder="اكتب سؤالك هنا…" maxlength="4000"><button id="ftAiMic" type="button" onclick="ftAiVoice()" title="تكلم مع المساعد">🎙</button><button id="ftAiSendBtn" type="submit">إرسال</button></form>
+  <div id="ftAiHint">تُرسل أسماء الأشخاص المتعلقين بسؤالك وأقاربهم إلى خدمة الذكاء الاصطناعي.</div>
+ </section>
+</div>
+<script>
+(function(){
+ const FT_AI_URL='https://familytree-ai.lutchep.workers.dev/chat';
+ const $ai=id=>document.getElementById(id);
+ function addMsg(text,who){const d=document.createElement('div');d.className='ftAiMsg '+(who==='user'?'ftAiUser':'ftAiBot');d.textContent=text;$ai('ftAiMsgs').appendChild(d);$ai('ftAiMsgs').scrollTop=$ai('ftAiMsgs').scrollHeight;return d}
+ window.ftAiOpen=()=>{$ai('ftAiPanel').classList.add('open');setTimeout(()=>$ai('ftAiInput').focus(),100)};
+ window.ftAiClose=()=>window.ftAiStopSpeak&&ftAiStopSpeak()||$ai('ftAiPanel').classList.remove('open');
+ function contextFor(message){
+   if(typeof P==='undefined'||!P)return 'لا توجد بيانات شجرة محملة.';
+   const hide=typeof hideF!=='undefined'&&hideF;
+   const ok=id=>{const p=P[id];return !!(p&&p.name&&!p.masked&&!(hide&&p.sex==='F'))};
+   const norm=t=>String(t||'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[^\u0621-\u064A0-9a-zA-Z]+/g,' ').trim();
+   const q=' '+norm(message)+' ',ids=Object.keys(P).filter(ok);
+   const has=n=>n.length>1&&['',' و',' ل',' ب'].some(x=>q.includes((x||' ')+n+' '));
+   const named=ids.filter(id=>has(norm(P[id].name))).slice(0,8),anchors=[...named];
+   const me=typeof ME!=='undefined'&&ME&&ok(ME)?ME:null;
+   if(me&&!anchors.includes(me)&&(!named.length||/(ي | انا | لي | عندي )/.test(q)))anchors.unshift(me);
+   const nm=id=>id&&ok(id)?P[id].name:'';
+   const row=id=>{const p=P[id];return ['#'+id,p.name,p.sex==='F'?'أنثى':'ذكر',nm(p.father)&&'الأب: '+nm(p.father)+' #'+p.father,nm(p.mother)&&'الأم: '+nm(p.mother)+' #'+p.mother,(p.spouses||[]).filter(ok).length&&'الزوج/الزوجة: '+(p.spouses||[]).filter(ok).map(x=>nm(x)+((p.div||[]).includes(x)?' (طلاق)':'')).join('، ')].filter(Boolean).join(' | ')};
+   const out=[],seen=new Set();let len=0;
+   const add=(line)=>{if(len+line.length<11500){out.push(line);len+=line.length+1;return true}return false};
+   if(me)add('السائل هو: '+row(me));
+   for(const a of anchors){
+     const p=P[a],kids=ids.filter(id=>P[id].father===a||P[id].mother===a);
+     const near=[p.father,p.mother,...(p.spouses||[]),...kids,...ids.filter(id=>id!==a&&((p.father&&P[id].father===p.father)||(p.mother&&P[id].mother===p.mother)))].filter(id=>id&&ok(id));
+     add('--- '+row(a));
+     add('أبناء وبنات '+p.name+' #'+a+' ('+kids.length+'): '+(kids.map(id=>nm(id)+' #'+id).join('، ')||'لا يوجد في البيانات'));
+     for(const id of new Set([...near,...ids])){
+       if(id===a||seen.has(a+'>'+id))continue;seen.add(a+'>'+id);
+       let r='';try{r=typeof relTxt==='function'?relTxt(a,id):''}catch(e){}
+       if(!r&&!near.includes(id))continue;
+       if(!add((r?r+' لـ'+p.name+' #'+a+': ':'')+row(id))){add('(القائمة مقتطعة)');break}
+     }
+   }
+   return out.join('\n').slice(0,12000)||'لم يُعثر على الشخص في البيانات.';
+ }
+ window.ftAiSend=async function(ev){ev.preventDefault();const input=$ai('ftAiInput'),message=input.value.trim();if(!message)return;input.value='';addMsg(message,'user');const voice=window.ftAiTakeSpeak();ftAiStopSpeak();const send=$ai('ftAiSendBtn');send.disabled=true;send.textContent='…';const wait=addMsg('جاري التفكير…','bot');
+   try{const token=window.FBU; /* رمز المشرف لا يُرسل لخدمة خارجية */if(!token)throw new Error('لم يكتمل تسجيل الدخول. انتظر تحميل الشجرة ثم حاول مجددًا.');
+    const response=await fetch(FT_AI_URL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({message,treeContext:contextFor(message)})});
+    const data=await response.json();if(!response.ok)throw new Error(data.error||'تعذر الاتصال بالمساعد.');wait.textContent=data.reply||'لم تصل إجابة.';if(voice&&$ai('ftAiPanel').classList.contains('open'))ftAiSpeak(wait.textContent);
+   }catch(e){wait.textContent='تعذر إكمال الطلب: '+(e.message||'خطأ غير معروف')}
+   finally{send.disabled=false;send.textContent='إرسال';$ai('ftAiInput').focus()}
+ };
+ /* صوت: السؤال المنطوق يُرسل تلقائيًا، والرد يُقرأ بصوت الجهاز */
+ let rec=null,speakNext=false;const TTS=window.speechSynthesis;
+ window.ftAiStopSpeak=()=>{try{TTS&&TTS.cancel()}catch(e){}};
+ window.ftAiSpeak=function(text){if(!TTS)return;ftAiStopSpeak();
+  const v=TTS.getVoices().find(v=>/^ar/i.test(v.lang));
+  String(text).replace(/#\S+/g,'').replace(/[*_`|]/g,' ').match(/[^.!؟?\n،]{1,180}[.!؟?\n،]?|[.!؟?\n،]/g)?.forEach(t=>{if(!t.trim())return;const u=new SpeechSynthesisUtterance(t);u.lang=v?v.lang:'ar-SA';if(v)u.voice=v;TTS.speak(u)})};
+ window.ftAiVoice=function(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition,mic=$ai('ftAiMic');
+  if(!SR){addMsg('الإملاء الصوتي غير مدعوم في هذا المتصفح. استخدم الكتابة.','bot');return}
+  if(rec){rec.stop();return}
+  if($ai('ftAiSendBtn').disabled)return;
+  ftAiStopSpeak();
+  /* نطق فارغ داخل ضغطة الزر حتى يسمح المتصفح بالقراءة لاحقًا */
+  try{TTS&&TTS.speak(new SpeechSynthesisUtterance(' '))}catch(e){}
+  rec=new SR();rec.lang='ar-SA';mic.textContent='⏹';
+  rec.onresult=e=>{$ai('ftAiInput').value=e.results[0][0].transcript;speakNext=true;$ai('ftAiForm').requestSubmit()};
+  rec.onerror=()=>addMsg('تعذر سماعك. تحقق من إذن الميكروفون وحاول مرة ثانية.','bot');
+  rec.onend=()=>{rec=null;mic.textContent='🎙'};
+  rec.start()};
+ window.ftAiTakeSpeak=()=>{const v=speakNext;speakNext=false;return v};
+})();
+</script>
+
 </body>
 </html>
