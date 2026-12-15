@@ -5504,6 +5504,194 @@ window.undoAsk=function(){if(!UJ.length)return undoLast();
  window.ftAiTakeSpeak=()=>{const v=speakNext;speakNext=false;return v};
 })();
 </script>
+<script id="ft-ai-actions">
+/* مساعد الشجرة: إضافة أبناء بالأمر (يبحث عن الشخص ويسألك هل هذا هو، ثم يعبّي شاشة الإضافة وأنت تضغط تأكيد فقط) + إجابات فورية لأسئلة القرابة */
+(function(){
+ const $=id=>document.getElementById(id);
+ const WORKER='https://familytree-ai.lutchep.workers.dev/chat';
+ const norm=s=>String(s||'').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[^\u0621-\u064A0-9a-zA-Z\s]+/g,' ').replace(/\s+/g,' ').trim();
+ const msgs=()=>$('ftAiMsgs');
+ const bubble=(t,w)=>{const d=document.createElement('div');d.className='ftAiMsg '+(w==='user'?'ftAiUser':'ftAiBot');d.textContent=t;msgs().appendChild(d);msgs().scrollTop=msgs().scrollHeight;return d};
+ const hide=()=>typeof hideF!=='undefined'&&hideF;
+ const ok=id=>{const p=P[id];return !!(p&&p.name&&!p.masked&&!(hide()&&p.sex==='F'))};
+ const nas=id=>{try{return nasab(id)}catch(e){return P[id].name}};
+ const kidsOf=id=>Object.keys(P).filter(k=>ok(k)&&(P[k].father===id||P[k].mother===id));
+ const sibsOf=id=>{const p=P[id];if(!p)return[];return Object.keys(P).filter(k=>k!==id&&ok(k)&&((p.father&&P[k].father===p.father)||(p.mother&&P[k].mother===p.mother)))};
+ /* ===== أنماط الكلام ===== */
+ const VERBS=new Set(['ضيف','اضف','اضيف','اضافه','زود','سجل','ازيد','ابي اضيف']);
+ const CH_WORDS=new Set(['ولد','ابن','ابنه','بنت','اولاد','بنات','ابناء','طفل','طفله','مولود','مولوده','ذكر','انثي','اسم','اسمه','اسمها','اسمهم','اسمهن','الاسم','اسماء','لي','لنا','جديد','جديده','التالي','التاليه','التالين','عيال','عيل']);
+ const NUMS=new Set(['واحد','اثنين','اثنان','ثلاثه','ثلاث','اربعه','اربع','خمسه','خمس']);
+ const INTRO=new Set(['عند','الي','الى','لدي','لدى','تحت']);
+ const M_W=new Set(['ولد','ابن','اولاد','ذكر','ذكور','عيال']),F_W=new Set(['بنت','ابنه','بنات','انثي','اناث']);
+ const FEM=new Set('فاطمه مريم نوره سارا ساره هند منال ريم لمي لينا ليان جود رهف شهد غاده غزل اسراء امل نجلاء هيفاء الجوهره عائشه خديجه زينب اسماء رقيه سميه حصه موضي العنود شوق اشواق ازهار لولوه وفاء وجدان وداد دانه ديمه سلمي سلمى رنا رزان ريان جنى جوري تالا لجين لمار'.split(' ').map(norm));
+ const cleanOrig=t=>String(t||'').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[؟?!.،,؛;]/g,' ').replace(/\s+/g,' ').trim();
+ function treeNames(){const s=new Map();for(const id of Object.keys(P)){const p=P[id];if(p&&p.name){const k=norm(p.name).split(' ')[0];if(k){const o=s.get(k)||{M:0,F:0};o[p.sex==='F'?'F':'M']++;s.set(k,o)}}}return s}
+ function guessSex(name,dflt,TN){const k=norm(name).split(' ')[0];const o=TN.get(k);if(o&&o.F!==o.M)return o.F>o.M?'F':'M';if(FEM.has(k))return 'F';return dflt}
+ function isAdd(raw){const n=norm(raw),w=n.split(' ');const verb=w.some(x=>VERBS.has(x))||/ابي اضيف|ابغي اضيف|اريد اضيف|ابي اضف/.test(n);if(!verb)return false;const hasCh=w.some(x=>CH_WORDS.has(x));const hasIntro=w.some(x=>INTRO.has(x));return hasCh||hasIntro}
+ function parseAdd(raw){
+  const orig=cleanOrig(raw);let toks=orig.split(' ').filter(Boolean).flatMap(t=>{const n=norm(t);return n.length>3&&n[0]==='و'&&(CH_WORDS.has(n.slice(1))||M_W.has(n.slice(1))||F_W.has(n.slice(1)))?['و',t.slice(1)]:[t]});
+  /* الأسماء بين الأقواس لها أولوية */
+  let paren=[],sexAt=[],lastSex=null;const pm=String(raw).match(/[(\[«"“]([^)\]»"”]+)[)\]»"”]/g);
+  if(pm)pm.forEach(x=>{const inner=x.slice(1,-1);inner.split(/\s+و\s*|[،,]|\s{2,}/).map(s=>s.trim()).filter(Boolean).forEach(s=>paren.push(s))});
+  const nt=toks.map(norm);
+  /* الوالد/الوالدة: بعد (عند/إلى/لدى) أو ل متصلة */
+  let pi=-1;for(let i=nt.length-1;i>=0;i--)if(INTRO.has(nt[i])){pi=i;break}
+  let parentToks=[],cut=nt.length;
+  if(pi>=0){parentToks=toks.slice(pi+1);cut=pi}
+  else{
+   let seen=false;
+   for(let i=0;i<toks.length;i++){
+    if(CH_WORDS.has(nt[i])||M_W.has(nt[i])||F_W.has(nt[i]))seen=true;
+    if(seen&&i>=1&&/^ل/.test(toks[i])&&toks[i].length>=3&&!CH_WORDS.has(nt[i])&&!/^لي$/.test(nt[i])){
+     const first=/^لل/.test(toks[i])?'ال'+toks[i].slice(2):toks[i].slice(1);parentToks=[first,...toks.slice(i+1)];cut=i;break}
+   }
+  }
+  const parent=parentToks.join(' ').replace(/^(?:ال)?(?:شخص|رجل|الاخ|الأخ)\s+/,'').trim();
+  /* الأسماء الجديدة */
+  const TN=treeNames();let names=[],nsx=[];
+  if(paren.length){names=paren;nsx=paren.map(()=>null)}
+  else{
+   const before=toks.slice(0,cut),bn=toks.slice(0,cut).map(norm),keep=[];
+   let cur=null;before.forEach((tk,i)=>{const n=bn[i];if(M_W.has(n)&&n!=='اولاد'&&n!=='عيال')cur='M';if(F_W.has(n)&&n!=='بنات')cur='F';if(VERBS.has(n)||CH_WORDS.has(n)||M_W.has(n)||F_W.has(n)||NUMS.has(n)||n==='و'||n==='ان'||n==='اريد'||n==='ابي'||n==='ابغي'||n==='لو'||n==='سمحت'||n==='ممكن'||n==='عند')return;keep.push(tk);sexAt.push(cur)});lastSex=cur;
+   /* فصل «وسعد» المتصلة إذا كان الاسم بعد الواو اسماً معروفاً */
+   const out=[];keep.forEach((tk,i)=>{const n=norm(tk);if(/^و/.test(tk)&&tk.length>=4&&out.length&&(TN.has(norm(tk.slice(1)))||FEM.has(norm(tk.slice(1)))||['خالد','سعد','سعيد','فهد','نايف','محمد','احمد','علي','عمر','يوسف','ابراهيم','عبدالله','فيصل','سلمان','هند','نوره','سارة','مريم','فاطمه'].map(norm).includes(norm(tk.slice(1)))))out.push(tk.slice(1));else out.push(tk)});
+   /* اسم مركب «عبد الله» «عبد الرحمن»: يلصق مع التالي */
+   for(let i=0;i<out.length;i++){if(/^عبد$/.test(norm(out[i]))&&out[i+1]){names.push(out[i]+' '+out[i+1]);nsx.push(sexAt[i]||null);i++}else{names.push(out[i]);nsx.push(sexAt[i]||null)}}
+  }
+  if(!names.length||!parent)return null;
+  const nm=norm(orig);const hasM=nm.split(' ').some(w=>M_W.has(w)),hasF=nm.split(' ').some(w=>F_W.has(w));
+  const ww=nm.split(' '),allF=ww.some(w=>w==='بنات'||w==='اناث'),allM=ww.some(w=>w==='ذكور');
+  const children=names.slice(0,12).map((n,i)=>{let sx=nsx[i];if(!sx){if(names.length===1)sx=hasF&&!hasM?'F':hasM&&!hasF?'M':(lastSex||guessSex(n,'M',TN));else sx=allF?'F':allM?'M':guessSex(n,'M',TN)}return{name:n.slice(0,40),sex:sx}});
+  return{parent,children}
+ }
+ /* ===== البحث عن الشخص ===== */
+ const STOP=new Set(['بن','بنت','ابن','ابنه','ابو','ام','ال','و','عائله','ال']);
+ function cands(q){
+  const toks=norm(q).split(' ').filter(w=>w&&!STOP.has(w));if(!toks.length)return[];
+  const strip=w=>w.replace(/^ال/,''),f=strip(toks[0]),res=[];
+  for(const id of Object.keys(P)){
+   if(!ok(id))continue;const p=P[id],nm=norm(p.name).split(' ').map(strip);
+   if(!nm.includes(f))continue;
+   const hay=new Set(norm(nas(id)+' '+(p.lt||'')+' '+(p.lc||'')).split(' ').flatMap(w=>[w,strip(w)]));
+   let sc=10;for(const t of toks.slice(1)){const s=strip(t);if(hay.has(s))sc+=3;else if([...hay].some(w=>w.length>=3&&s.length>=3&&(w.startsWith(s)||s.startsWith(w))))sc+=1.5;else sc-=2}
+   res.push({id,sc})
+  }
+  res.sort((a,b)=>b.sc-a.sc);return res
+ }
+ function pickList(q){const r=cands(q);if(!r.length)return[];const best=r[0].sc;return r.filter(o=>o.sc>=best-3).slice(0,6)}
+ function showPicks(list,text,onPick,noText){
+  bubble(text,'bot');
+  const box=document.createElement('div');box.className='ftAiPicks';
+  list.forEach(o=>{const b=document.createElement('button');b.type='button';b.className='ftAiPick';b.textContent=nas(o.id);b.onclick=()=>{box.remove();bubble(nas(o.id),'user');onPick(o.id)};box.appendChild(b)});
+  const n=document.createElement('button');n.type='button';n.className='ftAiPick no';n.textContent=noText;n.onclick=()=>{box.remove();bubble(noText,'user');bubble('اكتب الاسم مرة ثانية مع اسم الأب أو الجد عشان أحدده بدقة.','bot')};box.appendChild(n);
+  msgs().appendChild(box);msgs().scrollTop=msgs().scrollHeight
+ }
+ function confirmOne(id,onYes){
+  bubble('لقيت شخص يطابق الاسم:\n'+nas(id)+'\nهل هذا هو الشخص؟','bot');
+  const box=document.createElement('div');box.className='ftAiPicks';
+  const y=document.createElement('button');y.type='button';y.className='ftAiPick';y.textContent='نعم، هذا هو';y.onclick=()=>{box.remove();bubble('نعم، هذا هو','user');onYes(id)};
+  const n=document.createElement('button');n.type='button';n.className='ftAiPick no';n.textContent='لا، شخص آخر';n.onclick=()=>{box.remove();bubble('لا، شخص آخر','user');bubble('اكتب الاسم مرة ثانية مع اسم الأب أو الجد عشان أحدده بدقة.','bot')};
+  box.appendChild(y);box.appendChild(n);msgs().appendChild(box);msgs().scrollTop=msgs().scrollHeight
+ }
+ /* ===== فتح شاشة الإضافة وتعبئتها (المستخدم يضغط تأكيد فقط) ===== */
+ function fill(ch){const rows=()=>[...document.querySelectorAll('.kr')];
+  ch.forEach((c,i)=>{if(i>0)kr();const r=rows()[i];if(!r)return;const inp=r.querySelector('.kn');inp.value=c.name;inp.dispatchEvent(new Event('input',{bubbles:true}));const x=r.dataset.i,rad=r.querySelector('input[name=x'+x+'][value='+(c.sex==='F'?'F':'M')+']');if(rad){rad.checked=true;rad.dispatchEvent(new Event('change',{bubbles:true}))}})}
+ function openAdd(id,children){
+  const p=P[id],kn=kidsOf(id).map(k=>norm(P[k].name)),dup=children.filter(c=>kn.includes(norm(c.name)));
+  const t=c=>(c.sex==='F'?'بنت':'ولد')+' اسمه '+c.name;
+  bubble('تمام. فتحت لك شاشة إضافة الأبناء لـ'+p.name+' وعبّيت: '+children.map(t).join('، ')+'.\nراجعها واضغط «إضافة الأفراد» للتأكيد.'+(dup.length?'\nملاحظة: عندها اسم مشابه مسجل بالفعل: '+dup.map(c=>c.name).join('، '):''),'bot');
+  setTimeout(()=>{try{window.ftAiClose&&ftAiClose()}catch(e){}addKids(id);fill(children);try{toast('عبّيت لك البيانات. راجعها واضغط «إضافة الأفراد»',1)}catch(e){}},650)
+ }
+ function startAdd(parentQ,children){
+  const list=pickList(parentQ);
+  if(!list.length){bubble('ما لقيت «'+parentQ+'» في الشجرة. تأكد من الاسم وجرّب مرة ثانية مع اسم الأب.','bot');return}
+  const go=id=>openAdd(id,children);
+  if(list.length===1)confirmOne(list[0].id,go);
+  else showPicks(list,'لقيت '+list.length+' أشخاص قريبين من «'+parentQ+'». أيهم تقصد؟',go,'ما أحد منهم')
+ }
+ async function workerParse(message){
+  const token=window.FBU;if(!token)return null;const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),14000);
+  try{const r=await fetch(WORKER,{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({mode:'parse',message})});
+   const d=await r.json();return r.ok&&d&&d.intent?d.intent:null}catch(e){return null}finally{clearTimeout(tm)}
+ }
+ async function handleAdd(message){
+  let r=null;try{r=parseAdd(message)}catch(e){}
+  if(r&&r.parent&&r.children.length)return startAdd(r.parent,r.children);
+  const wait=bubble('لحظة، أفهم طلبك…','bot');
+  const j=await workerParse(message);wait.remove();
+  if(j&&j.type==='add_children'&&j.parent&&Array.isArray(j.children)&&j.children.length){
+   const TN=treeNames();return startAdd(String(j.parent).slice(0,80),j.children.slice(0,12).map(c=>({name:String(c.name||'').trim().slice(0,40),sex:c.sex==='F'||c.sex==='M'?c.sex:guessSex(c.name,'M',TN)})).filter(c=>c.name))}
+  bubble('ما قدرت أفهم الصيغة. جرّب مثلًا: «ضيف ولد اسمه نايف عند اشواق سلمي الصاعدي».','bot')
+ }
+ /* ===== إجابات فورية لأسئلة القرابة (بدون ذكاء اصطناعي: أسرع وأدق) ===== */
+ const uniq=a=>[...new Set(a)];
+ const fatherOf=id=>P[id]&&P[id].father&&P[P[id].father]?P[id].father:'',motherOf=id=>P[id]&&P[id].mother&&P[P[id].mother]?P[id].mother:'';
+ const sexOf=(ids,s)=>ids.filter(i=>(P[i].sex==='F')===(s==='F'));
+ const REL=[
+  ['ابناء عم',['ابناء عمي','اولاد عمي','ابناء عم','اولاد عم','ولد عم','ابن عم','بنات عم'],a=>[...fatherSibs(a,'M')].flatMap(kidsOf),'أبناء العم'],
+  ['ابناء عمه',['ابناء عمتي','اولاد عمتي','ابناء عمه','اولاد عمه','ابن عمه'],a=>fatherSibs(a,'F').flatMap(kidsOf),'أبناء العمات'],
+  ['ابناء خال',['ابناء خالي','اولاد خالي','ابناء خال','اولاد خال','ولد خال','ابن خال'],a=>motherSibs(a,'M').flatMap(kidsOf),'أبناء الأخوال'],
+  ['ابناء خاله',['ابناء خالتي','اولاد خالتي','ابناء خاله','اولاد خاله','ابن خاله'],a=>motherSibs(a,'F').flatMap(kidsOf),'أبناء الخالات'],
+  ['اعمام',['اعمام','اعمامي','عمومه'],a=>fatherSibs(a,'M'),'الأعمام'],
+  ['عمات',['عمات','عماتي'],a=>fatherSibs(a,'F'),'العمات'],
+  ['اخوال',['اخوال','اخوالي'],a=>motherSibs(a,'M'),'الأخوال'],
+  ['خالات',['خالات','خالاتي'],a=>motherSibs(a,'F'),'الخالات'],
+  ['اخوان',['اخوان','اخواني'],a=>sexOf(sibsOf(a),'M'),'الإخوان'],
+  ['اخوات',['اخوات','اخواتي'],a=>sexOf(sibsOf(a),'F'),'الأخوات'],
+  ['اخوه',['اخوه','اخوتي','اخوته','اخوتها'],a=>sibsOf(a),'الإخوة والأخوات'],
+  ['احفاد',['احفاد','احفادي','حفيد','حفدة'],a=>kidsOf(a).flatMap(kidsOf),'الأحفاد'],
+  ['بنات',['بنات','بناتي'],a=>sexOf(kidsOf(a),'F'),'البنات'],
+  ['اولاد',['اولاد','اولادي','عيال'],a=>sexOf(kidsOf(a),'M'),'الأولاد'],
+  ['ابناء',['ابناء','ابنائي','ذريه'],a=>kidsOf(a),'الأبناء'],
+  ['اجداد',['اجدادي','اجداد','جدودي'],a=>[fatherOf(a),motherOf(a)].filter(Boolean).flatMap(x=>[fatherOf(x),motherOf(x)]).filter(Boolean),'الأجداد'],
+  ['زوجات',['زوجات','زوجاتي','زوجتي','زوجه'],a=>(P[a].spouses||[]).filter(ok).filter(x=>P[x].sex==='F'),'الزوجات'],
+  ['ازواج',['ازواج','زوجي','زوجها'],a=>(P[a].spouses||[]).filter(ok).filter(x=>P[x].sex!=='F'),'الأزواج']
+ ];
+ function fatherSibs(a,s){const f=fatherOf(a);return f?sexOf(sibsOf(f),s):[]}
+ function motherSibs(a,s){const m=motherOf(a);return m?sexOf(sibsOf(m),s):[]}
+ const Q=['مين','من','كم','عدد','وش','ايش','اذكر','هات','اعطني','قولي','عطني','ما هم','ماهم','مين هم','من هم'];
+ function parseRel(raw){
+  const n=' '+norm(raw)+' ';if(!Q.some(q=>n.includes(' '+q+' ')))return null;
+  for(const [key,words,fn,label] of REL){
+   for(const w of words){const i=n.indexOf(' '+w+' ');if(i<0)continue;
+    const rest=(n.slice(0,i)+' '+n.slice(i+w.length+1)).replace(/\s+/g,' ').trim().split(' ').filter(t=>t&&!Q.includes(t)&&!['هم','هو','هي','ما','لـ','ل','عند','في','الشجره','عن','ال','لي','يكون','يكونون','هذا','هذي','بالضبط','كلهم','لهم'].includes(t));
+    const mine=/اعمامي|عماتي|اخوالي|خالاتي|اخواني|اخواتي|اخوتي|احفادي|بناتي|اولادي|ابنائي|اجدادي|جدودي|زوجاتي|زوجتي|زوجي|عمي$|عمتي$|خالي$|خالتي$/.test(w)||rest.includes('انا')||rest.includes('لي');
+    return{key,label,fn,query:mine?'':rest.filter(t=>t!=='انا').join(' '),mine}}
+  }
+  return null
+ }
+ function answerRel(r,id){
+  let ids=uniq(r.fn(id)).filter(ok);const who=r.mine?'':' '+P[id].name,nm=ids.map(i=>P[i].name);
+  if(/^(كم|عدد)/.test(norm('')))return;
+  if(!ids.length)return 'ما لقيت '+r.label+(r.mine?' مسجلين لك':' مسجلين لـ'+who.trim())+' في الشجرة.';
+  return r.label+who+' ('+ids.length+'): '+nm.join('، ')+'.'
+ }
+ function localAnswer(raw){
+  const r=parseRel(raw);if(!r)return null;
+  const countQ=/^(كم|عدد)/.test(norm(raw))||/ كم | عدد /.test(' '+norm(raw)+' ');
+  const fin=id=>{let t=answerRel(r,id);if(countQ){const c=uniq(r.fn(id)).filter(ok).length;t=r.label+(r.mine?'':' '+P[id].name)+': '+c+(c?'\n'+uniq(r.fn(id)).filter(ok).map(i=>P[i].name).join('، '):'')}bubble(t,'bot');const v=window.ftAiTakeSpeak&&ftAiTakeSpeak();if(v&&window.ftAiSpeak)ftAiSpeak(t)};
+  if(r.mine||!r.query){const me=typeof ME!=='undefined'&&ME&&ok(ME)?ME:null;if(!me)return null;return{run:()=>fin(me)}}
+  const list=pickList(r.query);if(!list.length)return null;
+  return{run:()=>{if(list.length===1&&list[0].sc>=13)return fin(list[0].id);showPicks(list,'أي '+(list.length>1?'واحد':'شخص')+' تقصد؟',fin,'ما أحد منهم')}}
+ }
+ /* ===== ربط الإرسال ===== */
+ const orig=window.ftAiSend;
+ window.ftAiSend=async function(ev){
+  const input=$('ftAiInput'),message=((input&&input.value)||'').trim();
+  if(!message||typeof P==='undefined')return orig.call(this,ev);
+  try{
+   if(isAdd(message)){ev&&ev.preventDefault&&ev.preventDefault();input.value='';bubble(message,'user');handleAdd(message);return}
+   const loc=localAnswer(message);
+   if(loc){ev&&ev.preventDefault&&ev.preventDefault();input.value='';bubble(message,'user');loc.run();return}
+  }catch(e){console.log('ftAi',e)}
+  return orig.call(this,ev)
+ };
+ window.ftAiX={parseAdd,cands,pickList,isAdd,parseRel,localAnswer,fill};
+ /* تنسيق الأزرار */
+ const st=document.createElement('style');st.textContent='.ftAiPicks{display:flex;flex-direction:column;gap:8px;margin:2px 0 10px}.ftAiPick{border:1px solid #2f9e5a;background:#173a2b;color:#fff;border-radius:14px;padding:10px 12px;font:600 14px/1.6 inherit;text-align:right;cursor:pointer}.ftAiPick.no{background:transparent;border-color:currentColor;color:inherit;opacity:.9}.ftAiMsg{white-space:pre-wrap}';document.head.appendChild(st);
+})();
+
+</script>
 
 </body>
 </html>
