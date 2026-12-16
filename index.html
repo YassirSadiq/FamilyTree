@@ -333,7 +333,7 @@ const E=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;
 const AL="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const gen=()=>{let u;do u=Array.from({length:3},()=>AL[Math.random()*32|0]).join("");while(P[u]);return u};
 const mk=o=>({name:"",milk:[],sex:"M",father:"",mother:"",spouses:[],dead:false,year:0,birth:"",death:"",tier:0,ord:0,lc:"",lt:"",addr:{},div:[],t:Date.now(),...o});
-const put0=(c,d,q)=>{mcBump();d={...d};delete d.code;delete d.masked;if(d.rn!==undefined){d.name=d.rn;delete d.rn}if(!col){P[c]={...mk({}),...d,code:c};if(RAW&&RAW!==P)RAW[c]={...mk({}),...d,code:c};render();return Promise.resolve()}const r=col.doc(c).set(d);if(!q){const o0=P[c],isNew=!o0,df=o0?fldDiff(o0,d):"";Promise.resolve(r).then(()=>logn(isNew?"add":"edit",d.name,c,df)).catch(()=>{})}return r};
+const put0=(c,d,q)=>{mcBump();d={...d};delete d.code;delete d.masked;if(d.rn!==undefined){d.name=d.rn;delete d.rn}if(!col){P[c]={...mk({}),...d,code:c};if(RAW&&RAW!==P)RAW[c]={...mk({}),...d,code:c};render();return Promise.resolve()}const r=col.doc(c).set(d);if(!q){const o0=P[c],isNew=!o0,df=o0?fldDiff(o0,d):"",ch=logChg(o0,d);Promise.resolve(r).then(()=>logn(isNew?"add":"edit",d.name,c,df,ch)).catch(()=>{})}return r};
 /* ===== تراجع عن آخر عملية ===== */
 const UJ=[];let UP=0,UT=0,KEEP=null;
 function jrn(c){const now=Date.now();if(!UJ.length||(UP===0&&now-UT>1500)){const m=new Map();m.ve=egoOf;UJ.push(m)}const g=UJ[UJ.length-1],o=(RAW&&RAW[c])||P[c];if(!g.has(c))g.set(c,o?JSON.parse(JSON.stringify(o)):null);while(UJ.length>20)UJ.shift();ubtn()}
@@ -381,7 +381,7 @@ $("bs").onclick=()=>{sheet('<h2><span id="bsT" style="cursor:pointer;padding:6px
 function sr(v){$("rs").innerHTML=Object.values(P).filter(p=>NM(p,v.trim())).sort(rk(v.trim())).slice(0,30).map(p=>`<div class="li" onclick="person('${p.code}')"><span>${E(full(p.code))}</span><span class="mu" dir="ltr">#${p.code}</span></div>`).join("")||'<div class="mu" style="padding:12px">لا نتائج</div>'}
 /* ===== البحث المتقدم الخفي: اضغط على 🔍 لمدة 3 ثوانٍ ===== */
 (function(){
- const asNz=t=>String(t==null?"":t).replace(/[\u064B-\u0652\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ئ/g,"ي").replace(/ؤ/g,"و").replace(/ة/g,"ه").toLowerCase().trim();
+ const asNz=t=>String(t==null?"":t).replace(/[\u064B-\u0652\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ئ/g,"ي").replace(/ؤ/g,"و").replace(/ة/g,"ه").replace(/(^|\s)(عبد|ابو|ام)\s+(?=\S)/g,"$1$2").toLowerCase().trim();
  const asSa=w=>w.length>3&&w.startsWith("ال")?w.slice(2):w;
  const asTm=(f,q)=>{const F=asNz(f);if(!F)return false;return asNz(q).split(/\s+/).filter(Boolean).every(w=>{w=asSa(w);if(F.includes(w))return true;const s=w.replace(/(ين|ون|ات)$/,"");return s.length>=2&&s!==w&&F.includes(s)})};
  const asNum=id=>{const e=document.getElementById(id);if(!e)return null;const a=dg(e.value);return a.length?+a[0]:null};
@@ -555,7 +555,15 @@ const fname=()=>!M.name?"شجرة العائلة":M.name==="عائلة التج�
 const li=(i,t,f,s)=>`<div class="li2" onclick="${f}"><span class="ib">${i.length<=2&&!/\uFE0F/.test(i)?i+"\uFE0F":i}</span><span class="lt"><b>${t}</b>${s?`<small>${s}</small>`:""}</span><span class="ar">←</span></div>`;
 const radio=(n,v,l,c)=>`<label class="opt" style="flex:1;margin:0;padding:9px"><input type="radio" name="${n}" value="${v}"${c?" checked":""}>${l}</label>`;
 function scr(t,b,f){stk.push({t,b,f});drawScr()}
-function drawScr(){const s=stk[stk.length-1],e=$("scr");if(!s){e.hidden=true;e.innerHTML="";return}e.hidden=false;e.innerHTML=`<div class="sh2"><button class="ic" onclick="bk()">›</button><b>${s.t}</b></div><div class="sb">${s.b}</div>${s.f?`<div class="sf">${s.f}</div>`:""}`}
+/* يحفظ مكان التمرير لكل شاشة، فإذا رجعت لها (أو أُعيد رسمها) ترجع لنفس المكان بدل أول الصفحة */
+let SCR_LAST=null,SCR_LT="";
+function drawScr(){const s=stk[stk.length-1],e=$("scr");
+ {const ob=e&&!e.hidden?e.querySelector(".sb"):null;if(SCR_LAST&&ob)SCR_LAST.sy=ob.scrollTop}
+ if(!s){SCR_LAST=null;e.hidden=true;e.innerHTML="";return}
+ if(s===SCR_LAST&&s.t!==SCR_LT)s.sy=0;
+ e.hidden=false;e.innerHTML=`<div class="sh2"><button class="ic" onclick="bk()">›</button><b>${s.t}</b></div><div class="sb">${s.b}</div>${s.f?`<div class="sf">${s.f}</div>`:""}`;
+ SCR_LAST=s;SCR_LT=s.t;
+ if(s.sy){const nb=e.querySelector(".sb");if(nb)nb.scrollTop=s.sy}}
 function bk(){stk.pop();drawScr()}
 function home(){stk=[];drawScr();cl()}
 function soon(t){cl();scr(t,'<div class="cd mu">هذه الميزة غير متوفرة بعد.</div>')}
@@ -645,8 +653,8 @@ async function clanProp(c,k,ov,nv){
  while(q.length){const x=q.shift();R.push(x);(ch[x]||[]).forEach(y=>{if(!seen.has(y)){seen.add(y);q.push(y)}})}
  for(const x of R){const p=P[x];if(p&&(p[k]||"")===ov)await put(x,{...p,[k]:nv})}}
 async function clanUp(s,o,D){const go={clan:(D.clan||"")!==(o.clan||""),lname:(D.lname||"")!==(o.lname||"")};let a=s;const sn=new Set();while(a&&P[a]&&!sn.has(a)&&(go.clan||go.lname)){sn.add(a);const x=P[a],pt={};for(const k of["clan","lname"]){if(!go[k])continue;const cur=x[k]||"",ov=o[k]||"",nv=D[k]||"";if(cur&&cur!==ov){go[k]=false;continue}if(cur!==nv)pt[k]=nv}if(Object.keys(pt).length)await put(a,{...x,...pt});a=x.father||x.mother}}
-async function conf(c){try{const{fn,mn,fm,mm,fc,mc,...D}=DR;let f,m;
-  const side=async(mode,code,nm,sex)=>{if(mode==="y")return P[code]?code:"";if(!nm)return "";const n=gen();await put(n,mk({name:nm,sex}));return n};
+async function conf(c){const code0=c;try{const{fn,mn,fm,mm,fc,mc,...D}=DR;let f,m;
+  const side=async(mode,code,nm,sex)=>{if(mode==="y")return P[code]?code:"";if(!nm)return "";const n=gen();await put(n,mk({name:nm,sex,...(sex==="M"?{clan:inh(code0,"clan")||"",lname:inh(code0,"lname")||""}:{})}));return n};
   const f0=P[c].father,m0=P[c].mother;f=await side(fm,fc,fn,"M");m=await side(mm,mc,mn,"F");
   if(f&&m&&(f!==f0||m!==m0)){for(const[a,b]of[[f,m],[m,f]])if(P[a]&&!P[a].spouses.includes(b))await put(a,{...P[a],spouses:[...P[a].spouses,b]})}
   {const ovC=inh(c,"clan"),ovL=inh(c,"lname");
@@ -693,12 +701,41 @@ const s0=soon;soon=t=>t==="توزيع الشجرة"?dist():s0(t);
 let lastC=null,z0=false;const p0=person;person=(c,k)=>{lastC=null;p0(c,k)};
 const r2=render;render=()=>{if(!z0&&loaded&&Object.keys(P).length>100){z0=true;zoom=.45}const o=$("tw"),sl=o?[o.scrollLeft,o.scrollTop]:null,need=sel&&sel!==lastC;r2();const w=$("tw");if(tab!=="tree"||!w)return;if(need&&tmode!=="ego"){const n=[...document.querySelectorAll(".nd")].find(e=>(e.getAttribute("onclick")||"").includes("'"+sel+"'"));if(n){lastC=sel;const r=n.getBoundingClientRect(),q=w.getBoundingClientRect();w.scrollLeft+=r.left-q.left-(q.width-r.width)/2;w.scrollTop+=r.top-q.top-(q.height-r.height)/2}}else if(sl){w.scrollLeft=sl[0];w.scrollTop=sl[1]}};
 const LOG=[[1794599998578,"شهد","delete","الياس","CKH"],[1794584710600,"سهى","set","اياد","BVG"],[1794584709551,"سهى","set","امجد","PP9"],[1794584709063,"سهى","set","اسعد","HPX"],[1794584708642,"سهى","set","احمد","Z4H"],[1794584664846,"سهى","set","نجود","33H"],[1794584664434,"سهى","set","خلود","AA3"],[1794584623271,"سهى","set","مصظفى","PMC"],[1794584622369,"سهى","set","عمر","XFA"],[1794584621550,"سهى","set","خالد","DNA"],[1794584571813,"سهى","set","اسماء","WL6"],[1794584571422,"سهى","set","امنة","HRH"],[1794584571015,"سهى","set","نجمة","HK6"],[1794584570578,"سهى","set","سلمى","DKW"],[1794584534952,"سهى","set","اشرف","EG2"],[1794584505640,"سهى","set","ولد","QEJ"],[1794583963919,"سهى","set","عائشة","984"],[1794583963301,"سهى","set","مريم","PC3"],[1794583962925,"سهى","set","صولان","Y8A"],[1794583737423,"سهى","delete","صولان صبغةالله","SXS"],[1794583736620,"سهى","set","عائشة","984"],[1794583634557,"سهى","set","ولد","D6G"],[1794583633735,"سهى","set","ولد","RDN"],[1794583239118,"سهى","set","عايشة","NH8"],[1794583238689,"سهى","set","مهيناز","CQ3"],[1794583238272,"سهى","set","شهيناز","JYG"],[1794583237883,"سهى","set","منى","NNU"],[1794583237409,"سهى","set","تاج","GGJ"],[1794583164031,"سهى","set","ماريا","HGP"],[1794583163610,"سهى","set","منى","LUA"],[1794583163205,"سهى","set","ميرفت","VBL"],[1794583143151,"سهى","set","منصور","KCR"],[1794583142618,"سهى","set","محمد","AQA"],[1794583120984,"سهى","set","كلثوم","9QM"],[1794583087072,"سهى","set","عباس","PQT"],[1794583086666,"سهى","set","عثمان","WND"],[1794583044099,"سهى","set","جواهر","BMQ"],[1794583043563,"سهى","set","ناديا","UMC"],[1794583042574,"سهى","set","ماريا","YFS"],[1794582993183,"سهى","set","عمر","JKB"],[1794582992767,"سهى","set","مدثر","R66"],[1794582992359,"سهى","set","وسيم","4JR"],[1794582960091,"سهى","set","نورين","LF8"],[1794582940664,"سهى","set","حنان","JHQ"],[1794582940147,"سهى","set","حسناء","7XY"],[1794582851725,"سهى","set","ولد","S2Y"],[1794582850875,"سهى","set","وليد","ZE9"],[1794582849704,"سهى","set","عاطف","JWG"],[1794582744429,"سهى","set","شهد","SA9"],[1794582722472,"سهى","set","احمد","JL8"],[1794582722064,"سهى","set","محمود","688"],[1794582721650,"سهى","set","منير","2FJ"],[1794582693663,"سهى","set","اقبال","YR9"],[1794582692938,"سهى","set","سميحة","GDN"],[1794581913442,"شهد","set","سميرة","WKL"],[1794581896766,"شهد","set","فهد","CTL"],[1794581853357,"شهد","set","فيصل","S5Q"],[1794581839726,"شهد","set","فريد","G6R"],[1794581833077,"شهد","set","فردوس","GRQ"],[1794581433212,"شهد","set","صفية","KZZ"],[1794581383536,"شهد","set","غيم","WJY"],[1794581371554,"شهد","set","مسك","T4S"],[1794581328721,"شهد","set","ريتال","VNP"],[1794581328324,"شهد","set","ريتاج","LFA"],[1794581327920,"شهد","set","رنيم","Z9Q"],[1794581327520,"شهد","set","ريم","QYZ"],[1794581327113,"شهد","set","ريهام","ZUL"],[1794581311037,"شهد","set","وليد","K2Q"],[1794581277783,"شهد","set","زبير","X8K"],[1794581270998,"شهد","set","شعيب","G93"],[1794581265152,"شهد","set","بنت","8A9"],[1794581264750,"شهد","set","بنت","9QM"],[1794581254920,"شهد","set","ساجدة","HKT"],[1794581254369,"شهد","set","زبيدة","X4S"],[1794581253972,"شهد","set","مريم","A63"],[1794581253524,"شهد","set","ايمان","X3R"],[1794581253120,"شهد","set","فلو","WWW"],[1794581252666,"شهد","set","فايزة","LCS"],[1794581251823,"شهد","set","شمة","XUZ"],[1794581157425,"شهد","set","غلام قادر","KJG"],[1794581156927,"شهد","set","بكو","955"],[1794581134991,"شهد","set","زبير","X8K"],[1794581134391,"شهد","set","شعيب","G93"],[1794581119275,"شهد","delete","سلطان","C7H"],[1794581079493,"شهد","delete","مبتسمة","RRP"],[1794580776419,"شهد","delete","علي","N9K"],[1794580760840,"شهد","set","ام خديجة نجية","XVX"],[1794580747296,"شهد","set","خديجة","GMN"],[1794580475040,"شهد","set","صفية","BC5"],[1794580467669,"شهد","set","ثرية","3AF"],[1794580394040,"شهد","set","صفية","3AF"],[1794580348667,"شهد","set","ميرزة","7MK"],[1794580348256,"شهد","set","يونس","V3Y"],[1794580347845,"شهد","set","علي","N9K"],[1794580320290,"شهد","set","طارق","7CS"],[1794580319885,"شهد","set","يوسف","2R7"],[1794580319477,"شهد","set","محمد","X4Z"],[1794580319079,"شهد","set","محمود","WW3"],[1794580311459,"سهى","set","روزة","9BK"],[1794580310975,"سهى","set","رابحة","T36"],[1794580310419,"سهى","set","ربيعة","EPA"],[1794580307829,"شهد","set","فايزة","SP9"],[1794580307425,"شهد","set","فوزية","F8W"],[1794580306898,"شهد","set","فيروز","7FA"],[1794580277597,"شهد","set","سعيد","4CG"],[1794580276998,"شهد","set","ام خديجة","XVX"],[1794580240338,"شهد","set","سعيد","4CG"],[1794580080663,"سهى","set","عطواللة","7S7"],[1794580080279,"سهى","set","عطالله","NAN"],[1794580032624,"سهى","set","لمى","M3Z"],[1794580023145,"شهد","set","شاينة","7GG"],[1794580008996,"شهد","set","شاهيناز","YVK"],[1794579999288,"شهد","set","فايز","6HX"],[1794579991707,"شهد","set","منصور","HXK"],[1794579990892,"شهد","set","زليخة","YVK"],[1794579905876,"سهى","set","ابمن","LV5"],[1794579905466,"سهى","set","تركي","23M"],[1794579905006,"سهى","set","وجدي","QLM"],[1794579778920,"شهد","set","لينا","VXL"],[1794579773084,"شهد","set","عبدالله","CQJ"],[1794579764687,"شهد","set","عمر","87N"],[1794579712453,"شهد","set","راوية","ZK7"],[1794579683997,"شهد","set","ماهل","AM2"],[1794579640681,"شهد","set","حنين","X37"],[1794579640169,"شهد","set","هديل","9KJ"],[1794579625617,"شهد","set","محمد","W28"],[1794579624912,"شهد","set","مهند","K2B"],[1794579616106,"شهد","set","ماهر","W9U"],[1794579279718,"شهد","set","عبيد","S3W"],[1794579235886,"شهد","set","سليم","39M"],[1794579235483,"شهد","set","عبيدالله","YPH"],[1794579212845,"شهد","set","سليمة","364"],[1794579205070,"شهد","set","مسلم","MSC"],[1794579204462,"شهد","set","سالم","D8S"],[1794579188686,"شهد","set","سليم","39M"],[1794579179469,"شهد","set","سلمي","C7S"],[1794579159367,"شهد","set","عبدالله","D4M"],[1794579158682,"شهد","set","عبيدالله","39M"],[1794579046710,"سهى","set","عبدالله","D4M"],[1794579046292,"سهى","set","مازن","D4X"],[1794579045627,"سهى","set","ناجية القرافي","GGE"],[1794579022762,"سهى","set","مازن","D4X"],[1794579021979,"سهى","set","عبدالله","D4M"],[1794577891338,"سهى","set","بنت","ENP"],[1794577890934,"سهى","set","ملاك","PPA"],[1794577873515,"سهى","set","محمد","S3D"],[1794577839013,"سهى","set","ريتاج","8A4"],[1794577747137,"سهى","set","ايسن","EFM"],[1794577746686,"سهى","set","محسن","3DQ"],[1794577746276,"سهى","set","محمد","K95"]];
-function logs(){cl();const A={set:"إضافة / تعديل",add:"إضافة",edit:"تعديل",undo:"تراجع",del:"حذف",delete:"حذف"},fd=t=>new Date(t).toLocaleString("ar",{dateStyle:"medium",timeStyle:"short"});scr("سجل التعديلات",`<div class="mu" style="margin:6px 4px 12px">آخر ${LOG.length} عملية مسجّلة.</div><div class="cd">${[...NL].reverse().concat(LOG).slice(0,200).map(l=>`<div class="li"><span>${E(l[3]||l[4])}<br><small class="mu">${A[l[2]]||E(l[2])}${l[5]?" ("+E(l[5])+")":""} · ${E(l[1])}${l[6]&&l[6]!==l[1]?" · وافق: "+E(l[6]):""}</small></span><small class="mu">${fd(l[0])}</small></div>`).join("")}</div>`)}
+function logs(){cl();const A={set:"إضافة / تعديل",add:"إضافة",edit:"تعديل",undo:"تراجع",del:"حذف",delete:"حذف"},fd=t=>new Date(t).toLocaleString("ar",{dateStyle:"medium",timeStyle:"short"});scr("سجل التعديلات",`<div class="mu" style="margin:6px 4px 12px">آخر ${LOG.length} عملية مسجّلة.${window.isAdm&&window.isAdm()?" اضغط على أي تعديل لترى قبل وبعد.":""}</div><div class="cd">${(window.__LOGROWS=[...NL].reverse().concat(LOG).slice(0,200)).map((l,i)=>`<div class="li"${window.isAdm&&window.isAdm()?` onclick="logDet(${i})" style="cursor:pointer"`:""}><span>${E(l[3]||l[4])}<br><small class="mu">${A[l[2]]||E(l[2])}${l[5]?" ("+E(l[5])+")":""} · ${E(l[1])}${l[6]&&l[6]!==l[1]?" · وافق: "+E(l[6]):""}</small></span><small class="mu">${fd(l[0])}${window.isAdm&&window.isAdm()?" ‹":""}</small></div>`).join("")}</div>`)}
 const s1=soon;soon=t=>t==="سجل التعديلات"?logs():s1(t);
 let NL=[],lt=null;const edName=()=>{try{return(ME&&P[ME]&&P[ME].name)||"زائر"}catch(e){return"زائر"}};
 const FLD={name:"الاسم",sex:"الجنس",father:"الأب",mother:"الأم",spouses:"الأزواج",div:"الطلاق",birth:"الميلاد",death:"الوفاة",dead:"الحالة",unk:"الحالة",clan:"الفخذ",lname:"اللقب",phone:"الجوال",home:"موقع البيت",country:"الدولة",nat:"الجنسية",city:"مدينة السكن",job:"العمل",eds:"الدرجة العلمية",edy:"السنة الدراسية",branch:"الفرع",nick:"اللقب",bio:"بيانات عامة",ord:"الترتيب",tier:"حجم الاسم",milk:"الرضاعة",addr:"العنوان",year:"سنة الميلاد",bcal:"نوع التقويم",chide:"إخفاء بيانات التواصل"};
 const fldDiff=(o,d)=>{const r=[];Object.keys(d).forEach(k=>{if(!FLD[k])return;const a=JSON.stringify(o[k]??""),b=JSON.stringify(d[k]??"");if(a!==b&&!r.includes(FLD[k]))r.push(FLD[k])});return r.join("، ")};
-function logn(a,n,c,x){const w=window.__LOGAS;NL.push([Date.now(),(w&&w.by)||edName(),a,n,c,x||"",(w&&w.ap)||""]);clearTimeout(lt);lt=setTimeout(()=>{try{DB.doc("meta/log").set({items:NL.slice(-300)})}catch(e){}},800)}
+/* ===== قبل وبعد: يُسجَّل لكل تعديل جديد ما تغيّر بالضبط، ويراه المشرف بالضغط على التعديل في السجل ===== */
+function logVal(k,v){try{
+ if(v===undefined||v===null||v===""||v===0||v==="0")return"";
+ if(typeof v==="object"&&!Array.isArray(v)&&!Object.keys(v).length)return"";
+ if(k==="father"||k==="mother"){const q=(RAW||P)[v];return q?q.name:String(v)}
+ if(k==="spouses"||k==="div")return(Array.isArray(v)?v:[]).map(x=>{const q=(RAW||P)[x];return q?q.name:x}).join("، ");
+ if(k==="sex")return v==="F"?"أنثى":"ذكر";
+ if(k==="dead")return v?"متوفى":"حي";
+ if(k==="unk")return v?"غير معروف":"";
+ if(k==="chide")return v?"نعم":"لا";
+ if(k==="bcal")return v==="g"?"ميلادي":"هجري";
+ if(k==="milk")return(Array.isArray(v)?v:[]).map(x=>typeof x==="object"?(x.name||""):((RAW||P)[x]?(RAW||P)[x].name:x)).filter(Boolean).join("، ");
+ if(typeof v==="object")return JSON.stringify(v);
+ return String(v)}catch(e){return String(v)}}
+function logChg(o,d){try{const r=[];
+ if(!o&&!d)return"";
+ Object.keys(FLD).forEach(k=>{const a=o?o[k]:undefined,b=d?d[k]:undefined;
+  if(o&&d&&JSON.stringify(a??"")===JSON.stringify(b??""))return;
+  const va=logVal(k,a),vb=logVal(k,b);
+  if(va===vb)return;
+  r.push([FLD[k],va,vb])});
+ return r.length?JSON.stringify(r):""}catch(e){return""}}
+function logDet(i){const l=window.__LOGROWS&&window.__LOGROWS[i];if(!l||!(window.isAdm&&window.isAdm()))return;
+ const A={set:"إضافة / تعديل",add:"إضافة",edit:"تعديل",undo:"تراجع",del:"حذف",delete:"حذف"},fd=t=>new Date(t).toLocaleString("ar",{dateStyle:"medium",timeStyle:"short"});
+ let ch=null;try{ch=l[7]?JSON.parse(l[7]):null}catch(e){}
+ const kind=l[2],none=kind==="undo"?"عملية تراجع، لا توجد تفاصيل حقول.":"لا توجد تفاصيل «قبل وبعد» لهذا التعديل، لأنه سُجّل قبل تفعيل هذه الميزة. التعديلات الجديدة تُسجَّل بتفاصيلها.";
+ const rows=ch&&ch.length?ch.map(x=>`<div class="cd" style="margin:8px 0"><b>${E(x[0])}</b><div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:#fdecec;color:#1f2937"><span style="font-size:12px;color:#6b7280">قبل</span><div>${x[1]?E(x[1]):'<span style="color:#6b7280">— فارغ —</span>'}</div></div><div style="margin-top:6px;padding:8px 10px;border-radius:10px;background:#e8f6ea;color:#1f2937"><span style="font-size:12px;color:#6b7280">بعد</span><div>${x[2]?E(x[2]):'<span style="color:#6b7280">— فارغ —</span>'}</div></div></div>`).join(""):`<div class="cd mu" style="line-height:1.9">${none}</div>`;
+ scr("تفاصيل التعديل",`<div class="cd"><b style="font-size:17px">${E(l[3]||l[4])}</b><div class="mu" style="margin-top:6px">${A[kind]||E(kind)} · ${E(l[1])}${l[6]&&l[6]!==l[1]?" · وافق: "+E(l[6]):""}<br>${fd(l[0])}</div>${kind==="delete"?'<div class="mu" style="margin-top:6px">حُذف هذا الفرد، وهذي بياناته قبل الحذف.</div>':""}</div>${rows}`)}
+
+function logn(a,n,c,x,ch){const w=window.__LOGAS;NL.push([Date.now(),(w&&w.by)||edName(),a,n,c,x||"",(w&&w.ap)||""].concat(ch?[ch]:[]));clearTimeout(lt);lt=setTimeout(()=>{try{DB.doc("meta/log").set({items:NL.slice(-300)})}catch(e){}},800)}
 const rw=(l,v)=>`<div class="li"><span class="mu">${l}</span><b>${E(v)}</b></div>`;
 const PG={
 "مسؤولو العائلة":()=>{cl();scr("مسؤولو العائلة",`<div class="cd"><div class="li2"><span class="ib">👤</span><span class="lt"><b>مستخدم التجربة</b><small>مالك العائلة</small></span></div></div>`)},
@@ -1154,7 +1191,14 @@ function statsScr(c,rp){cl();if(rp)stk.pop();const A=c?[{...P[c],d:0},...descOf(
  <div class="cd"><b style="color:#3b6fd8">الذكور</b>${r("إجمالي الذكور",cn(M2))}${r("ذكور أحياء",al(M2))}${r("ذكور متوفون",M2.length-al(M2))}</div>
  <div class="cd"><b style="color:#ec407a">الإناث</b>${r("إجمالي الإناث",cn(F2))}${r("إناث أحياء",al(F2))}${r("إناث متوفيات",F2.length-al(F2))}</div>
  <div class="cd"><b>الحالة الاجتماعية</b>${r("المتزوجون",mar(A))}${r("غير المتزوجين",A.length-mar(A))}${r("الذكور المتزوجون",mar(M2))}${r("الإناث المتزوجات",mar(F2))}</div>
- <div class="cd"><b>عدد أفراد كل جيل</b><div class="mu" style="font-size:12px">اضغط على الجيل لعرض أفراده.</div>${r("عدد الأجيال",L.length)}${L.map(d=>`<div class="li" onclick="genScr(${d})"><span style="color:var(--g);font-weight:700">الجيل ${gname(d)}</span><b>${GEN[d].length}</b></div>`).join("")}</div>`)}
+ <div class="cd"><b id="gnTap" style="-webkit-user-select:none;user-select:none;touch-action:manipulation">عدد أفراد كل جيل</b><div class="mu" style="font-size:12px">اضغط على الجيل لعرض أفراده.</div>${r("عدد الأجيال",L.length)}${L.map(d=>`<div class="li" onclick="genScr(${d})"><span style="color:var(--g);font-weight:700">الجيل ${gname(d)}</span><b>${GEN[d].length}</b></div>`).join("")}</div>`)}
+/* ضغطتان سريعتان على «عدد أفراد كل جيل» تعرضان أكثر الأفراد ذرية (أولاد وبنات) ضمن نطاق التقرير */
+function topKidsScr(){
+ const codes=(typeof NMA!=="undefined"&&NMA&&NMA.length?NMA:Object.keys(P)),sc=typeof STR!=="undefined"&&STR&&P[STR]?P[STR]:null;
+ const rows=codes.map(c=>{if(!P[c])return null;const k=kids(c),m=k.filter(x=>x.sex!=="F").length;return{c,n:k.length,m,f:k.length-m}}).filter(x=>x&&x.n>0).sort((a,b)=>b.n-a.n||b.m-a.m||(a.c<b.c?-1:1));
+ const top=rows.slice(0,20),mx=top[0]?top[0].n:1;
+ scr("أكثر الأفراد ذرية",`<div class="mu" style="margin:6px 4px 12px">أكثر الأفراد عددًا في الأبناء (أولاد وبنات)${sc?" ضمن ذرية "+E(sc.name):" في الشجرة كاملة"}. اضغط على الاسم لفتح بياناته.</div><div class="cd">${top.map((x,i)=>`<div style="margin:12px 0;cursor:pointer" onclick="person('${x.c}')"><div style="display:flex;justify-content:space-between;gap:8px"><span><b style="color:var(--g)">${i+1}.</b> ${E(full(x.c))}</span><b>${x.n}</b></div><div class="mu" style="font-size:12.5px">أولاد ${x.m} · بنات ${x.f}</div><div class="bar"><i style="width:${x.n/mx*100}%"></i></div></div>`).join("")||'<div class="mu">لا بيانات</div>'}</div>`)}
+(function(){let t0=0;document.addEventListener("click",e=>{const b=e.target&&e.target.closest?e.target.closest("#gnTap"):null;if(!b)return;const n=Date.now();if(n-t0<500){t0=0;topKidsScr()}else t0=n},true)})();
 /* نطاقات الإحصائيات: الأجداد الأعلى لكل فرع */
 function branchHeads(){return roots().map(r=>({code:r.code,name:r.name,n:descOf(r.code).length+1})).filter(x=>x.n>1).sort((a,b)=>b.n-a.n)}
 function scopeChips(c){const H=branchHeads(),chip=(k,t,on)=>`<span class="${on?"on":""}" onclick="statsScr(${k?"'"+k+"'":"null"},1)">${t}</span>`;
@@ -1283,7 +1327,7 @@ async function delDo(c){const p=P[c];if(!p)return;const nm=p.name,b=$("dyes");if
    if((u.div||[]).includes(c)){a.div=u.div.filter(x=>x!==c);s=true}
    if(s)await put(u.code,a,1)}
   jrn(c);if(col)await col.doc(c).delete();else{delete P[c];if(RAW&&RAW!==P)delete RAW[c];mcBump()}
-  logn("delete",nm,c);sel=null;if(egoOf===c)egoOf=null;home();render();toast("تم حذف "+nm,1)}
+  logn("delete",nm,c,"",logChg(P[c],null));sel=null;if(egoOf===c)egoOf=null;home();render();toast("تم حذف "+nm,1)}
  catch(e){if(b){b.disabled=false;b.textContent="نعم، احذف"}toast("ما قدرت أحذف: "+(e.message||e))}}
 
 /* ===== الزوجية والطلاق ===== */
@@ -1337,7 +1381,7 @@ function addPar(c){const p=P[c];if(p.father&&p.mother)return toast("الأب و�
 async function savePar(c){const p=P[c],k=PK,fld=k==="M"?"father":"mother";if(p[fld])return toast(k==="M"?"الأب مسجّل بالفعل":"الأم مسجّلة بالفعل");
  const ch=document.querySelector("input[name=pc]:checked")||document.querySelector("input[name=pc][type=hidden]"),v=ch?ch.value:"new",ot=k==="M"?p.mother:p.father;
  try{let o;if(v&&v!=="new"){o=v}else{const n=$("pn1").value.trim();if(!n)return toast(k==="F"?"اكتب اسم الأم أو اختر من القائمة":"اكتب اسم الأب أو اختر من القائمة");
-   o=gen();await put(o,mk({name:n,sex:k,spouses:ot&&P[ot]?[ot]:[]}));if(ot&&P[ot])await put(ot,{...P[ot],spouses:[...new Set([...P[ot].spouses,o])]})}
+   const _ex=k==="M"?{clan:inh(c,"clan")||"",lname:inh(c,"lname")||""}:{};o=gen();await put(o,mk({name:n,sex:k,..._ex,spouses:ot&&P[ot]?[ot]:[]}));if(ot&&P[ot])await put(ot,{...P[ot],spouses:[...new Set([...P[ot].spouses,o])]})}
   const T=[c];document.querySelectorAll(".psb:checked").forEach(x=>{if(P[x.value]&&!T.includes(x.value))T.push(x.value)});
   for(const t of T)await put(t,{...P[t],[fld]:o});
   cl();toast("تمت الإضافة",1)}catch(e){toast("ما قدرت أحفظ: "+(e.message||e))}}
@@ -1808,10 +1852,10 @@ async function awPosterCanvas(c,hideF){
  const byD=[];all.forEach(n=>{if(n.d>0)(byD[n.d]||(byD[n.d]=[])).push(n)});
  /* الأجداد (سلسلة النسب) */
  const anc=[];{const sn=new Set([c]);let p=P[u.father]||P[u.mother];while(p&&!sn.has(p.code)&&anc.length<40){sn.add(p.code);anc.push(p);p=P[p.father]||P[p.mother]}}
- let fs,rad,Rmax,medR,S1=1,S2=1;
+ let fs,rad,Rmax,medR,S1=1,S2=1,ZF=false;const NS=Math.max(.6,Math.min(2.5,+window.AWNS||1)),LS=Math.max(.6,Math.min(2.5,+window.AWLS||1));
  /* حساب أنصاف الأقطار؛ sc = تكبير أوراق الجيل الأول (أبناء الفرد) إذا كانت الصورة غير مزدحمة */
- const lay=(fv,sc,sc2,sc3)=>{cm.font=`700 ${fv}px ${FF}`;all.forEach(n=>{n.sc=n.d===1?sc:n.d===2?(sc2||1):n.d>=3?(sc3||1):1;n.w=(cm.measureText(n.p.name).width+fv*1.3)*n.sc});
-  const th0=fv*(CMP?(AT.th||1.3):1.75),lm=byD.map(a=>a?Math.max(...a.map(n=>n.w)):0),mR=Math.max(62,fv*3.1),rd=[0],bw=[0],kk=[0],gp=d=>lm[d]/2+lm[d+1]/2+fv*(CMP?.4:.8);
+ const lay=(fv,sc,sc2,sc3)=>{cm.font=`700 ${fv*(ZF?NS:1)}px ${FF}`;all.forEach(n=>{n.sc=n.d===1?sc:n.d===2?(sc2||1):n.d>=3?(sc3||1):1;n.w=(cm.measureText(n.p.name).width+fv*1.3*(ZF?LS:1))*n.sc});
+  const th0=fv*(CMP?(AT.th||1.3):1.75)*(ZF?Math.max(1,NS)*LS:1),lm=byD.map(a=>a?Math.max(...a.map(n=>n.w)):0),mR=Math.max(62,fv*3.1),rd=[0],bw=[0],kk=[0],gp=d=>lm[d]/2+lm[d+1]/2+fv*(CMP?.4:.8);
   for(let d=1;d<=maxD;d++){
    const arr=byD[d].slice().sort((x,y)=>x.a-y.a),thd=th0*(d===1?sc:d===2?(sc2||1):(sc3||1));
    const r0=d===1?mR*1.8+lm[1]/2:rd[d-1]+bw[d-1]+lm[d-1]/2+lm[d]/2+fv*(CMP?.4:.8);
@@ -1829,8 +1873,8 @@ async function awPosterCanvas(c,hideF){
  if(!CMP){const Rlim=Math.min(3400,Math.max(L0.R*1.12,720));for(const c of[2.4,2.1,1.8,1.55,1.35,1.2]){if(lay(fs,c,1).R<=Rlim){S1=c;break}}
   const Rl2=Math.min(3600,Math.max(L0.R*1.3,780));for(const c of[2,1.75,1.5,1.3,1.15]){if(lay(fs,S1,c).R<=Rl2){S2=c;break}}}
  let S3=1;if(!CMP){const R3=lay(fs,S1,S2,1).R,Rl3=Math.min(3700,Math.max(R3*1.2,800));for(const c of[1.25,1.18,1.12,1.08]){if(lay(fs,S1,S2,c).R<=Rl3){S3=c;break}}}
- {const LF=lay(fs,S1,S2,S3);medR=LF.mR;rad=LF.rd;Rmax=LF.R}
- const th=fs*(CMP?(AT.th||1.3):1.75);
+ ZF=true;{const LF=lay(fs,S1,S2,S3);medR=LF.mR;rad=LF.rd;Rmax=LF.R}
+ const th=fs*(CMP?(AT.th||1.3):1.75)*Math.max(1,NS)*LS;
  let Rx=Rmax,Ru=Rmax,Rd=Rmax*Math.sin(.3*PI);
  if(CMP){Rx=0;Ru=0;Rd=0;all.forEach(n=>{if(!n.d)return;const a=n.a,rr=n.r*gf(a),hl=n.w/2+fs*.2*(n.sc||1),hh=th*(n.sc||1)*.5,th2=Math.atan2(-EY*Math.sin(a),EX*Math.cos(a)),ca=Math.cos(th2),sa=-Math.sin(th2),cxn=EX*rr*Math.cos(a),cyn=-EY*rr*Math.sin(a),hx=hl*Math.abs(ca)+hh*Math.abs(sa),hy=hl*Math.abs(sa)+hh*Math.abs(ca);Rx=Math.max(Rx,Math.abs(cxn)+hx);Ru=Math.max(Ru,-cyn+hy);Rd=Math.max(Rd,cyn+hy)})}
  const TK=NEW?(NAT?Math.max(1.8,Math.min(3,1.1+root.kids.length*.1)):Math.max(2,Math.min(4.6,1.4+root.kids.length*.18))):1,tw=NAT?Rmax*Math.max(.1,Math.min(.15,.07+root.kids.length*.006)):TK*.72*Math.max(medR*1.35,Math.min(.04*Rmax,medR*1.6)),rows=Math.min(anc.length,26),secMin=Math.max(58,fs*2.2),secMax=Math.max(secMin,tw*(NEW?1.25:1.5)),rootZ=Math.max(150,tw*(NEW||CMP?.6:1.2));
@@ -1840,7 +1884,7 @@ async function awPosterCanvas(c,hideF){
  const W0=2*Rmax+520,kt=Math.max(1,Math.min(CMP?5:2.6,W0/1700)),W=Math.max(1500,Math.ceil(2*Rx+(CMP?(AT.wpad||170):300)*kt));
  const HD=Math.round((CMP?215:300)*kt),Dc=Rd+th*.4,cyC=HD+Ru+(CMP?30:70)*kt,cy0=cyC+Dc,cx=W/2,baseY=cy0+Ht,FT=Math.round((CMP?130:150)*kt);
  const SPN=awSp("poster")?awWives(u):[],H=Math.ceil(Math.max(baseY+(CMP?125+104*((SPN.length?1:0)+(MOM?1:0)):190+100*((SPN.length?1:0)+(MOM?1:0)))*kt,cy0+Rmax*.2+130*kt)+FT),PG=PRN?AWPAPER[AWPR]:null,DPI=PRN?Math.min(300,Math.sqrt(16e6/((PG[0]/25.4)*(PG[1]/25.4)))):0,PW=PRN?Math.round(PG[0]/25.4*DPI):0,PH=PRN?Math.round(PG[1]/25.4*DPI):0,KP=PRN?Math.min(PW/W,PH/H):0,s=PRN?KP:awScale(W,H);
- if(AT.dry)return{pt:fs*KP/DPI*72};
+ if(AT.dry)return{pt:fs*NS*KP/DPI*72};
  const cv=document.createElement("canvas");cv.width=PRN?PW:Math.ceil(W*s);cv.height=PRN?PH:Math.ceil(H*s);
  const x=cv.getContext("2d");if(PRN){x.fillStyle=NAT?"#f8f1e0":"#ecd9ad";x.fillRect(0,0,PW,PH);x.translate((PW-W*KP)/2,(PH-H*KP)/2)}x.scale(s,s);x.direction="rtl";x.textBaseline="alphabetic";
  let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
@@ -1906,13 +1950,13 @@ async function awPosterCanvas(c,hideF){
     g.forEach(o=>AT1.set(o.n,{x:cx+sd*Math.max(0,thw(o.ay)-WT1*.15),y:o.ay,sd}))}}
   root.kids.forEach(k=>br(k,0,PI/2))}
  /* الأوراق */
- const COL=["","#2ea6e6","#f3aa8c","#7fcf7a","#f6d743","#f9e57a"];
+ const COL=["","#3d9be9","#6cc070","#f5c518","#fbeb8f"];/* الجيل 1 أزرق، 2 أخضر، 3 أصفر، 4 وأكثر أصفر فاتح */
  {x.textAlign="center";x.font=`700 ${fs}px ${FF}`;
   all.forEach(n=>{if(!n.d)return;const[X,Y]=pos(n.r,n.a),sc=n.sc||1,len=n.w+fs*.4*sc,hh=th*sc/2;let a=CMP&&(EX!==1||EY!==1)?Math.atan2(-EY*Math.sin(n.a),EX*Math.cos(n.a)):-n.a;
-   x.save();x.translate(X,Y);x.rotate(a);const fill=n.ml&&awMl()?"#7c4dcc":NAT?(n.p.sex==="F"?"#f4b3cf":"#a9d98b"):"#7fcf7a";
+   x.save();x.translate(X,Y);x.rotate(a);const fill=n.ml&&awMl()?"#7c4dcc":awPk()&&n.p.sex==="F"?"#f4b3cf":COL[Math.min(n.d,4)];
    x.beginPath();x.moveTo(-len/2,0);x.quadraticCurveTo(-len*.1,-hh*1.95,len/2,0);x.quadraticCurveTo(-len*.1,hh*1.95,-len/2,0);x.closePath();x.fillStyle=fill;x.fill();x.strokeStyle="rgba(60,50,10,.45)";x.lineWidth=1.2;x.stroke();
    x.restore();
-   x.save();x.translate(X,Y);if(Math.cos(a)<0)a+=PI;x.rotate(a);x.font=`700 ${fs*sc}px ${FF}`;x.fillStyle=n.ml&&awMl()?"#fff":"#2b2410";x.fillText(n.p.name,0,fs*.33*sc,n.w);x.restore()})}
+   x.save();x.translate(X,Y);if(Math.cos(a)<0)a+=PI;x.rotate(a);x.font=`700 ${fs*sc*NS}px ${FF}`;x.fillStyle=n.ml&&awMl()?"#fff":"#2b2410";x.fillText(n.p.name,0,fs*.33*sc,n.w);x.restore()})}
  /* أقسام الجذع: الفرد ثم آباؤه، كل قسم بحجمه واسمه واضح */
  {x.strokeStyle="rgba(30,8,14,.4)";x.lineWidth=3*kt;for(let q=1;q<=rows+1;q++){const y=cy0+q*secH,w=hw((q*secH)/Ht);x.beginPath();x.moveTo(cx-w+2*kt,y);x.quadraticCurveTo(cx,y+8*kt,cx+w-2*kt,y);x.stroke()}
   for(let q=0;q<=rows;q++){const person=q===0?u:anc[q-1],y=cy0+q*secH+secH*.12,ph=secH*.76,wc=secW(q),w=NEW?2*Math.min(hw((q*secH+secH*.12)/Ht),hw((q*secH+secH*.88)/Ht))-24*kt:wc*2-34*kt,bx=cx-w/2;
@@ -1957,14 +2001,14 @@ async function awPosterCanvas(c,hideF){
  if(awMl()&&u.sex!=="F"&&all.some(n=>n.ml)){const lt=NEW?"الجد وأبناؤه وأحفاده الذكور (حاملو لقب القبيلة)":"الأبناء الذكور وأبناؤهم (حاملو اسم الأسرة)";x.font=`700 ${22*kt}px ${FF}`;const lw=x.measureText(lt).width,sw=26*kt,lx=cx+(lw+sw+14*kt)/2,ly=H-118*kt;awRR(x,lx-sw,ly-sw*.8,sw,sw,6*kt);x.fillStyle="#7c4dcc";x.fill();x.strokeStyle="rgba(60,50,10,.5)";x.lineWidth=1.5*kt;x.stroke();x.fillStyle="#6b4a20";x.textAlign="right";x.fillText(lt,lx-sw-14*kt,ly)}
  /* التذييل */
  {x.textAlign="center";x.fillStyle="#6b4a20";x.font=`700 ${24*kt}px ${FF}`;x.fillText(awStats(real)+"  ·  الأجيال "+(maxD+1),W/2,H-82*kt,W-260*kt);x.font=`400 ${19*kt}px ${FF}`;x.fillText(awDate()+"  ·  صلة الرحم · شجرة العائلة",W/2,H-52*kt,W-260*kt)}
- if(PRN){const full=cv,kq=Math.min(1,2800/Math.max(full.width,full.height)),pc=document.createElement("canvas");pc.width=Math.round(full.width*kq);pc.height=Math.round(full.height*kq);pc.getContext("2d").drawImage(full,0,0,pc.width,pc.height);window.AWPRINT={cv:full,paper:AWPR,mm:PG,dpi:DPI,pt:fs*KP/DPI*72,name:u.name};return{cv:pc,name:u.name,lw:W}}
+ if(PRN){const full=cv,kq=Math.min(1,2800/Math.max(full.width,full.height)),pc=document.createElement("canvas");pc.width=Math.round(full.width*kq);pc.height=Math.round(full.height*kq);pc.getContext("2d").drawImage(full,0,0,pc.width,pc.height);window.AWPRINT={cv:full,paper:AWPR,mm:PG,dpi:DPI,pt:fs*NS*KP/DPI*72,name:u.name};return{cv:pc,name:u.name,lw:W}}
  return{cv,name:u.name,lw:W}}
 
 /* تصدير «شجرة شخص»: الشخص في الوسط، أجداده على اليمين، وأبناؤه وأحفاده على اليسار (نفس تصميم «الفرد وذريته») */
 
 function awSheet(){cl();let m="";try{m=localStorage.getItem("meP")||""}catch(e){}AWP=[m,typeof ME!=="undefined"?ME:"",egoOf,sel].find(c=>c&&P[c])||defEgo();AWM="ego";
  scn("تصدير الشجرة إلى صورة",awBody,()=>'<button class="btn" onclick="awGo()">🖼️ إنشاء الصورة</button>')}
-function posterSheet(){AWPR=null;cl();let m="";try{m=localStorage.getItem("meP")||""}catch(e){}AWP=[m,typeof ME!=="undefined"?ME:"",egoOf,sel].find(c=>c&&P[c])||defEgo();AWM="poster";
+function posterSheet(){AWPR=null;window.AWLS=window.AWNS=1;cl();let m="";try{m=localStorage.getItem("meP")||""}catch(e){}AWP=[m,typeof ME!=="undefined"?ME:"",egoOf,sel].find(c=>c&&P[c])||defEgo();AWM="poster";
  scn("تصدير الشجرة إلى لوحة",awBody,()=>'<button class="btn" onclick="awGo()">🖼️ إنشاء اللوحة</button>')}
 function awBody(){const o=(v,t,d)=>`<label class="opt" style="align-items:flex-start"><input type="radio" name="awm" value="${v}"${AWM===v?" checked":""} onchange="awMode('${v}')"><span style="flex:1"><b>${t}</b><div class="mu" style="font-size:12.5px;margin-top:2px">${d}</div></span></label>`;
  return`<div class="cd"><h3>${AWM==="poster"?"محتوى اللوحة":"محتوى الصورة"}</h3>${AWM==="poster"?o("poster","لوحة (شجرة مزخرفة)","الفرد في رأس الجذع وأجداده داخل الجذع، وذريته أوراق على أغصان شجرة كبيرة بإطار مزخرف، مناسبة للطباعة والتعليق"):o("ego","شجرة شخص","الأجداد والأعمام والأخوال في الأعلى، ثم الشخص وإخوانه في الوسط، وتحتهم أبناؤهم وأحفادهم، والرضاعة في أسفل الصورة")+o("desc","فرد محدد وذريته","الفرد في الوسط وأبناؤه وأحفاده على الجانبين")}</div>
@@ -1988,7 +2032,7 @@ async function awGo(){try{toast("جاري التجهيز…");if(AWM!=="all"&&!P
  let u="";try{u=r.cv.toDataURL("image/png")}catch(e){}
  if(!u||u.length<100){const t=document.createElement("canvas"),k=Math.min(1,1600/r.cv.width);t.width=Math.round(r.cv.width*k);t.height=Math.round(r.cv.height*k);t.getContext("2d").drawImage(r.cv,0,0,t.width,t.height);u=t.toDataURL("image/jpeg",.9)}
  const zw=100;
- scr("المعاينة",`<div class="row" style="margin:0 0 8px"><button class="btn o" onclick="awZ(1.4)">＋ تكبير</button><button class="btn o" onclick="awZ(.7)">－ تصغير</button><button class="btn o" onclick="awZ(0)">ملاءمة</button></div><div class="mu" style="font-size:12.5px;margin:0 4px 8px">هذه الصورة كاملة بكل الأفراد. اضغط ＋ تكبير لقراءة الأسماء ثم اسحب لتتحرك. إذا ما نزلت بزر الحفظ اضغط عليها مطولاً. واتساب يضغط الصور ويقلل دقتها، فللحفاظ على الدقة استخدم «إرسال كملف».</div><div id="awbox" style="overflow:auto;max-height:66vh;border-radius:12px;border:1px solid var(--ln);background:#fff"><img id="awimg" src="${u}" style="width:${zw}%;display:block" onerror="this.outerHTML='<div class=cd>تعذّر عرض المعاينة، لكن الصورة جاهزة: اضغط حفظ / مشاركة.</div>'"></div>`,'<button class="btn" onclick="expSave()">⬇ حفظ / مشاركة كصورة</button><button class="btn o" style="margin-top:8px" onclick="awFile(\'pdf\')">📎 إرسال كملف PDF (بدون ضغط)</button><button class="btn o" style="margin-top:8px" onclick="awFile(\'png\')">📎 إرسال الصورة كملف (PNG أصلي)</button>')}catch(e){toast("ما قدرت أجهّز: "+(e.message||e))}}
+ scr("المعاينة",`<div class="row" style="margin:0 0 8px"><button class="btn o" onclick="awZ(1.4)">＋ تكبير</button><button class="btn o" onclick="awZ(.7)">－ تصغير</button><button class="btn o" onclick="awZ(0)">ملاءمة</button></div>${AWM==="poster"?`<div class="row" style="margin:0 0 8px"><button class="btn o" onclick="awSz('l',1.15)">🍃 أكبر الأوراق ${(+window.AWLS||1).toFixed(1)}×</button><button class="btn o" onclick="awSz('n',1.15)">🔤 أكبر الأسماء ${(+window.AWNS||1).toFixed(1)}×</button></div><div class="row" style="margin:0 0 8px"><button class="btn o" onclick="awSz('l',1/1.15)">أصغر الأوراق</button><button class="btn o" onclick="awSz('n',1/1.15)">أصغر الأسماء</button><button class="btn o" onclick="awSz('r',0)">الأصل</button></div>`:""}<div class="mu" style="font-size:12.5px;margin:0 4px 8px">هذه الصورة كاملة بكل الأفراد. اضغط ＋ تكبير لقراءة الأسماء ثم اسحب لتتحرك. إذا ما نزلت بزر الحفظ اضغط عليها مطولاً. واتساب يضغط الصور ويقلل دقتها، فللحفاظ على الدقة استخدم «إرسال كملف».</div><div id="awbox" style="touch-action:pan-x pan-y;overflow:auto;max-height:66vh;border-radius:12px;border:1px solid var(--ln);background:#fff"><img id="awimg" src="${u}" style="width:${zw}%;display:block" onerror="this.outerHTML='<div class=cd>تعذّر عرض المعاينة، لكن الصورة جاهزة: اضغط حفظ / مشاركة.</div>'"></div>`,'<button class="btn" onclick="expSave()">⬇ حفظ / مشاركة كصورة</button><button class="btn o" style="margin-top:8px" onclick="awFile(\'pdf\')">📎 إرسال كملف PDF (بدون ضغط)</button><button class="btn o" style="margin-top:8px" onclick="awFile(\'png\')">📎 إرسال الصورة كملف (PNG أصلي)</button>')}catch(e){toast("ما قدرت أجهّز: "+(e.message||e))}}
 
 /* ===== شكل إطار البطاقة ===== */
 function setShape(v){try{localStorage.setItem("shape",v)}catch(e){}document.body.className=document.body.className.replace(/\bsh-\w+/g,"").trim();if(v&&v!=="none")document.body.classList.add("sh-"+v)}
@@ -2579,17 +2623,18 @@ function setIslamic(v){islT=!!v;try{localStorage.setItem("islt",v?"1":"")}catch(
 if(islT&&RAW){try{remask();render()}catch(e){}}
 function awSp(m){let v=null;try{v=localStorage.getItem("awsp")}catch(e){}return v===null?m==="poster":v==="1"}
 function awWives(u){return(u.spouses||[]).filter(k=>P[k]).map(k=>P[k].name+((u.div||[]).includes(k)?" (مطلّقة)":""))}
-function awMl(){try{return localStorage.getItem("awml")==="1"}catch(e){return false}}
+function awMl(){try{return localStorage.getItem("awml")==="1"}catch(e){return false}} function awPk(){try{return localStorage.getItem("awpink")==="1"}catch(e){return false}}
 function awSt(){try{return localStorage.getItem("awst")==="natural"?"natural":"classic"}catch(e){return"classic"}}
-function awOptTxt(){const a=[];if(awMl())a.push("تلوين حاملي اسم الجد");if(awSt()==="natural")a.push("الشكل الطبيعي");if(awSp(AWM))a.push("إظهار الزوجات");if(hideF)a.push("إخفاء الإناث");if(islT)a.push("الشجرة الإسلامية");if(window.MOMK&&MOMK())a.push("تكرار الأبناء عند الأم");return a.length?"مفعّل: "+a.join(" · "):"بدون تخصيصات. اضغط لتعديل شكل الشجرة قبل التصدير."}
-function awOptSet(k,v){if(k==="h")setHideF(v);else if(k==="i")setIslamic(v);else if(k==="s"){try{localStorage.setItem("awsp",v?"1":"0")}catch(e){}}else if(k==="l"){try{localStorage.setItem("awml",v?"1":"0")}catch(e){}}else if(k==="t"){try{localStorage.setItem("awst",v==="natural"?"natural":"classic")}catch(e){}}else momkSet(v);const p=stk[stk.length-2];if(p&&p.rf)p.b=p.rf()}
+function awOptTxt(){const a=[];if(awMl())a.push("تلوين حاملي اسم الجد");if(awPk())a.push("ورق البنات وردي");if(awSt()==="natural")a.push("الشكل الطبيعي");if(awSp(AWM))a.push("إظهار الزوجات");if(hideF)a.push("إخفاء الإناث");if(islT)a.push("الشجرة الإسلامية");if(window.MOMK&&MOMK())a.push("تكرار الأبناء عند الأم");return a.length?"مفعّل: "+a.join(" · "):"بدون تخصيصات. اضغط لتعديل شكل الشجرة قبل التصدير."}
+function awOptSet(k,v){if(k==="h")setHideF(v);else if(k==="i")setIslamic(v);else if(k==="s"){try{localStorage.setItem("awsp",v?"1":"0")}catch(e){}}else if(k==="l"){try{localStorage.setItem("awml",v?"1":"0")}catch(e){}}else if(k==="g"){try{localStorage.setItem("awpink",v?"1":"0")}catch(e){}}else if(k==="t"){try{localStorage.setItem("awst",v==="natural"?"natural":"classic")}catch(e){}}else momkSet(v);const p=stk[stk.length-2];if(p&&p.rf)p.b=p.rf()}
 function awOpt(){const o=(chk,k,t,d)=>`<div class="cd"><label class="opt" style="margin:0"><input type="checkbox"${chk?" checked":""} onchange="awOptSet('${k}',this.checked)"><span><b>${t}</b><br><span class="mu" style="font-size:12.5px;line-height:1.8">${d}</span></span></label></div>`;
  scn("تخصيصات الشجرة",()=>`<div class="cd mu" style="line-height:1.9">هذه الخيارات تغيّر طريقة عرض الشجرة وتنعكس على التصدير، ولا تغيّر بياناتك ولا تحذف منها شيئاً. ترجع الأسماء عند إلغاء الخيار.</div>`
  +o(hideF,"h","1 · إخفاء الإناث","لا تظهر أي أنثى في الشجرة أبداً: لا بنات ولا زوجات ولا أمهات، ويُخفى معهن كل من ينتسب للشجرة عن طريق أمه فقط.")
  +o(islT,"i","2 · إخفاء ذرية الإناث (الأسباط) — الشجرة الإسلامية","يظهر لكل شخص أبناؤه الذكور والإناث، وتُكمل ذرية الذكور فقط. أما أبناء البنات (الأسباط) فيُخفون لأن النسب من جهة الأب. تبقى البنت نفسها ظاهرة، وإن كان أبو الطفل موجوداً في الشجرة يظهر عند أبيه.")
  +o(window.MOMK&&MOMK(),"m","3 · تكرار الأبناء عند الأم","إذا تزوّج أقارب من الشجرة (مثل أبناء عم)، يظهر أبناؤهم عند الأب فقط وهذا هو الأصل. فعّل الخيار ليظهروا عند الأب وعند الأم معاً، في الشجرة وفي التصدير.")
  +o(awMl(),"l","4 · تغيير ألوان حاملي اسم الجد (في اللوحة)","يظهر الأبناء الذكور وأبناؤهم الذكور (الذين يحملون اسم الجد) بلون بنفسجي مميز مع مفتاح أسفل اللوحة. إذا ألغيت الخيار تصير كل الأوراق بلون وتنسيق واحد.")
-  +`<div class="cd"><b>5 · شكل اللوحة</b><label class="opt" style="align-items:flex-start;margin-top:8px"><input type="radio" name="awst" value="classic"${awSt()==="classic"?" checked":""} onchange="awOptSet('t',this.value)"><span><b>الشكل الحالي</b><br><span class="mu" style="font-size:12.5px;line-height:1.8">جذع محمر في أسفل اللوحة عليه خانات أسماء الفرد وآبائه، وتحته شريط بالاسم الكامل. أغصان رفيعة طويلة تخرج من أعلى الجذع، كل غصن ينتهي بورقة اسم ابن أو بنت، وأولادهم أوراق في حلقات حول الجذع على شكل نصف دائرة، كل جيل أبعد من اللي قبله، داخل إطار مزخرف وورق قديم.</span></span></label><label class="opt" style="align-items:flex-start;margin-top:8px"><input type="radio" name="awst" value="natural"${awSt()==="natural"?" checked":""} onchange="awOptSet('t',this.value)"><span><b>الشكل الطبيعي (الجديد)</b><br><span class="mu" style="font-size:12.5px;line-height:1.8">شجرة طبيعية: جذع بني بعروق الخشب يتدرّج بالضيق للأعلى، وتتفرع منه الأغصان يميناً ويساراً على ارتفاعات مختلفة ولا تتلامس، وخانات الأسماء البيضاء على الجذع بعرضه، وأوراق وردية للإناث وخضراء للذكور، على خلفية كريمية سادة.</span></span></label></div>`
+ +o(awPk(),"g","5 · ورق البنات بالوردي (في اللوحة)","تصير أوراق البنات وردية، وبقية الأوراق تبقى بألوان الأجيال (أزرق، أخضر، أصفر، أصفر فاتح).")
+  +`<div class="cd"><b>6 · شكل اللوحة</b><label class="opt" style="align-items:flex-start;margin-top:8px"><input type="radio" name="awst" value="classic"${awSt()==="classic"?" checked":""} onchange="awOptSet('t',this.value)"><span><b>الشكل الحالي</b><br><span class="mu" style="font-size:12.5px;line-height:1.8">جذع محمر في أسفل اللوحة عليه خانات أسماء الفرد وآبائه، وتحته شريط بالاسم الكامل. أغصان رفيعة طويلة تخرج من أعلى الجذع، كل غصن ينتهي بورقة اسم ابن أو بنت، وأولادهم أوراق في حلقات حول الجذع على شكل نصف دائرة، كل جيل أبعد من اللي قبله، داخل إطار مزخرف وورق قديم.</span></span></label><label class="opt" style="align-items:flex-start;margin-top:8px"><input type="radio" name="awst" value="natural"${awSt()==="natural"?" checked":""} onchange="awOptSet('t',this.value)"><span><b>الشكل الطبيعي (الجديد)</b><br><span class="mu" style="font-size:12.5px;line-height:1.8">شجرة طبيعية: جذع بني بعروق الخشب يتدرّج بالضيق للأعلى، وتتفرع منه الأغصان يميناً ويساراً على ارتفاعات مختلفة ولا تتلامس، وخانات الأسماء البيضاء على الجذع بعرضه، وأوراق وردية للإناث وخضراء للذكور، على خلفية كريمية سادة.</span></span></label></div>`
  +o(awSp(AWM),"s","6 · إظهار زوجات صاحب الشجرة","تظهر كل زوجات الشخص تحت اسمه (والمطلّقة بعلامة «مطلّقة»)، في اللوحة وفي صورة «شجرة شخص». أما في «فرد وذريته» فالزوجات تظهر دائماً بين الأب وأبنائه."))}
 function treeOptSheet(){const o=(chk,fn,t,d)=>`<div class="cd"><label class="opt" style="margin:0"><input type="checkbox"${chk?" checked":""} onchange="${fn}(this.checked)"><span><b>${t}</b><br><span class="mu" style="font-size:12.5px;line-height:1.8">${d}</span></span></label></div>`;
  scr("تخصيصات الشجرة",`<div class="cd mu" style="line-height:1.9">اختر كيف تُعرض الشجرة. كل الخيارات للعرض فقط، ولا تغيّر بياناتك ولا تحذف منها شيئاً، وترجع الأسماء عند إلغاء الخيار.</div>`
@@ -3276,17 +3321,19 @@ body.zn-off.bf-tree #zns{display:block}
 /* بحث ذكي: يفهم «ياسر خالد» كـ «ياسر بن خالد»، و«مها ياسر» كـ «مها بنت ياسر»، ويقدّم صاحب الاسم نفسه على أبنائه */
 (function(){
  const CON=new Set(["بن","ابن","بنت","ابنه","ولد","بنت"]);
- const nz=t=>String(t==null?"":t).replace(/[\u064B-\u0652\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").toLowerCase().trim();
+ const nz=t=>String(t==null?"":t).replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/[ىیئ]/g,"ي").replace(/ؤ/g,"و").replace(/ک/g,"ك").replace(/ة/g,"ه").toLowerCase().trim();
+ const mg=t=>nz(t).replace(/(^|\s)(عبد|ابو|ام)\s+(?=\S)/g,"$1$2");
+ const sk=w=>w.charAt(0)+w.slice(1).replace(/ا/g,"");
  const sa=w=>w.length>3&&w.startsWith("ال")?w.slice(2):w;
- const qt=v=>nz(v).split(/\s+/).filter(t=>t&&!CON.has(t));
+ const qt=v=>mg(v).split(/\s+/).filter(t=>t&&!CON.has(t));
  function chain(p){
   const w=[],seen=new Set();let x=p,i=0;
-  while(x&&i<12&&!seen.has(x.code)){seen.add(x.code);String(x.name||"").split(/\s+/).filter(Boolean).forEach(t=>w.push([nz(t),i]));x=P[x.father||x.mother];i++}
+  while(x&&i<12&&!seen.has(x.code)){seen.add(x.code);mg(x.name||"").split(/\s+/).filter(Boolean).forEach(t=>w.push([nz(t),i]));x=P[x.father||x.mother];i++}
   let fx="",fy="";try{fx=inh(p.code,"clan")||"";fy=inh(p.code,"lname")||famN()||""}catch(e){}
   (fx+" "+fy).split(/\s+/).filter(Boolean).forEach(t=>w.push([nz(t),99]));
   return w;
  }
- const qual=(w,q)=>{if(w===q)return 0;const ws=sa(w),qs=sa(q);if(ws===qs)return 0;if(w.startsWith(q)||ws.startsWith(qs))return 1;if(w.includes(q))return 2;return -1};
+ const qual=(w,q)=>{if(w===q)return 0;const ws=sa(w),qs=sa(q);if(ws===qs)return 0;if(w.startsWith(q)||ws.startsWith(qs))return 1;if(w.includes(q))return 2;const k1=sk(ws),k2=sk(qs);if(k2.length>=2&&(k1===k2||k1.startsWith(k2)))return 3;return -1};
  function sc(p,v){
   const T=qt(v);if(!T.length)return null;
   const W=chain(p);let best=null;
@@ -3595,6 +3642,17 @@ function pvMahrams(){
  let s;try{s=pvMahramOf(me)}catch(e){return[]}
  return[...s].filter(c=>c!==ME&&P[c]&&!P[c].masked).map(c=>P[c]).sort((a,b)=>(a.name||"").localeCompare(b.name||"","ar"))}
 function pvPrev(ph){const w=$("pvpw");if(!w)return;w.innerHTML=ph?`<img class="pvph" src="${ph}" alt="">`:'<div class="pvph pvph0">👤</div>'}
+
+const PVK=[["nat","الجنسية",0],["city","مدينة السكن",0],["job","العمل",0],["bio","البيانات العامة",0],["birth","العمر",1],["edu","السنة الدراسية",1]];
+function pvVisBox(p){
+ const R=(RAW&&RAW[p.code])||p,v=R.vis||{};
+ const sel=PVK.map(([k,n,pub])=>{const cur=v[k]||"";return`<label style="display:block;margin-top:10px">${n}</label><select id="pvv_${k}"><option value=""${cur===""?" selected":""}>${pub?"تظهر للكل (الافتراضي)":"— لم يُحدَّد —"}</option><option value="all"${cur==="all"?" selected":""}>إظهار للكل</option><option value="mahram"${cur==="mahram"?" selected":""}>للمحارم فقط</option><option value="me"${cur==="me"?" selected":""}>إخفاء عن الكل (تظهر لي فقط)</option></select>`}).join("");
+ return`<div class="cd"><b>خصوصية البيانات العامة</b><div class="mu" style="margin-top:6px;line-height:1.8">الجنسية والعمل ومكان السكن والبيانات العامة تُخفى عن الجميع بضغطة وحدة، والعمر والسنة الدراسية تبقى ظاهرة للكل. بعدها تقدر تغيّر كل واحدة لوحدها.</div><button class="btn o" type="button" style="margin-top:8px" onclick="pvVisHideAll()">إخفاء البيانات العامة عن الكل</button>${sel}<button class="btn" type="button" style="margin-top:12px" onclick="pvVisSave()">حفظ خيارات الظهور</button></div>`}
+function pvVisHideAll(){PVK.forEach(([k,n,pub])=>{const e=$("pvv_"+k);if(e)e.value=pub?"all":"me"});toast("تم التطبيق — اضغط «حفظ خيارات الظهور»")}
+async function pvVisSave(){
+ try{const R=(RAW&&RAW[ME])||P[ME],vis={...(R.vis||{})};
+  PVK.forEach(([k])=>{const e=$("pvv_"+k);if(!e)return;if(e.value)vis[k]=e.value;else delete vis[k]});
+  await put(ME,{...R,vis});toast("تم حفظ خيارات الظهور",1)}catch(e){toast("ما قدرت أحفظ: "+(e.message||e))}}
 async function myData(){
  if(!ME||!P[ME])return toast("اختر اسمك أولاً من شاشة الدخول");
  const p=P[ME],F=p.sex==="F";let pr,ph=null;
@@ -3606,7 +3664,7 @@ async function myData(){
  const privBox=F?`<div class="cd"><b>الخصوصية</b><div class="mu" style="margin-top:6px;line-height:1.8">جوالك وموقعك يظهران لمحارمك فقط، ولا يراهما أي أحد غيرهم.</div>${lstBox}</div>`
   :`<div class="cd"><b>الخصوصية</b><div class="mu" style="margin-top:6px">من يرى صورتك وجوالك وموقعك؟</div><label class="opt"><input type="radio" name="pvmode" value="none" onchange="pvMode()"${d.mode==="mahram"?"":" checked"}><span>لا تظهر لأحد<br><small class="mu">أنت فقط تراها</small></span></label><label class="opt"><input type="radio" name="pvmode" value="mahram" onchange="pvMode()"${d.mode==="mahram"?" checked":""}><span>تظهر لمحارمي فقط<br><small class="mu">ويمكنك استثناء من تشاء منهم</small></span></label>${lstBox}</div>`;
  const sx=F?"الإناث":"الذكور",oldH=[!F&&d.hf?"الصورة":"",d.hp?"الجوال":"",d.hh?"الموقع":""].filter(Boolean),hideBox=`<div class="cd"><b>إظهار للجميع</b><div class="cd hl" style="margin:8px 0 6px;line-height:1.9">⚠️ تنويه: عند تفعيل الإظهار يظهر ${F?"جوالك وموقعك":"رقمك وموقعك"} لكل ${sx} في العائلة فقط، حتى لو لم يكونوا من محارمك. مثال: ${F?"إذا فعّلتِ «إظهار رقم الجوال للجميع» يظهر رقمك لكل الإناث":"إذا فعّلت «إظهار رقم الجوال للجميع» يظهر رقمك لكل الذكور"} وليس للجنس الآخر، أما المحارم فيبقون حسب اختيارك أعلاه.</div>${F?"":`<label class="opt" onclick="event.preventDefault();toast('الصور تظهر للمحارم فقط')"><input type="checkbox" id="pvhf" disabled><span>إظهار الصورة للجميع <b style="margin-inline-start:6px;padding:1px 10px;border-radius:99px;background:#6b728033;font-size:12px">مغلق 🔒</b><br><small class="mu">الصور تظهر للمحارم فقط</small></span></label>`}<label class="opt"><input type="checkbox" id="pvsp"${d.sp?" checked":""}><span>إظهار رقم الجوال للجميع<br><small class="mu">لكل ${sx}</small></span></label><label class="opt"><input type="checkbox" id="pvsh"${d.sh?" checked":""}><span>إظهار العنوان (موقع البيت) للجميع<br><small class="mu">لكل ${sx}</small></span></label>${oldH.length?`<div class="mu" style="margin-top:8px;line-height:1.8">🙈 لديك إخفاء سابق مفعّل عن الجميع (${oldH.join("، ")}). تفعيل الإظهار أعلاه يلغيه للجوال والموقع.</div>`:""}</div>`;
-  scr("بياناتي وخصوصيتي",`<div class="cd hl" style="line-height:1.8">أنت فقط من يضيف ويعدّل ${F?"جوالك وموقعك":"صورتك وجوالك وموقعك"}، ولا يستطيع أحد غيرك إضافتها.</div>${photoBox}<div class="cd"><b>بيانات التواصل</b><label>رقم الجوال</label><input id="pvp" type="tel" dir="ltr" placeholder="+966…" value="${E(d.phone)}"><label>موقع البيت على خرائط قوقل</label><input id="pvh" placeholder="الصق رابط خرائط قوقل أو اكتب وصف الموقع" value="${E(d.home)}"></div>${privBox}${hideBox}`,`<button class="btn" onclick="pvSave()">حفظ</button>`);
+  scr("بياناتي وخصوصيتي",`<div class="cd hl" style="line-height:1.8">أنت فقط من يضيف ويعدّل ${F?"جوالك وموقعك":"صورتك وجوالك وموقعك"}، ولا يستطيع أحد غيرك إضافتها.</div>${photoBox}<div class="cd"><b>بيانات التواصل</b><label>رقم الجوال</label><input id="pvp" type="tel" dir="ltr" placeholder="+966…" value="${E(d.phone)}"><label>موقع البيت على خرائط قوقل</label><input id="pvh" placeholder="الصق رابط خرائط قوقل أو اكتب وصف الموقع" value="${E(d.home)}"></div>${privBox}${hideBox}${pvVisBox(p)}`,`<button class="btn" onclick="pvSave()">حفظ</button>`);
  if(!F)pvPrev(ph)}
 function pvMode(){const r=document.querySelector("input[name=pvmode]:checked"),b=$("pvlb");if(b)b.hidden=!r||r.value!=="mahram"}
 function pvAll(v){document.querySelectorAll(".pvc").forEach(x=>x.checked=!!v)}
@@ -4833,10 +4891,10 @@ function showBody(id){
  else{const T=s.ni||1,p=k=>(s[k]/T*100)+"%";
   h+='<div class="cd"><div class="exth"><b>'+(s.ni?s.y+" من "+s.ni+" أكّدوا الحضور":"لم تضف مدعوين بعد")+'</b><span class="mu">'+s.yp+' شخص</span></div><div class="exbar"><i style="width:'+p("y")+';background:#16a34a"></i><i style="width:'+p("m")+';background:#f59e0b"></i><i style="width:'+p("n")+';background:#ef4444"></i></div><div class="exk"><div><b>'+s.y+'</b>يحضرون</div><div><b>'+s.m+'</b>لم يحددوا</div><div><b>'+s.n+'</b>معتذرون</div><div><b>'+s.no+'</b>لم يردوا</div></div><div class="exth mu" style="margin-top:12px;font-size:12.5px"><span>أُرسلت '+s.sent+' من '+s.ni+' دعوة · يشمل '+s.ppl+' شخصًا</span></div><div class="exth mu" style="margin-top:8px;font-size:12.5px"><span>📞 '+s.pw+' لديهم أرقام · '+s.pwo+' بدون · '+s.pu+' لم يُفحص</span><button class="evb" onclick="evScan(\''+id+'\')">فحص الأرقام</button></div></div>'}
  const f=(n,x)=>n+"('"+id+"'"+(x?",'"+x+"'":"")+")",a=(i,t,d,fn,c)=>'<button class="'+(c||"")+'" onclick="'+fn+'"><i>'+i+'</i><span><b>'+t+'</b>'+(d?'<small>'+d+'</small>':"")+'</span></button>';
- return h+'<div class="exs">الدعوات</div><div class="exa">'+a("💬","إرسال الدعوات عبر واتساب","",f("evSend","inv"),"p")+a("👥","اختيار المدعوين","من الشجرة",f("evPick"))+a("📋","قائمة المدعوين","أفراد كل دعوة",f("evInv"))+a("🔔","إرسال تذكير","",f("evSend","rem"))+'</div><div class="exs">المتابعة</div><div class="exa">'+a("📊","لوحة المتابعة","الردود والحضور",f("evDash"))+a("💰","القطية","",f("evQat"))+a("🎒","ماذا ستحضر معك؟","",f("evItm"))+a("📄","قائمة المدعوين","ملف PDF للطباعة",f("evPdf"))+'</div><div class="exs">إدارة المناسبة</div><div class="exa">'+a("✏️","تعديل المناسبة","",f("evForm"))+a("📑","نسخ المناسبة","مع قائمة مدعويها",f("evCopy"))+a("🗑","حذف المناسبة","",f("evDel"),"dg")+'</div>'}
+ return h+'<div class="exs">الدعوات</div><div class="exa">'+a("💬","إرسال الدعوات عبر واتساب","",f("evSend","inv"),"p")+a("👥","اختيار المدعوين","من الشجرة",f("evPick"))+a("📋","قائمة المدعوين","أفراد كل دعوة",f("evInv"))+a("🔔","إرسال تذكير","",f("evSend","rem"))+'</div><div class="exs">المتابعة</div><div class="exa">'+a("📊","لوحة المتابعة","الردود والحضور",f("evDash"))+a("💰","القطية","",f("evQat"))+a("🎒","ماذا ستحضر معك؟","",f("evItm"))+a("📄","قائمة المدعوين","ملف PDF للطباعة",f("evPdf"))+'</div><div class="exs">إدارة المناسبة</div><div class="exa">'+a("✏️","تعديل المناسبة","",f("evForm"))+a("🗑","حذف المناسبة","",f("evDel"),"dg")+'</div>'}
 async function updCnt(id){const s=stats(id);if(!s)return;EV.ev[id]={...EV.ev[id],ni:s.ni,np:s.ppl};try{await rq("PATCH","events/"+id,{ni:s.ni,np:s.ppl})}catch(e){}}
 function evCopy(id){const e=EV.ev[id];if(!e)return;EV.copyFrom=id;evForm(null,{...e,name:(e.name||"")+" (نسخة)",date:""})}
-async function copyInv(src,dst){const iv=await rq("GET","evinv/"+src)||{},p={};Object.keys(iv).forEach(c=>{const v=iv[c];p[c]={n:v.n||1,who:v.who||[],note:v.note||"",qa:v.qa||0,qx:v.qx||0,ia:v.ia||[],tok:tok(),add:Date.now()}});if(Object.keys(p).length){await rq("PATCH","evinv/"+dst,p);EV.inv[dst]=p;await updCnt(dst);syncSoon(dst,"all")}}
+async function copyInv(src,dst){const iv=await rq("GET","evinv/"+src)||{},p={};Object.keys(iv).forEach(c=>{const v=iv[c];p[c]={n:v.n||1,who:v.who||[],note:v.note||"",qa:v.qa||0,qx:v.qx||0,qd:v.qd||0,ia:v.ia||[],tok:tok(),add:Date.now()}});if(Object.keys(p).length){await rq("PATCH","evinv/"+dst,p);EV.inv[dst]=p;await updCnt(dst);syncSoon(dst,"all")}}
 function evDel(id){const e=EV.ev[id];ask("سيتم حذف المناسبة «"+(e&&e.name||"")+"» وقائمة مدعويها وردودهم نهائياً.","حذف",async()=>{try{await rq("DELETE","evlink/"+id);await rq("DELETE","evinv/"+id);try{await rq("DELETE","evimg/"+id)}catch(x){}await rq("DELETE","events/"+id);delete EV.ev[id];delete EV.inv[id];bk();redo();toast("تم حذف المناسبة",1)}catch(x){toast("تعذر الحذف: "+x.message)}})}
 /* ---------- الأرقام (حسب إعدادات الخصوصية الحالية في التطبيق) ---------- */
 async function phone(c){
@@ -4880,19 +4938,16 @@ const fam=c=>{const p=P[c];if(!p)return[];const sp=(p.spouses||[]).filter(s=>P[s
 function evInv(id){EV.iq={id,q:"",lim:40};const o=scn("المدعوون وأفراد الدعوة",()=>invBody(id),()=>'<button class="btn" onclick="evSend(\''+id+'\',\'inv\')">💬 المتابعة لإرسال الدعوات ←</button>')}
 function stTxt(v){return v.st==="y"?"✅ يحضر":v.st==="n"?"❌ معتذر":v.st==="m"?"⏳ لم يحدد":"لم يرد"}
 function invRow(id,c){const v=EV.inv[id][c],p=P[c];if(!p)return"";const r=rv(id,c),who=(v.who||[]).map(x=>P[x]?P[x].name:"").filter(Boolean),ph=EV.ph[c];
- return'<div class="cd" id="evc_'+c+'"><b>'+E(p.name)+'</b> <small class="mu">'+E(full(c))+'</small>'+(v.sent?' <span class="mu">· ✔ أُرسلت '+fs(v.sent)+'</span>':"")+(ph===""?' <span class="mu">· ⚠️ بدون رقم</span>':"")+(r.op?' <span class="mu">· 👁 فتح الرابط</span>':"")+
+ return'<div class="cd" id="evc_'+c+'"><b>'+E(p.name)+'</b> <small class="mu">'+E(full(c))+'</small>'+(v.sent?' <span class="mu">· أُرسلت '+fs(v.sent)+'</span>':"")+(ph===""?' <span class="mu">· بدون رقم</span>':"")+(r.op?' <span class="mu">· فتح الرابط</span>':"")+
  '<div class="row" style="align-items:center"><span class="mu" style="flex:1">أفراد الدعوة</span><button class="evs" onclick="evN(\''+c+'\',-1)">−</button><b style="min-width:26px;text-align:center">'+(v.n||1)+'</b><button class="evs" onclick="evN(\''+c+'\',1)">＋</button></div>'+
  (who.length?'<div class="mu" style="margin-top:6px">يشمل: '+E(who.join("، "))+'</div>':"")+
- '<div class="row"><button class="btn o" style="flex:1;padding:8px" onclick="evFm(\''+c+'\')">👨‍👩‍👧 تضمين الزوجة والأبناء</button></div>'+'<div class="row"><button class="btn o" style="flex:1;padding:8px" onclick="evFem(\''+c+'\')">👩 الإناث فقط</button><button class="btn o" style="flex:1;padding:8px" onclick="evKan(\''+c+'\')">👰 + الكنات</button></div>'+
- '<div class="row"><select class="evi" style="margin:0" onchange="evSt(\''+c+'\',this.value)"><option value="">الحالة: لم يرد</option><option value="y"'+(r.st==="y"?" selected":"")+'>يحضر</option><option value="m"'+(r.st==="m"?" selected":"")+'>لم يحدد</option><option value="n"'+(r.st==="n"?" selected":"")+'>معتذر</option></select></div>'+(r.st==="y"?'<div class="mu">سيحضر '+(r.cnt||v.n||1)+' من '+(v.n||1)+'</div>':"")+
- '<div class="row"><button class="btn o" style="flex:1;padding:8px" onclick="evCl(\''+c+'\')">🔗 نسخ رابط الدعوة</button><button class="btn o" style="flex:1;padding:8px" onclick="evLg(\''+c+'\')">📜 السجل</button></div>'+
- '<input class="evi" placeholder="ملاحظة خاصة بالمنظم (لا تظهر للمدعو)" value="'+E(v.note||"")+'" onchange="evNt(\''+c+'\',this.value)"></div>'}
+ '<div class="row" style="gap:8px"><button class="btn o" style="flex:1;padding:12px 2px;font-size:13px" onclick="evFm(\''+c+'\')">جميع العائلة</button><button class="btn o" style="flex:1;padding:12px 2px;font-size:13px" onclick="evFem(\''+c+'\')">الإناث فقط</button><button class="btn o" style="flex:1;padding:12px 2px;font-size:13px" onclick="evKan(\''+c+'\')">إضافة الكنات</button><button class="btn o" style="flex:1;padding:12px 2px;font-size:13px" onclick="evCu(\''+c+'\')">تخصيص</button></div></div>'}
 function invBody(id){
  const iv=EV.inv[id];if(!iv)return'<div class="cd mu">جارٍ التحميل…</div>';const q=EV.iq,s=stats(id);
  let ks=Object.keys(iv).filter(c=>P[c]).sort((a,b)=>P[a].name.localeCompare(P[b].name,"ar"));
  if(q.q){const t=N(q.q).split(/\s+/).filter(Boolean);ks=ks.filter(c=>{const x=N(full(c));return t.every(w=>x.includes(w))})}
  const sh=ks.slice(0,q.lim);
- return'<div class="cd"><b>'+s.ni+' مدعو · '+s.ppl+' شخص مشمول بالدعوات</b><input class="evi" placeholder="🔍 ابحث في المدعوين…" value="'+E(q.q)+'" oninput="evIq(this.value)"><div class="row"><button class="btn o" style="flex:1;padding:9px" onclick="evFmAll(\''+id+'\')">👨‍👩‍👧 تضمين أسرة الجميع</button><button class="btn o" style="flex:1;padding:9px" onclick="evPick(\''+id+'\')">👥 تعديل المدعوين</button></div><div class="row"><button class="btn o" style="flex:1;padding:9px" onclick="evFemAll(\''+id+'\')">👩 إناث الجميع</button><button class="btn o" style="flex:1;padding:9px" onclick="evKanAll(\''+id+'\')">👰 + كنات الجميع</button></div></div><div id="evil">'+(sh.map(c=>invRow(id,c)).join("")||'<div class="cd mu">لا توجد نتائج.</div>')+(ks.length>sh.length?'<button class="btn o" onclick="evIm()">عرض المزيد ('+(ks.length-sh.length)+')</button>':"")+'</div>'}
+ return'<div class="cd"><b>'+s.ni+' مدعو · '+s.ppl+' شخص مشمول بالدعوات</b><input class="evi" placeholder="🔍 ابحث في المدعوين…" value="'+E(q.q)+'" oninput="evIq(this.value)"></div><div id="evil">'+(sh.map(c=>invRow(id,c)).join("")||'<div class="cd mu">لا توجد نتائج.</div>')+(ks.length>sh.length?'<button class="btn o" onclick="evIm()">عرض المزيد ('+(ks.length-sh.length)+')</button>':"")+'</div>'}
 let iqT=null;
 function evIq(v){clearTimeout(iqT);iqT=setTimeout(()=>{EV.iq.q=v;EV.iq.lim=40;const s=stk[stk.length-1];if(!s||!s.rf)return;const el=g("evil");const h=invBody(EV.iq.id),d=document.createElement("div");d.innerHTML=h;const n=d.querySelector("#evil");if(el&&n)el.innerHTML=n.innerHTML},200)}
 function evIm(){EV.iq.lim+=60;const el=g("evil"),d=document.createElement("div");d.innerHTML=invBody(EV.iq.id);const n=d.querySelector("#evil");if(el&&n)el.innerHTML=n.innerHTML}
@@ -4918,11 +4973,10 @@ async function evSend(id,kind){
  EV.sd={id,kind,filter:kind==="inv"?"unsent":"noresp",txt:T0[kind==="inv"?"inv":"rem"],tsel:kind==="inv"?"inv":"rem"};
  const opts=kind==="inv"?'<option value="unsent">الذين لم تُرسل لهم</option><option value="all">الكل</option><option value="sent">الذين أُرسلت لهم</option>':'<option value="noresp">الذين لم يردوا</option><option value="yes">الذين أكدوا الحضور</option><option value="all">الكل</option>';
  scr(kind==="inv"?"إرسال الدعوات":"إرسال تذكير",
- (location.protocol==='file:'?'<div class="cd mu" style="line-height:1.9">⚠️ أنت تفتح الموقع كملف على جهازك، فروابط الدعوات الناتجة لن تعمل عند غيرك. افتح الموقع من رابطه المنشور قبل الإرسال.</div>':'')+'<div class="cd"><label>القالب</label><select class="evi" id="evts" onchange="evTp(this.value)"></select><label style="display:block;margin-top:10px">نص الرسالة (يمكنك تعديله أو كتابة رسالة خاصة)</label><textarea class="evi" id="evtx" rows="12" dir="rtl" oninput="evTx(this.value)"></textarea><div class="mu" style="margin-top:6px;line-height:1.8">المتغيرات: {اسم المدعو} {المشمولون} {عدد الأشخاص} {اسم المنظم} {اسم المناسبة} {تاريخ المناسبة} {وقت المناسبة} {موقع المناسبة} {رابط الموقع}</div><div class="row"><input class="evi" style="margin:0" id="evtn" placeholder="اسم القالب لحفظه"><button class="btn o" style="flex:0 0 auto;width:auto;padding:0 14px" onclick="evTs()">💾 حفظ</button></div></div>'+
- '<div class="cd"><b>معاينة الرسالة</b><div class="evpv" id="evpv"></div></div>'+
- '<div class="cd"><label>المستلمون</label><select class="evi" id="evfl" onchange="evFl(this.value)">'+opts+'</select><div class="mu" id="evsc" style="margin:8px 0"></div><button class="btn" onclick="evSeq()">▶ إرسال متتابع (واحد بعد الآخر)</button><div id="evrc" style="margin-top:6px"></div></div>',
+ (location.protocol==='file:'?'<div class="cd mu" style="line-height:1.9">⚠️ أنت تفتح الموقع كملف على جهازك، فروابط الدعوات الناتجة لن تعمل عند غيرك. افتح الموقع من رابطه المنشور قبل الإرسال.</div>':'')+'<div class="cd"><b>معاينة الرسالة</b><div class="evpv" id="evpv"></div></div>'+
+ '<div class="cd"><select class="evi" id="evfl" onchange="evFl(this.value)" hidden>'+opts+'</select><div id="evsc" hidden></div><button class="btn" onclick="evSeq()">▶ إرسال متتابع (واحد بعد الآخر)</button><div id="evrc" style="margin-top:6px"></div></div>',
  '<div class="mu" style="text-align:center;font-size:12px">واتساب يفتح برسالة جاهزة وأنت تضغط «إرسال»، ولا تُسجَّل الدعوة «مرسلة» إلا بعد تأكيدك.</div>');
- tplSel();g("evtx").value=EV.sd.txt;g("evfl").value=EV.sd.filter;evDraw()}
+ g("evfl").value=EV.sd.filter;evDraw()}
 function tplSel(){const S=EV.sd,t=EV.tpl,b=S.kind==="inv"?'<option value="inv">دعوة رسمية</option><option value="inv2">دعوة مختصرة</option><option value="rem">تذكير جاهز</option>':'<option value="rem">تذكير جاهز</option><option value="inv">دعوة رسمية</option><option value="inv2">دعوة مختصرة</option>';
  g("evts").innerHTML=b+Object.keys(t).map(k=>'<option value="u:'+k+'">'+E(t[k].name||"قالب")+' (محفوظ)</option>').join("")}
 function evTp(v){const S=EV.sd;S.txt=v.startsWith("u:")?(EV.tpl[v.slice(2)]||{}).text||"":T0[v]||"";g("evtx").value=S.txt;evDraw()}
@@ -5003,14 +5057,15 @@ async function doSync(id){const s=SY[id];if(!s)return;const all=s.all,set=s.set;
 async function evRefresh(id){try{EV.lk[id]=(await rq("GET","evlink/"+id))||{}}catch(e){toast(e.message)}}
 const fdt=ts=>ts?new Date(ts).toLocaleString("ar-u-ca-gregory-nu-latn",{day:"numeric",month:"numeric",hour:"numeric",minute:"2-digit"}):"";
 const money=x=>(Math.round((+x||0)*100)/100).toLocaleString("ar-u-nu-latn")+" ريال";
-function qtot(id){const iv=EV.inv[id]||{};let req=0,com=0,paid=0,und=[],yes=0,no=0;Object.keys(iv).forEach(c=>{const v=iv[c];if(v.qx||!P[c])return;const a=+v.qa||0,r=rv(id,c);req+=a;if(r.qc==="y"){com+=a;yes++}else if(r.qc==="n")no++;else und.push(c);
+const qeff=v=>v.qx?0:(+v.qa||0)*((v.qd&&(v.n||1)>1)?(v.n||1):1);
+function qtot(id){const iv=EV.inv[id]||{};let req=0,com=0,paid=0,und=[],yes=0,no=0;Object.keys(iv).forEach(c=>{const v=iv[c];if(v.qx||!P[c])return;const a=qeff(v),r=rv(id,c);req+=a;if(r.qc==="y"){com+=a;yes++}else if(r.qc==="n")no++;else und.push(c);
  paid+=r.qs==="paid"?(r.qp>0?r.qp:a):r.qs==="part"?r.qp:0});return{req,com,paid,rem:Math.max(0,req-paid),und,yes,no}}
 /* ---------- سجل التواصل لكل شخص ---------- */
 function evLg(c){const id=EV.iq.id,v=EV.inv[id][c],r=rv(id,c),e=EV.ev[id],q=e.q||{},st={y:"✅ أكد الحضور",n:"❌ اعتذر",m:"⏳ لم يحدد","":"لم يرد"};
  const qs={none:"لم يتم الدفع",part:"دُفع جزئياً",paid:"تم الدفع"},qc={y:"ملتزم",n:"معتذر عن المساهمة",m:"لم يحدد"};
  const row=(k,x)=>'<div class="li" style="cursor:default;align-items:flex-start"><b style="flex:0 0 38%">'+k+'</b><span style="flex:1;font-size:13px">'+x+'</span></div>';
  sheet('<h2>'+E(P[c].name)+'<button class="ic" onclick="cl()">✕</button></h2><div class="cd">'+row("الدعوة",v.sent?"أُرسلت "+fdt(v.sent):"لم تُرسل")+row("التذكير",v.rem?"أُرسل "+fdt(v.rem):"لم يُرسل")+row("فتح الرابط",r.op?"فتحه "+fdt(r.op)+" (تقريبي)":"لم يُسجَّل فتحه")+row("الحضور",(st[r.st||""]||"لم يرد")+(r.st==="y"?" ("+(r.cnt||v.n||1)+" من "+(v.n||1)+")":""))+
- (q.on&&!v.qx?row("القطية",(qc[r.qc]||"لم يحدد")+" · المبلغ "+money(v.qa)+" · "+(qs[r.qs||"none"]||"لم يتم الدفع")+(r.qs==="part"?" ("+money(r.qp)+")":"")):q.on?row("القطية","معفى"):"")+
+ (q.on&&!v.qx?row("القطية",(qc[r.qc]||"لم يحدد")+" · المبلغ "+money(qeff(v))+" · "+(qs[r.qs||"none"]||"لم يتم الدفع")+(r.qs==="part"?" ("+money(r.qp)+")":"")):q.on?row("القطية","معفى"):"")+
  (e.it&&e.it.on?row("سيحضر",E([...(v.ia||[]),...r.it,...(r.itx?[r.itx]:[])].join("، ")||"—")):"")+(v.note?row("ملاحظتك",E(v.note)):"")+'</div>')}
 /* ---------- لوحة المتابعة ---------- */
 async function evDash(id){scn("لوحة المتابعة",()=>dashBody(id));try{if(!EV.inv[id])await loadInv(id);else await evRefresh(id)}catch(e){toast(e.message)}redo()}
@@ -5033,6 +5088,7 @@ function itemBoard(id){const e=EV.ev[id],it=e.it||{},iv=EV.inv[id],by={},free=[]
 function evQat(id){const go=()=>{EV.qi={id,q:"",lim:30};scn("القطية",()=>qatBody(id))};if(EV.inv[id])go();else loadInv(id).then(go).catch(e=>toast(e.message))}
 function qatRow(id,c){const v=EV.inv[id][c],p=P[c];if(!p)return"";const r=rv(id,c),qc={y:"✅ ملتزم",n:"❌ معتذر",m:"⏳ لم يحدد"};
  return'<div class="cd" id="evq_'+c+'"><b>'+E(p.name)+'</b> <small class="mu">'+(qc[r.qc]||"لم يرد")+'</small><div class="row" style="align-items:center"><label class="opt" style="margin:0;flex:0 0 auto"><input type="checkbox" '+(v.qx?"checked":"")+' onchange="evQx(\''+c+'\',this.checked)">معفى</label><input class="evi" style="margin:0" type="number" inputmode="decimal" min="0" placeholder="المبلغ" value="'+(v.qa||"")+'" '+(v.qx?"disabled":"")+' onchange="evQa(\''+c+'\',this.value)"></div>'+
+ (v.qx||(v.n||1)<2?"":'<label class="opt" style="margin:6px 0 0"><input type="checkbox" '+(v.qd?"checked":"")+' onchange="evQd(\''+c+'\',this.checked)">التابعون عليهم قطية إضافية ('+((v.n||1)-1)+' بعده)</label>'+(v.qd?'<div class="mu" style="margin-top:4px">المطلوب منه: '+money(qeff(v))+' ('+(v.n||1)+' أشخاص × '+money(v.qa||0)+')</div>':""))+
  (v.qx?"":'<div class="row"><select class="evi" style="margin:0" onchange="evQs(\''+c+'\',this.value)"><option value="">الدفع: لم يتم</option><option value="part"'+(r.qs==="part"?" selected":"")+'>دُفع جزئياً</option><option value="paid"'+(r.qs==="paid"?" selected":"")+'>تم الدفع</option></select>'+(r.qs==="part"?'<input class="evi" style="margin:0" type="number" inputmode="decimal" placeholder="المدفوع" value="'+(r.qp||"")+'" onchange="evQp(\''+c+'\',this.value)">':"")+'</div>')+'</div>'}
 function qatBody(id){
  const e=EV.ev[id],q=e.q||{},iv=EV.inv[id],Q=EV.qi,T=qtot(id),rd=(v,l)=>'<label class="opt"><input type="radio" name="qmd" value="'+v+'" '+((q.mode||"tot")===v?"checked":"")+'>'+l+'</label>';
@@ -5054,6 +5110,7 @@ let qqT=null;function qaList(){const el=g("qal"),d=document.createElement("div")
 function evQq(v){clearTimeout(qqT);qqT=setTimeout(()=>{EV.qi.q=v;EV.qi.lim=30;qaList()},200)}
 function evQm(){EV.qi.lim+=60;qaList()}
 function evQa(c,v){save(EV.qi.id,c,{qa:Math.max(0,parseFloat(v)||0)})}
+function evQd(c,on){save(EV.qi.id,c,{qd:on?1:0});qaRe(c)}
 function evQx(c,on){save(EV.qi.id,c,{qx:on?1:0});qaRe(c)}
 function evQs(c,v){const id=EV.qi.id,a=+EV.inv[id][c].qa||0;rset(id,c,{qs:v,qp:v==="paid"?a:(v==="part"?rv(id,c).qp:0)});qaRe(c)}
 function evQp(c,v){rset(EV.qi.id,c,{qp:Math.max(0,parseFloat(v)||0)})}
@@ -5090,6 +5147,21 @@ function kanAdd(id,c){const v=EV.inv[id][c],w=kan(c);if(!w.length)return 0;const
 const dupW=(id,c)=>(EV.inv[id][c].who||[]).filter(x=>EV.inv[id][x]).length;
 function evFem(c){const id=EV.iq.id,n=femSet(id,c);if(!n){toast("لا توجد إناث مسجلات (زوجة أو بنات) لهذا الشخص");return}rowRe(c);const d=dupW(id,c);toast("تم تحديد "+n+" من الإناث"+(d?" · "+d+" منهن مدعوات أيضاً بدعوة مستقلة":""),1)}
 function evKan(c){const id=EV.iq.id,n=kanAdd(id,c);if(!n){toast("لا توجد كنات مسجلات (زوجات أبناء) لهذا الشخص");return}rowRe(c);const d=dupW(id,c);toast("أُضيف "+n+" من الكنات"+(d?" · "+d+" مدعوات أيضاً بدعوة مستقلة":""),1)}
+
+function evCu(c){const id=EV.iq.id,v=EV.inv[id][c],p=P[c];if(!p)return;
+ const rel=new Map();
+ (p.spouses||[]).forEach(x=>{if(P[x]&&!P[x].dead)rel.set(x,P[x].sex==="F"?"زوجة":"زوج")});
+ allKids(c).filter(k=>!k.dead).forEach(k=>{if(P[k.code])rel.set(k.code,k.sex==="F"?"ابنة":"ابن")});
+ kan(c).forEach(x=>{if(!rel.has(x))rel.set(x,"كنة")});
+ (v.who||[]).forEach(x=>{if(P[x]&&!rel.has(x))rel.set(x,"")});
+ const sel=new Set(v.who||[]);
+ const row=(code,name,tag,on)=>'<label class="opt" style="display:flex;align-items:center;gap:10px;margin:6px 0"><input type="checkbox" data-c="'+code+'"'+(on?" checked":"")+' style="width:22px;height:22px;flex:none"><span style="flex:1">'+E(name)+(tag?' <span class="mu">· '+tag+'</span>':"")+'</span></label>';
+ sheet('<h2>تخصيص الحضور<button class="ic" onclick="cl()">✕</button></h2><div class="mu" style="margin-bottom:8px">اختر من يحضر من عائلة '+E(p.name)+'</div><div id="evcu">'+row("_self",p.name,"المدعو نفسه",!v.xs)+[...rel.keys()].map(x=>row(x,P[x].name,rel.get(x),sel.has(x))).join("")+'</div><button class="btn" style="margin-top:12px" onclick="evCuSave(\''+c+'\')">حفظ</button>')}
+function evCuSave(c){const id=EV.iq.id,box=g("evcu");if(!box)return;
+ const on=[...box.querySelectorAll("input[type=checkbox]")].filter(i=>i.checked).map(i=>i.dataset.c);
+ const self=on.includes("_self"),who=on.filter(x=>x!=="_self");
+ save(id,c,{who,xs:self?0:1,n:Math.max(1,who.length+(self?1:0))});rowRe(c);cl();toast("تم التخصيص: "+Math.max(1,who.length+(self?1:0))+" أشخاص",1)}
+Object.assign(window,{evCu,evCuSave,evQd});
 function evFemAll(id){const ks=Object.keys(EV.inv[id]);let ok=0,no=0;ks.forEach(c=>{femSet(id,c)?ok++:no++});const s=stk[stk.length-1];if(s&&s.rf){s.b=s.rf();drawScr()}toast("تم تحديد الإناث لـ "+ok+" مدعو"+(no?" · "+no+" لا إناث مسجلات لهم":""),1)}
 function evKanAll(id){const ks=Object.keys(EV.inv[id]);let ok=0,no=0;ks.forEach(c=>{kanAdd(id,c)?ok++:no++});const s=stk[stk.length-1];if(s&&s.rf){s.b=s.rf();drawScr()}toast("أُضيفت الكنات لـ "+ok+" مدعو"+(no?" · "+no+" لا كنات مسجلات لهم":""),1)}
 /* ---------- صورة المناسبة ---------- */
@@ -5116,8 +5188,9 @@ async function evPdf(id){
  const q=e.q||{},iv=EV.inv[id],s=stats(id),T=qtot(id),FN='Tajawal,"Segoe UI",Arial,sans-serif',R=PGW-MG;
  const ks=Object.keys(iv).filter(c=>P[c]).sort((a,b)=>P[a].name.localeCompare(P[b].name,"ar"));
  const cols=q.on?[["م",46,"c"],["الاسم",270,"r"],["الدعوة",86,"c"],["الرد",124,"c"],["الحاضرون",116,"c"],["المبلغ",104,"c"],["الالتزام",124,"c"],["الدفع",136,"c"],["حضر",114,"c"]]:[["م",52,"c"],["الاسم",400,"r"],["الدعوة",120,"c"],["الرد",190,"c"],["الحاضرون",150,"c"],["حضر",208,"c"]];
- const RH=50,HH=58,Y1=q.on?400:340,Y2=150,cap1=Math.floor((PGH-70-Y1-HH)/RH),cap2=Math.floor((PGH-70-Y2-HH)/RH);
- const pagesRows=[];let i=0;pagesRows.push(ks.slice(0,cap1));i=cap1;while(i<ks.length){pagesRows.push(ks.slice(i,i+cap2));i+=cap2}
+ const RH=50,DL=32,HH=58,Y1=q.on?400:340,Y2=150,av1=PGH-70-Y1-HH,av2=PGH-70-Y2-HH;
+ const deps=c=>(iv[c].who||[]).filter(x=>P[x]&&x!==c),rh=c=>RH+deps(c).length*DL;
+ const pagesRows=[],pageStart=[];{let cur=[],used=0,av=av1,k=0;pageStart.push(0);ks.forEach((c,idx)=>{const h=rh(c);if(cur.length&&used+h>av){pagesRows.push(cur);cur=[];used=0;av=av2;pageStart.push(idx)}cur.push(c);used+=h});pagesRows.push(cur)}
  const N=pagesRows.length,cvs=[];
  const fit=(x,t,w)=>{t=String(t);if(x.measureText(t).width<=w)return t;while(t.length>1&&x.measureText(t+"…").width>w)t=t.slice(0,-1);return t+"…"};
  const st={y:"يحضر",n:"معتذر",m:"لم يحدد","":"لم يرد"},qc={y:"ملتزم",n:"معتذر",m:"لم يحدد"};
@@ -5138,15 +5211,17 @@ async function evPdf(id){
   // رأس الجدول
   x.fillStyle="#d6ecdc";x.fillRect(MG,y0,1120,HH);let cx=R;cols.forEach(c=>{const w=c[1];T0(c[0],c[2]==="r"?cx-12:cx-w/2,y0+HH/2,w-14,"700 22px "+FN,"#14532d",c[2]==="r"?"right":"center");cx-=w});
   x.strokeStyle="#9ab8a3";x.lineWidth=2;x.strokeRect(MG,y0,1120,HH);
-  rows.forEach((c,ri)=>{const v=iv[c],r=rv(id,c),n=v.n||1,y=y0+HH+ri*RH,idx=(pi===0?0:cap1+(pi-1)*cap2)+ri+1;
-   if(ri%2)x.fillStyle="#f6faf7",x.fillRect(MG,y,1120,RH);
+  let yy=y0+HH;
+  rows.forEach((c,ri)=>{const v=iv[c],r=rv(id,c),n=v.n||1,y=yy,dl=deps(c),H=RH+dl.length*DL,idx=pageStart[pi]+ri+1;yy+=H;
+   if(ri%2)x.fillStyle="#f6faf7",x.fillRect(MG,y,1120,H);
    const vals=[String(idx),full(c),String(n),st[r.st||""],r.st==="y"?String(r.cnt||n):"—"];
-   if(q.on)vals.push(v.qx?"معفى":String(v.qa||0),v.qx?"—":(qc[r.qc]||"—"),v.qx?"—":(r.qs==="paid"?"مدفوع":r.qs==="part"?"جزئي "+r.qp:"لم يُدفع"));
+   if(q.on)vals.push(v.qx?"معفى":String(qeff(v)),v.qx?"—":(qc[r.qc]||"—"),v.qx?"—":(r.qs==="paid"?"مدفوع":r.qs==="part"?"جزئي "+r.qp:"لم يُدفع"));
    vals.push("");let cx2=R;
    cols.forEach((col,k)=>{const w=col[1];if(k===cols.length-1){x.strokeStyle="#555";x.lineWidth=2;x.strokeRect(cx2-w/2-15,y+11,30,28)}else T0(vals[k],col[2]==="r"?cx2-12:cx2-w/2,y+RH/2,w-14,(k===1?"600 21px ":"400 22px ")+FN,(k===3&&r.st==="n")?"#b91c1c":"#111",col[2]==="r"?"right":"center");cx2-=w});
-   x.strokeStyle="#d5ddd7";x.lineWidth=1;x.beginPath();x.moveTo(MG,y+RH);x.lineTo(MG+1120,y+RH);x.stroke()});
+   {const nx=R-(cols[0][1]),nw=cols[1][1]-30;dl.forEach((d,di)=>{const ty=y+RH+di*DL+DL/2-4;T0("– "+P[d].name+(q.on&&v.qd&&!v.qx?"  ("+money(+v.qa||0)+")":""),nx-24,ty,nw,"400 19px "+FN,"#444","right")})}
+   x.strokeStyle="#d5ddd7";x.lineWidth=1;x.beginPath();x.moveTo(MG,y+H);x.lineTo(MG+1120,y+H);x.stroke()});
   // خطوط الأعمدة
-  const hgt=HH+rows.length*RH;x.strokeStyle="#c7d3ca";x.lineWidth=1;let lx=R;cols.forEach(c=>{lx-=c[1];x.beginPath();x.moveTo(lx,y0);x.lineTo(lx,y0+hgt);x.stroke()});x.strokeStyle="#9ab8a3";x.lineWidth=2;x.strokeRect(MG,y0,1120,hgt);
+  const hgt=yy-y0;x.strokeStyle="#c7d3ca";x.lineWidth=1;let lx=R;cols.forEach(c=>{lx-=c[1];x.beginPath();x.moveTo(lx,y0);x.lineTo(lx,y0+hgt);x.stroke()});x.strokeStyle="#9ab8a3";x.lineWidth=2;x.strokeRect(MG,y0,1120,hgt);
   T0("صفحة "+(pi+1)+" من "+N+"  ·  "+new Date().toLocaleDateString("ar-u-ca-gregory-nu-latn"),PGW/2,PGH-34,700,"400 20px "+FN,"#777","center");
   cvs.push(cv)});
  const u8=u=>{const b=atob(u.split(",")[1]),a=new Uint8Array(b.length);for(let k=0;k<b.length;k++)a[k]=b.charCodeAt(k);return a};
@@ -5323,15 +5398,7 @@ window.undoAsk=function(){if(!UJ.length)return undoLast();
   D.country=raw.country||"";D.bp=raw.bp||"0";D.bby=raw.bby||"";
   if(Object.keys(mine).length)xo[ME]=mine;else delete xo[ME];
   D.xo=xo;if(raw.vis)D.vis=raw.vis;else delete D.vis};
- /* حذف الألقاب المسجّلة (مرة واحدة، بموافقة المشرف) */
- let asked=false;
- setInterval(()=>{try{
-  if(asked||!adm()||!RAW)return;let f="";try{f=localStorage.getItem("nickPurge1")}catch(e){}if(f)return;
-  const L=Object.values(RAW).filter(p=>p&&p.nick);asked=true;
-  if(!L.length){try{localStorage.setItem("nickPurge1","1")}catch(e){}return}
-  if(confirm("تم إلغاء خيار «اللقب». هل تحذف الألقاب المسجّلة عند "+L.length+" شخص من قاعدة البيانات نهائيًا؟")){
-   Promise.all(L.map(p=>put(p.code,{...p,nick:""}))).then(()=>{try{localStorage.setItem("nickPurge1","1")}catch(e){}toast("تم حذف الألقاب")}).catch(e=>toast("تعذّر الحذف"))}
- }catch(e){}},4000);
+
 
 
  /* ===== العمر بالتقويمين ===== */
@@ -5413,12 +5480,7 @@ window.undoAsk=function(){if(!UJ.length)return undoLast();
    toast("تم تحديث الصلاحيات لـ "+done.size+" شخص"+(sk?" وتم تخطي "+sk+" (لا تتوفر صلاحية الكتابة لهم)":""),!sk);
    if(sk)console.log("aclSkip",skip)}
   else toast("توقف التحديث عند "+(done.size+sk)+" من "+total+" بسبب الاتصال. افتح التطبيق مرة ثانية ويكمل من هنا ولا يعيد اللي خلص.")};
- let askedA=false;
- setInterval(()=>{try{
-  if(askedA||!adm()||!RAW||!window.pvReq)return;let f="";try{f=localStorage.getItem("aclMig1")}catch(e){}if(f)return;askedA=true;
-  const st=ldA(),n=st.done.size+Object.keys(st.skip).length;
-  if(confirm(n?"إكمال تحديث صلاحيات قراءة الجوال والموقع والصور (تم "+n+" شخص سابقاً ولن يُعاد). متابعة؟":"تحديث صلاحيات قراءة الجوال والموقع والصور لكل الأعضاء (مرة واحدة). تأكد أنك نشرت قواعد Firebase الجديدة أولًا. متابعة؟"))pvMigrateAcl()
- }catch(e){}},5000);
+
 })();
 </script>
 
@@ -5431,11 +5493,11 @@ window.undoAsk=function(){if(!UJ.length)return undoLast();
 .ftAiMsg{padding:10px 13px;border-radius:14px;max-width:94%;white-space:pre-wrap;line-height:1.7;font-size:14px;overflow-wrap:anywhere}.ftAiUser{align-self:flex-start;background:#e8f2eb;color:#173d28}.ftAiBot{align-self:flex-end;background:var(--bg,#f5f5f5)}
 #ftAiForm{display:flex;gap:7px;padding:12px;border-top:1px solid var(--ln,#ddd)}#ftAiInput{flex:1;min-width:0;border:1px solid var(--ln,#ccc);border-radius:12px;padding:11px;font:14px Tajawal,sans-serif;background:var(--card,#fff);color:inherit}#ftAiSendBtn,#ftAiMic{border:0;border-radius:12px;padding:0 14px;background:#256b45;color:#fff;font:700 14px Tajawal,sans-serif}#ftAiHint{font-size:11px;color:var(--mu,#777);padding:0 14px 10px}
 </style>
-<button id="ftAiFab" type="button" onclick="ftAiOpen()">✨ المساعد الذكي</button>
-<div id="ftAiPanel" role="dialog" aria-modal="true" aria-label="المساعد الذكي" onclick="if(event.target===this)ftAiClose()">
+<button id="ftAiFab" type="button" onclick="ftAiOpen()" title="ياسر — مساعد الشجرة (اسحبني لأي مكان)" aria-label="ياسر مساعد الشجرة">✨</button>
+<div id="ftAiPanel" role="dialog" aria-modal="true" aria-label="ياسر مساعد الشجرة" onclick="if(event.target===this)ftAiClose()">
  <section id="ftAiCard">
-  <header id="ftAiHead"><span>✨ مساعد شجرة العائلة</span><button id="ftAiClose" type="button" onclick="ftAiClose()" aria-label="إغلاق">×</button></header>
-  <div id="ftAiMsgs"><div class="ftAiMsg ftAiBot">أهلًا! اسألني عن الأشخاص الموجودين في الشجرة. سأستخدم بيانات الشجرة المتاحة فقط، ولن أحفظ أي تعديل نيابةً عنك.</div></div>
+  <header id="ftAiHead"><span>✨ ياسر · مساعد شجرة العائلة</span><button id="ftAiClose" type="button" onclick="ftAiClose()" aria-label="إغلاق">×</button></header>
+  <div id="ftAiMsgs"><div class="ftAiMsg ftAiBot">أهلًا! أنا ياسر، مساعدك في شجرة العائلة. اسألني عن الأقارب (مثل: مين أعمامي؟)، أو قل لي: «ضيف ولد اسمه نايف عند فلانة»، «ضيف عم اسمه خالد لفلان»، «ابي شجرة عائلة فلان»، وأجهّز لك الشاشة وأنت تؤكد. ما أحفظ شيئًا بنفسي. وتقدر تسحب زر ✨ لأي مكان عشان ما يغطي الأسماء.</div></div>
   <form id="ftAiForm" onsubmit="ftAiSend(event)"><input id="ftAiInput" autocomplete="off" placeholder="اكتب سؤالك هنا…" maxlength="4000"><button id="ftAiMic" type="button" onclick="ftAiVoice()" title="تكلم مع المساعد">🎙</button><button id="ftAiSendBtn" type="submit">إرسال</button></form>
   <div id="ftAiHint">تُرسل أسماء الأشخاص المتعلقين بسؤالك وأقاربهم إلى خدمة الذكاء الاصطناعي.</div>
  </section>
@@ -5467,7 +5529,7 @@ window.undoAsk=function(){if(!UJ.length)return undoLast();
      const near=[p.father,p.mother,...(p.spouses||[]),...kids,...ids.filter(id=>id!==a&&((p.father&&P[id].father===p.father)||(p.mother&&P[id].mother===p.mother)))].filter(id=>id&&ok(id));
      add('--- '+row(a));
      add('أبناء وبنات '+p.name+' #'+a+' ('+kids.length+'): '+(kids.map(id=>nm(id)+' #'+id).join('، ')||'لا يوجد في البيانات'));
-     for(const id of new Set([...near,...ids])){
+     for(const id of new Set([...near,...anchors])){
        if(id===a||seen.has(a+'>'+id))continue;seen.add(a+'>'+id);
        let r='';try{r=typeof relTxt==='function'?relTxt(a,id):''}catch(e){}
        if(!r&&!near.includes(id))continue;
@@ -5478,9 +5540,9 @@ window.undoAsk=function(){if(!UJ.length)return undoLast();
  }
  window.ftAiSend=async function(ev){ev.preventDefault();const input=$ai('ftAiInput'),message=input.value.trim();if(!message)return;input.value='';addMsg(message,'user');const voice=window.ftAiTakeSpeak();ftAiStopSpeak();const send=$ai('ftAiSendBtn');send.disabled=true;send.textContent='…';const wait=addMsg('جاري التفكير…','bot');
    try{const token=window.FBU; /* رمز المشرف لا يُرسل لخدمة خارجية */if(!token)throw new Error('لم يكتمل تسجيل الدخول. انتظر تحميل الشجرة ثم حاول مجددًا.');
-    const response=await fetch(FT_AI_URL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({message,treeContext:contextFor(message)})});
-    const data=await response.json();if(!response.ok)throw new Error(data.error||'تعذر الاتصال بالمساعد.');wait.textContent=data.reply||'لم تصل إجابة.';if(voice&&$ai('ftAiPanel').classList.contains('open'))ftAiSpeak(wait.textContent);
-   }catch(e){wait.textContent='تعذر إكمال الطلب: '+(e.message||'خطأ غير معروف')}
+    const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),20000);let response,data;try{response=await fetch(FT_AI_URL,{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({message,treeContext:contextFor(message)})});data=await response.json()}finally{clearTimeout(tm)}
+    if(!response.ok)throw new Error(data.error||'تعذر الاتصال بالمساعد.');wait.textContent=data.reply||'لم تصل إجابة.';if(voice&&$ai('ftAiPanel').classList.contains('open'))ftAiSpeak(wait.textContent);
+   }catch(e){wait.textContent=(e&&e.name==='AbortError')?'تأخر الرد أكثر من 20 ثانية فأوقفته. اكتب الاسم كاملًا مع اسم الأب، أو استخدم ميزات الشجرة مباشرة من القائمة ☰. وللقرابة اكتب: القرابة بين فلان وفلان.':'تعذر إكمال الطلب: '+(e.message||'خطأ غير معروف')}
    finally{send.disabled=false;send.textContent='إرسال';$ai('ftAiInput').focus()}
  };
  /* صوت: السؤال المنطوق يُرسل تلقائيًا، والرد يُقرأ بصوت الجهاز */
@@ -5505,6 +5567,7 @@ window.undoAsk=function(){if(!UJ.length)return undoLast();
 })();
 </script>
 <script id="ft-ai-actions">
+
 /* مساعد الشجرة: إضافة أبناء بالأمر (يبحث عن الشخص ويسألك هل هذا هو، ثم يعبّي شاشة الإضافة وأنت تضغط تأكيد فقط) + إجابات فورية لأسئلة القرابة */
 (function(){
  const $=id=>document.getElementById(id);
@@ -5520,6 +5583,8 @@ window.undoAsk=function(){if(!UJ.length)return undoLast();
  /* ===== أنماط الكلام ===== */
  const VERBS=new Set(['ضيف','اضف','اضيف','اضافه','زود','سجل','ازيد','ابي اضيف']);
  const CH_WORDS=new Set(['ولد','ابن','ابنه','بنت','اولاد','بنات','ابناء','طفل','طفله','مولود','مولوده','ذكر','انثي','اسم','اسمه','اسمها','اسمهم','اسمهن','الاسم','اسماء','لي','لنا','جديد','جديده','التالي','التاليه','التالين','عيال','عيل']);
+ const RELADD=new Map([['عم',['uncle','M']],['اعمام',['uncle','M']],['عمه',['aunt','F']],['عمات',['aunt','F']],['خال',['muncle','M']],['اخوال',['muncle','M']],['خاله',['maunt','F']],['خالات',['maunt','F']],['جد',['gf','M']],['اجداد',['gf','M']],['جده',['gm','F']],['جدات',['gm','F']],['اخ',['sib','M']],['اخوان',['sib','M']],['اخت',['sib','F']],['اخوات',['sib','F']],['والد',['par','M']],['اب',['par','M']],['والده',['par','F']],['ام',['par','F']]]);
+ const CHILD_K=new Set(['ولد','ابن','ابنه','بنت','اولاد','بنات','ابناء','طفل','طفله','مولود','مولوده','عيال']);
  const NUMS=new Set(['واحد','اثنين','اثنان','ثلاثه','ثلاث','اربعه','اربع','خمسه','خمس']);
  const INTRO=new Set(['عند','الي','الى','لدي','لدى','تحت']);
  const M_W=new Set(['ولد','ابن','اولاد','ذكر','ذكور','عيال']),F_W=new Set(['بنت','ابنه','بنات','انثي','اناث']);
@@ -5527,13 +5592,23 @@ window.undoAsk=function(){if(!UJ.length)return undoLast();
  const cleanOrig=t=>String(t||'').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[؟?!.،,؛;]/g,' ').replace(/\s+/g,' ').trim();
  function treeNames(){const s=new Map();for(const id of Object.keys(P)){const p=P[id];if(p&&p.name){const k=norm(p.name).split(' ')[0];if(k){const o=s.get(k)||{M:0,F:0};o[p.sex==='F'?'F':'M']++;s.set(k,o)}}}return s}
  function guessSex(name,dflt,TN){const k=norm(name).split(' ')[0];const o=TN.get(k);if(o&&o.F!==o.M)return o.F>o.M?'F':'M';if(FEM.has(k))return 'F';return dflt}
- function isAdd(raw){const n=norm(raw),w=n.split(' ');const verb=w.some(x=>VERBS.has(x))||/ابي اضيف|ابغي اضيف|اريد اضيف|ابي اضف/.test(n);if(!verb)return false;const hasCh=w.some(x=>CH_WORDS.has(x));const hasIntro=w.some(x=>INTRO.has(x));return hasCh||hasIntro}
+ function isAdd(raw){const n=norm(raw),w=n.split(' ');const verb=w.some(x=>VERBS.has(x))||/ابي اضيف|ابغي اضيف|اريد اضيف|ابي اضف/.test(n);if(!verb)return false;if(/(^| )(كيف|طريقه|ازاي|شلون|وين|ليش|هل)( |$)/.test(n))return false;const hasCh=w.some(x=>CH_WORDS.has(x));const hasIntro=w.some(x=>INTRO.has(x));const hasRel=w.some(x=>RELADD.has(x));return hasCh||hasIntro||hasRel}
+ function splitParentSimple(L){
+  const tk=cleanOrig(L).split(' ').filter(Boolean),nt=tk.map(norm);let pi=-1;for(let i=nt.length-1;i>=0;i--)if(INTRO.has(nt[i])){pi=i;break}
+  if(pi>=0)return{head:tk.slice(0,pi).join(' '),parent:tk.slice(pi+1).join(' ')};
+  for(let i=1;i<tk.length;i++){if(/^ل/.test(tk[i])&&tk[i].length>=3&&(RELADD.has(nt[i-1])||CHILD_K.has(nt[i-1])||nt[i-1]==='اسمه'||nt[i-1]==='اسمها')){const first=/^لل/.test(tk[i])?'ال'+tk[i].slice(2):tk[i].slice(1);return{head:tk.slice(0,i).join(' '),parent:[first,...tk.slice(i+1)].join(' ')}}}
+  return null}
  function parseAdd(raw){
+  {const cm=String(raw).split(/[:：]/);if(cm.length===2&&cm[1].trim()){const sp=splitParentSimple(cm[0]);if(sp&&sp.parent)return parseAdd(sp.head+' '+cm[1]+' عند '+sp.parent)}}
   const orig=cleanOrig(raw);let toks=orig.split(' ').filter(Boolean).flatMap(t=>{const n=norm(t);return n.length>3&&n[0]==='و'&&(CH_WORDS.has(n.slice(1))||M_W.has(n.slice(1))||F_W.has(n.slice(1)))?['و',t.slice(1)]:[t]});
   /* الأسماء بين الأقواس لها أولوية */
   let paren=[],sexAt=[],lastSex=null;const pm=String(raw).match(/[(\[«"“]([^)\]»"”]+)[)\]»"”]/g);
   if(pm)pm.forEach(x=>{const inner=x.slice(1,-1);inner.split(/\s+و\s*|[،,]|\s{2,}/).map(s=>s.trim()).filter(Boolean).forEach(s=>paren.push(s))});
   const nt=toks.map(norm);
+   const hasChildK=nt.some(x=>CHILD_K.has(x));let kind='child',relInfo=null;
+   if(!hasChildK){for(const x of nt){if(RELADD.has(x)){relInfo=RELADD.get(x);kind=relInfo[0];break}}}
+   const joined=nt.join(' '),sideF=/(^| )(ابيه|ابوه|ابوها|لابيه|لابوه|ابويه|لابوها)( |$)|(جهه|طرف|ناحيه) (الاب|ابي|ابوي)|من (الاب|ابيه)( |$)/.test(joined),sideM=/(^| )(امه|امها|لامه|لامها|لامهم)( |$)|(جهه|طرف|ناحيه) (الام|امي)|من (الام|امه)( |$)/.test(joined);
+   const side=sideF&&!sideM?'F':sideM&&!sideF?'M':'';
   /* الوالد/الوالدة: بعد (عند/إلى/لدى) أو ل متصلة */
   let pi=-1;for(let i=nt.length-1;i>=0;i--)if(INTRO.has(nt[i])){pi=i;break}
   let parentToks=[],cut=nt.length;
@@ -5541,18 +5616,19 @@ window.undoAsk=function(){if(!UJ.length)return undoLast();
   else{
    let seen=false;
    for(let i=0;i<toks.length;i++){
-    if(CH_WORDS.has(nt[i])||M_W.has(nt[i])||F_W.has(nt[i]))seen=true;
+    if(CH_WORDS.has(nt[i])||M_W.has(nt[i])||F_W.has(nt[i])||RELADD.has(nt[i]))seen=true;
     if(seen&&i>=1&&/^ل/.test(toks[i])&&toks[i].length>=3&&!CH_WORDS.has(nt[i])&&!/^لي$/.test(nt[i])){
      const first=/^لل/.test(toks[i])?'ال'+toks[i].slice(2):toks[i].slice(1);parentToks=[first,...toks.slice(i+1)];cut=i;break}
    }
   }
-  const parent=parentToks.join(' ').replace(/^(?:ال)?(?:شخص|رجل|الاخ|الأخ)\s+/,'').trim();
+  let extraNames=[];{const mi=parentToks.findIndex(x=>['اسمه','اسمها','اسمهم','اسمهن'].includes(norm(x)));if(mi>=0){extraNames=parentToks.slice(mi+1);parentToks=parentToks.slice(0,mi)}}
+   const parent=parentToks.join(' ').replace(/^(?:ال)?(?:شخص|رجل|الاخ|الأخ)\s+/,'').trim();
   /* الأسماء الجديدة */
   const TN=treeNames();let names=[],nsx=[];
   if(paren.length){names=paren;nsx=paren.map(()=>null)}
   else{
-   const before=toks.slice(0,cut),bn=toks.slice(0,cut).map(norm),keep=[];
-   let cur=null;before.forEach((tk,i)=>{const n=bn[i];if(M_W.has(n)&&n!=='اولاد'&&n!=='عيال')cur='M';if(F_W.has(n)&&n!=='بنات')cur='F';if(VERBS.has(n)||CH_WORDS.has(n)||M_W.has(n)||F_W.has(n)||NUMS.has(n)||n==='و'||n==='ان'||n==='اريد'||n==='ابي'||n==='ابغي'||n==='لو'||n==='سمحت'||n==='ممكن'||n==='عند')return;keep.push(tk);sexAt.push(cur)});lastSex=cur;
+   const before=toks.slice(0,cut).concat(extraNames),bn=before.map(norm),keep=[];
+   let cur=null;before.forEach((tk,i)=>{const n=bn[i];if(M_W.has(n)&&n!=='اولاد'&&n!=='عيال')cur='M';if(F_W.has(n)&&n!=='بنات')cur='F';if(VERBS.has(n)||CH_WORDS.has(n)||M_W.has(n)||F_W.has(n)||NUMS.has(n)||(kind!=='child'&&(RELADD.has(n)||['من','جهه','طرف','ناحيه','الاب','الام','ابيه','امه','ابوه','امها','ابوها','لابيه','لامه'].includes(n)))||n==='و'||n==='ان'||n==='اريد'||n==='ابي'||n==='ابغي'||n==='لو'||n==='سمحت'||n==='ممكن'||n==='عند')return;keep.push(tk);sexAt.push(cur)});lastSex=cur;
    /* فصل «وسعد» المتصلة إذا كان الاسم بعد الواو اسماً معروفاً */
    const out=[];keep.forEach((tk,i)=>{const n=norm(tk);if(/^و/.test(tk)&&tk.length>=4&&out.length&&(TN.has(norm(tk.slice(1)))||FEM.has(norm(tk.slice(1)))||['خالد','سعد','سعيد','فهد','نايف','محمد','احمد','علي','عمر','يوسف','ابراهيم','عبدالله','فيصل','سلمان','هند','نوره','سارة','مريم','فاطمه'].map(norm).includes(norm(tk.slice(1)))))out.push(tk.slice(1));else out.push(tk)});
    /* اسم مركب «عبد الله» «عبد الرحمن»: يلصق مع التالي */
@@ -5562,7 +5638,8 @@ window.undoAsk=function(){if(!UJ.length)return undoLast();
   const nm=norm(orig);const hasM=nm.split(' ').some(w=>M_W.has(w)),hasF=nm.split(' ').some(w=>F_W.has(w));
   const ww=nm.split(' '),allF=ww.some(w=>w==='بنات'||w==='اناث'),allM=ww.some(w=>w==='ذكور');
   const children=names.slice(0,12).map((n,i)=>{let sx=nsx[i];if(!sx){if(names.length===1)sx=hasF&&!hasM?'F':hasM&&!hasF?'M':(lastSex||guessSex(n,'M',TN));else sx=allF?'F':allM?'M':guessSex(n,'M',TN)}return{name:n.slice(0,40),sex:sx}});
-  return{parent,children}
+  if(kind!=='child'){const dsx=relInfo[1];children.forEach((c,i)=>{c.sex=nsx[i]||dsx})}
+   return{kind,parent,children,side}
  }
  /* ===== البحث عن الشخص ===== */
  const STOP=new Set(['بن','بنت','ابن','ابنه','ابو','ام','ال','و','عائله','ال']);
@@ -5609,6 +5686,47 @@ window.undoAsk=function(){if(!UJ.length)return undoLast();
   if(list.length===1)confirmOne(list[0].id,go);
   else showPicks(list,'لقيت '+list.length+' أشخاص قريبين من «'+parentQ+'». أيهم تقصد؟',go,'ما أحد منهم')
  }
+ /* ===== إضافة أقارب (أعمام، أخوال، أجداد، إخوان، والدين) ===== */
+ const LBL={uncle:'عم',aunt:'عمة',muncle:'خال',maunt:'خالة',gf:'جد',gm:'جدة',sib:'أخ/أخت',par:'والد/والدة'};
+ function miss(txt,btn,fn){bubble(txt,'bot');const box=document.createElement('div');box.className='ftAiPicks';const b=document.createElement('button');b.type='button';b.className='ftAiPick';b.textContent=btn;b.onclick=()=>{box.remove();try{ftAiClose()}catch(e){}fn()};const c=document.createElement('button');c.type='button';c.className='ftAiPick no';c.textContent='لا، شكرًا';c.onclick=()=>box.remove();box.appendChild(b);box.appendChild(c);msgs().appendChild(box);msgs().scrollTop=msgs().scrollHeight}
+ function startAddRel(kind,targetQ,children,side){
+  const list=pickList(targetQ);
+  if(!list.length){bubble('ما لقيت «'+targetQ+'» في الشجرة. تأكد من الاسم وجرّب مرة ثانية مع اسم الأب.','bot');return}
+  const go=id=>openRel(id,kind,children,side);
+  if(list.length===1)confirmOne(list[0].id,go);else showPicks(list,'لقيت '+list.length+' أشخاص قريبين من «'+targetQ+'». أيهم تقصد؟',go,'ما أحد منهم')
+ }
+ function openRel(id,kind,ch,side){
+  const T=P[id],nm=T.name,c0=ch[0]||{name:'',sex:'M'};
+  const done=(fn,msg)=>{bubble(msg,'bot');setTimeout(()=>{try{ftAiClose()}catch(e){}try{fn()}catch(e){console.log('ftAi',e)}try{toast('عبّيت لك البيانات. راجعها وأكّد',1)}catch(e){}},650)};
+  if(kind==='uncle'||kind==='aunt'||kind==='muncle'||kind==='maunt'){
+   const mat=kind==='muncle'||kind==='maunt',base=mat?motherOf(id):fatherOf(id),who=mat?'الأم':'الأب';
+   if(!base)return miss('ما فيه '+who+' مسجّل لـ'+nm+'، و'+LBL[kind]+' هو أخو/أخت '+who+'. لازم نسجّل '+who+' أولاً.','افتح إضافة والد/والدة',()=>addPar(id));
+   const B=P[base];if(!(B.father||B.mother))return miss('عشان أضيف '+LBL[kind]+' لـ'+nm+' لازم يكون والد '+B.name+' أو والدته مسجلين، لأنه أخو/أخت '+B.name+'.','افتح إضافة والد/والدة لـ'+B.name,()=>addPar(base));
+   return done(()=>{sibGo(base,'full');fill(ch)},'تمام. فتحت لك شاشة إضافة إخوة لـ'+B.name+' (أي '+LBL[kind]+' لـ'+nm+') وعبّيت: '+ch.map(c=>c.name).join('، ')+'.\nراجعها وأكّد.')
+  }
+  if(kind==='sib'){
+   if(!(T.father||T.mother))return miss('ما فيه أب ولا أم مسجلين لـ'+nm+'، وبدونهم ما أقدر أربط إخوانه.','افتح إضافة والد/والدة',()=>addPar(id));
+   return done(()=>{sibGo(id,'full');fill(ch)},'تمام. فتحت لك شاشة إضافة إخوة لـ'+nm+' وعبّيت: '+ch.map(c=>c.name).join('، ')+'.\nراجعها وأكّد.')
+  }
+  const openPar=(tid,sex,label,extra)=>{
+   const X=P[tid];
+   if(X.father&&X.mother)return bubble('الأب والأم مسجّلان بالفعل لـ'+X.name+'.','bot');
+   if(sex==='M'&&X.father)return bubble('الأب مسجّل بالفعل لـ'+X.name+': '+P[X.father].name+'.','bot');
+   if(sex==='F'&&X.mother)return bubble('الأم مسجّلة بالفعل لـ'+X.name+': '+P[X.mother].name+'.','bot');
+   done(()=>{addPar(tid);if(!X.father&&!X.mother)parT(sex);const i=document.getElementById('pn1');if(i&&c0.name){i.value=c0.name;i.dispatchEvent(new Event('input',{bubbles:true}))}},'تمام. فتحت لك شاشة إضافة '+label+' لـ'+X.name+(c0.name?' وكتبت الاسم: '+c0.name:'')+'.\nراجعها واضغط «إضافة» للتأكيد.'+(extra||''))
+  };
+  if(kind==='par')return openPar(id,c0.sex==='F'?'F':'M',c0.sex==='F'?'الأم':'الأب',ch.length>1?'\n(أضفت الاسم الأول فقط؛ الأب والأم كل واحد يُضاف على حدة.)':'');
+  if(kind==='gf'||kind==='gm'){
+   const sx=kind==='gm'?'F':'M',lab=sx==='F'?'الجدة':'الجد',proceed=sd=>{
+    const mat=sd==='M',base=mat?motherOf(id):fatherOf(id);
+    if(!base)return miss('ما فيه '+(mat?'أم':'أب')+' مسجّل لـ'+nm+'، و'+lab+' هو '+(sx==='F'?'أم':'أب')+' '+(mat?'أمه':'أبيه')+'. لازم نسجّله أولاً.','افتح إضافة والد/والدة',()=>addPar(id));
+    openPar(base,sx,lab+' ('+(mat?'من جهة الأم':'من جهة الأب')+')',ch.length>1?'\n(الجد/الجدة يُضاف كل واحد على حدة.)':'')};
+   if(side)return proceed(side);
+   bubble('من أي جهة '+lab+'؟','bot');const box=document.createElement('div');box.className='ftAiPicks';
+   [['F','من جهة الأب'],['M','من جهة الأم']].forEach(([sd,t])=>{const b=document.createElement('button');b.type='button';b.className='ftAiPick';b.textContent=t;b.onclick=()=>{box.remove();bubble(t,'user');proceed(sd)};box.appendChild(b)});
+   msgs().appendChild(box);msgs().scrollTop=msgs().scrollHeight
+  }
+ }
  async function workerParse(message){
   const token=window.FBU;if(!token)return null;const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),14000);
   try{const r=await fetch(WORKER,{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({mode:'parse',message})});
@@ -5616,7 +5734,7 @@ window.undoAsk=function(){if(!UJ.length)return undoLast();
  }
  async function handleAdd(message){
   let r=null;try{r=parseAdd(message)}catch(e){}
-  if(r&&r.parent&&r.children.length)return startAdd(r.parent,r.children);
+  if(r&&r.parent&&r.children.length){if(r.kind==='child')return startAdd(r.parent,r.children);return startAddRel(r.kind,r.parent,r.children,r.side)}
   const wait=bubble('لحظة، أفهم طلبك…','bot');
   const j=await workerParse(message);wait.remove();
   if(j&&j.type==='add_children'&&j.parent&&Array.isArray(j.children)&&j.children.length){
@@ -5628,10 +5746,10 @@ window.undoAsk=function(){if(!UJ.length)return undoLast();
  const fatherOf=id=>P[id]&&P[id].father&&P[P[id].father]?P[id].father:'',motherOf=id=>P[id]&&P[id].mother&&P[P[id].mother]?P[id].mother:'';
  const sexOf=(ids,s)=>ids.filter(i=>(P[i].sex==='F')===(s==='F'));
  const REL=[
-  ['ابناء عم',['ابناء عمي','اولاد عمي','ابناء عم','اولاد عم','ولد عم','ابن عم','بنات عم'],a=>[...fatherSibs(a,'M')].flatMap(kidsOf),'أبناء العم'],
-  ['ابناء عمه',['ابناء عمتي','اولاد عمتي','ابناء عمه','اولاد عمه','ابن عمه'],a=>fatherSibs(a,'F').flatMap(kidsOf),'أبناء العمات'],
-  ['ابناء خال',['ابناء خالي','اولاد خالي','ابناء خال','اولاد خال','ولد خال','ابن خال'],a=>motherSibs(a,'M').flatMap(kidsOf),'أبناء الأخوال'],
-  ['ابناء خاله',['ابناء خالتي','اولاد خالتي','ابناء خاله','اولاد خاله','ابن خاله'],a=>motherSibs(a,'F').flatMap(kidsOf),'أبناء الخالات'],
+  ['ابناء عم',['ابناء عمي','اولاد عمي','ابناء عم','اولاد عم','ولد عم','ابن عم','بنات عم','ابن عمي','بنت عمي'],a=>[...fatherSibs(a,'M')].flatMap(kidsOf),'أبناء العم'],
+  ['ابناء عمه',['ابناء عمتي','اولاد عمتي','ابناء عمته','اولاد عمته','ابناء العمه','اولاد العمه','ابن العمه','ابن عمته'],a=>fatherSibs(a,'F').flatMap(kidsOf),'أبناء العمات'],
+  ['ابناء خال',['ابناء خالي','اولاد خالي','ابناء خال','اولاد خال','ولد خال','ابن خال','ابن خالي'],a=>motherSibs(a,'M').flatMap(kidsOf),'أبناء الأخوال'],
+  ['ابناء خاله',['ابناء خالتي','اولاد خالتي','ابناء خالته','اولاد خالته','ابناء الخاله','اولاد الخاله','ابن الخاله','ابن خالته'],a=>motherSibs(a,'F').flatMap(kidsOf),'أبناء الخالات'],
   ['اعمام',['اعمام','اعمامي','عمومه'],a=>fatherSibs(a,'M'),'الأعمام'],
   ['عمات',['عمات','عماتي'],a=>fatherSibs(a,'F'),'العمات'],
   ['اخوال',['اخوال','اخوالي'],a=>motherSibs(a,'M'),'الأخوال'],
@@ -5645,35 +5763,81 @@ window.undoAsk=function(){if(!UJ.length)return undoLast();
   ['ابناء',['ابناء','ابنائي','ذريه'],a=>kidsOf(a),'الأبناء'],
   ['اجداد',['اجدادي','اجداد','جدودي'],a=>[fatherOf(a),motherOf(a)].filter(Boolean).flatMap(x=>[fatherOf(x),motherOf(x)]).filter(Boolean),'الأجداد'],
   ['زوجات',['زوجات','زوجاتي','زوجتي','زوجه'],a=>(P[a].spouses||[]).filter(ok).filter(x=>P[x].sex==='F'),'الزوجات'],
-  ['ازواج',['ازواج','زوجي','زوجها'],a=>(P[a].spouses||[]).filter(ok).filter(x=>P[x].sex!=='F'),'الأزواج']
+  ['ازواج',['ازواج','زوجي','زوجها'],a=>(P[a].spouses||[]).filter(ok).filter(x=>P[x].sex!=='F'),'الأزواج'],
+  ['ام',['امي','والدتي','ماما','والده','ام'],a=>[motherOf(a)].filter(Boolean),'الأم'],
+  ['اب',['ابي','ابوي','والدي','بابا','والد','اب'],a=>[fatherOf(a)].filter(Boolean),'الأب']
  ];
  function fatherSibs(a,s){const f=fatherOf(a);return f?sexOf(sibsOf(f),s):[]}
  function motherSibs(a,s){const m=motherOf(a);return m?sexOf(sibsOf(m),s):[]}
  const Q=['مين','من','كم','عدد','وش','ايش','اذكر','هات','اعطني','قولي','عطني','ما هم','ماهم','مين هم','من هم'];
+ const FILL=new Set(['هم','هو','هي','ما','ل','لـ','عند','في','الشجره','عن','ال','لي','يكون','يكونون','هذا','هذي','بالضبط','كلهم','لهم','او','و','ثم','مع','كل','جميع','اللي','الي','انا','ممكن','تعطيني','تقدر','عندي','فهمت']);
+ const RELMAP=(()=>{const m=new Map();REL.forEach((e,idx)=>e[1].forEach(w=>{if(!m.has(w))m.set(w,idx)}));
+  REL.forEach((e,idx)=>{if(e[0]==='اب'||e[0]==='ام')return;e[1].forEach(w=>{if(/ي$/.test(w))return;['ه','ها','هم','هن'].forEach(x=>{if(!m.has(w+x))m.set(w+x,idx)})})});return m})();
+ const MINE_RE=/^(اعمامي|عماتي|اخوالي|خالاتي|اخواني|اخواتي|اخوتي|احفادي|بناتي|اولادي|ابنائي|اجدادي|جدودي|زوجاتي|زوجتي|زوجي|امي|ابي|ابوي|والدي|والدتي|ماما|بابا|ابناء عمي|اولاد عمي|ابناء خالي|اولاد خالي|ابناء عمتي|اولاد عمتي|ابناء خالتي|اولاد خالتي|ابن عمي|ابن خالي|عمي|عمتي|خالي|خالتي)$/;
  function parseRel(raw){
-  const n=' '+norm(raw)+' ';if(!Q.some(q=>n.includes(' '+q+' ')))return null;
-  for(const [key,words,fn,label] of REL){
-   for(const w of words){const i=n.indexOf(' '+w+' ');if(i<0)continue;
-    const rest=(n.slice(0,i)+' '+n.slice(i+w.length+1)).replace(/\s+/g,' ').trim().split(' ').filter(t=>t&&!Q.includes(t)&&!['هم','هو','هي','ما','لـ','ل','عند','في','الشجره','عن','ال','لي','يكون','يكونون','هذا','هذي','بالضبط','كلهم','لهم'].includes(t));
-    const mine=/اعمامي|عماتي|اخوالي|خالاتي|اخواني|اخواتي|اخوتي|احفادي|بناتي|اولادي|ابنائي|اجدادي|جدودي|زوجاتي|زوجتي|زوجي|عمي$|عمتي$|خالي$|خالتي$/.test(w)||rest.includes('انا')||rest.includes('لي');
-    return{key,label,fn,query:mine?'':rest.filter(t=>t!=='انا').join(' '),mine}}
+  const n=norm(raw),t=n.split(' '),nn=' '+n+' ';if(!Q.some(q=>nn.includes(' '+q+' ')))return null;
+  const rels=[],used=new Set(),words=[];
+  for(let i=0;i<t.length;i++){
+   let hit=null,len=0;
+   if(i+1<t.length){const w2=t[i]+' '+t[i+1];if(RELMAP.has(w2)){hit=w2;len=2}}
+   if(!hit){const x=t[i];const alts=[x,x.replace(/^ال/,'')];if(x[0]==='و'&&x.length>2){alts.push(x.slice(1),x.slice(1).replace(/^ال/,''))}
+    for(const w of alts){if(w&&RELMAP.has(w)){hit=w;len=1;break}}}
+   if(hit){const idx=RELMAP.get(hit);if(!rels.includes(idx))rels.push(idx);words.push(hit);for(let k=0;k<len;k++)used.add(i+k);i+=len-1}
   }
-  return null
+  if(!rels.length)return null;
+  const rest=t.filter((x,i)=>!used.has(i)&&x&&!Q.includes(x)&&!FILL.has(x));
+  const mine=words.some(w=>MINE_RE.test(w))||t.includes('انا')||t.includes('لي')||t.includes('عندي');
+  const entries=rels.map(i=>({key:REL[i][0],label:REL[i][3],fn:REL[i][2]}));
+  return{rels:entries,key:entries[0].key,label:entries[0].label,fn:entries[0].fn,query:mine?'':rest.join(' '),mine}
  }
- function answerRel(r,id){
-  let ids=uniq(r.fn(id)).filter(ok);const who=r.mine?'':' '+P[id].name,nm=ids.map(i=>P[i].name);
-  if(/^(كم|عدد)/.test(norm('')))return;
-  if(!ids.length)return 'ما لقيت '+r.label+(r.mine?' مسجلين لك':' مسجلين لـ'+who.trim())+' في الشجرة.';
-  return r.label+who+' ('+ids.length+'): '+nm.join('، ')+'.'
+ function relLines(r,id,countQ){
+  const who=r.mine?'':' '+P[id].name;
+  return r.rels.map(rr=>{const ids=uniq(rr.fn(id)).filter(ok),nm=ids.map(i=>P[i].name);
+   if(!ids.length)return 'ما لقيت '+rr.label+(r.mine?' مسجلين لك':' مسجلين لـ'+P[id].name)+' في الشجرة.';
+   const show=nm.length>30?nm.slice(0,30).join('، ')+' … و'+(nm.length-30)+' آخرين':nm.join('، ');
+   return countQ?rr.label+who+': '+ids.length+' ('+show+')':rr.label+who+' ('+ids.length+'): '+show+'.'}).join('\n')
  }
  function localAnswer(raw){
   const r=parseRel(raw);if(!r)return null;
   const countQ=/^(كم|عدد)/.test(norm(raw))||/ كم | عدد /.test(' '+norm(raw)+' ');
-  const fin=id=>{let t=answerRel(r,id);if(countQ){const c=uniq(r.fn(id)).filter(ok).length;t=r.label+(r.mine?'':' '+P[id].name)+': '+c+(c?'\n'+uniq(r.fn(id)).filter(ok).map(i=>P[i].name).join('، '):'')}bubble(t,'bot');const v=window.ftAiTakeSpeak&&ftAiTakeSpeak();if(v&&window.ftAiSpeak)ftAiSpeak(t)};
+  const fin=id=>{const t=relLines(r,id,countQ);bubble(t,'bot');const v=window.ftAiTakeSpeak&&ftAiTakeSpeak();if(v&&window.ftAiSpeak)ftAiSpeak(t)};
   if(r.mine||!r.query){const me=typeof ME!=='undefined'&&ME&&ok(ME)?ME:null;if(!me)return null;return{run:()=>fin(me)}}
   const list=pickList(r.query);if(!list.length)return null;
   return{run:()=>{if(list.length===1&&list[0].sc>=13)return fin(list[0].id);showPicks(list,'أي '+(list.length>1?'واحد':'شخص')+' تقصد؟',fin,'ما أحد منهم')}}
  }
+ /* ===== طلب «شجرة/لوحة/صورة» لشخص: يفتح شاشة التصدير ومعه الشخص ===== */
+ function parseExport(raw){
+  const n=norm(raw),w=n.split(' ');
+  if(!/(^| )(ابي|ابغي|ابغا|اريد|طلع|اطلع|اعطني|عطني|صدر|اصدر|سوي|سو|اعمل|هات)( |$)/.test(n))return null;
+  if(/(^| )(كيف|طريقه|وش|ايش|هل|ليش|مين|كم)( |$)/.test(n))return null;
+  const isImg=w.includes('صوره'),isPos=w.includes('لوحه')||w.includes('شجره');if(!isImg&&!isPos)return null;
+  const i=Math.max(w.lastIndexOf('شجره'),w.lastIndexOf('لوحه'),w.lastIndexOf('صوره')),tail=w.slice(i+1).filter(x=>!['عائله','عايله','ذريه','نسب','لي','pdf','كامله','كامل'].includes(x));
+  if(!tail.length)return null;
+  const q=tail.join(' '),cs=[q];if(/^ل.{2,}/.test(tail[0]))cs.push([tail[0].slice(1),...tail.slice(1)].join(' '));
+  return{type:isImg&&!w.includes('لوحه')?'img':'poster',cands:cs}
+ }
+ function startExport(ex){
+  let list=[],q='';for(const c of ex.cands){list=pickList(c);if(list.length){q=c;break}}
+  if(!list.length){bubble('ما لقيت «'+ex.cands[ex.cands.length-1]+'» في الشجرة. جرّب الاسم مع اسم الأب.','bot');return}
+  const go=id=>{bubble('تمام، فتحت لك شاشة تصدير '+(ex.type==='img'?'الصورة':'اللوحة')+' لـ'+P[id].name+'.\nراجع التخصيصات إن أردت، واضغط زر الإنشاء للتأكيد.','bot');
+   setTimeout(()=>{try{ftAiClose()}catch(e){}try{ex.type==='img'?awSheet():posterSheet();awPick(id);toast('اضغط زر الإنشاء للتأكيد',1)}catch(e){console.log('ftAi',e)}},600)};
+  if(list.length===1)confirmOne(list[0].id,go);else showPicks(list,'لقيت '+list.length+' أشخاص قريبين من «'+q+'». أيهم تقصد؟',go,'ما أحد منهم')
+ }
+ /* ===== القرابة بين شخصين: محليًا وفوريًا ===== */
+ function relBetween(raw){const n=norm(raw);const m=n.match(/(?:قرابه|صله|علاقه|نسبه)\s+(?:ما\s+)?بين\s+(.+)$/)||n.match(/(?:وش|ايش|شو)\s+(?:يكون|تكون)\s+(.+)$/);if(!m)return null;
+  const t=m[1].split(' ');for(let i=1;i<t.length;i++){const tk=t[i];let L,R;
+   if(tk==='و'){L=t.slice(0,i).join(' ');R=t.slice(i+1).join(' ')}
+   else if(tk[0]==='و'&&tk.length>2){L=t.slice(0,i).join(' ');R=[tk.slice(1),...t.slice(i+1)].join(' ')}
+   else continue;
+   if(!L||!R)continue;const a=pickList(L),b=pickList(R);if(a.length&&b.length)return{L,R,a,b}}
+  return null}
+ function relBetweenText(a,b){const A=P[a],B=P[b];if(a===b)return 'هذا نفس الشخص.';
+  if((A.spouses||[]).includes(b)||(B.spouses||[]).includes(a))return B.name+(B.sex==='F'?' زوجة ':' زوج ')+A.name+'.';
+  const L=KIN.allRel(B,A);if(!L.length)return '';return KIN.relSent(B,A,L[0].pa,L[0].pb)+'.'}
+ function runRel(r){
+  const pick=(list,q,cb)=>{if(list.length===1&&list[0].sc>=13)return cb(list[0].id);showPicks(list,'أي «'+q+'» تقصد؟',cb,'ما أحد منهم')};
+  pick(r.a,r.L,a=>pick(r.b,r.R,b=>{bubble('فتحت لك حاسبة القرابة بين '+P[a].name+' و'+P[b].name+'.','bot');
+   setTimeout(()=>{try{ftAiClose();relCalc();RA=a;RB=b;$('ra').value=P[a].name;$('rb').value=P[b].name;rel()}catch(e){console.log('ftAi rel',e);bubble('تعذر فتح حاسبة القرابة. افتحها من القائمة ☰.','bot')}},250)}))}
  /* ===== ربط الإرسال ===== */
  const orig=window.ftAiSend;
  window.ftAiSend=async function(ev){
@@ -5681,17 +5845,96 @@ window.undoAsk=function(){if(!UJ.length)return undoLast();
   if(!message||typeof P==='undefined')return orig.call(this,ev);
   try{
    if(isAdd(message)){ev&&ev.preventDefault&&ev.preventDefault();input.value='';bubble(message,'user');handleAdd(message);return}
+   const ex=parseExport(message);if(ex){ev&&ev.preventDefault&&ev.preventDefault();input.value='';bubble(message,'user');startExport(ex);return}
+    if(/(اعاده|رجع|ارجع|صفر).{0,12}(مواضع|اماكن|مكان|موضع).{0,12}(ازرار|زر)/.test(norm(message))){ev&&ev.preventDefault&&ev.preventDefault();input.value='';bubble(message,'user');window.ftPosReset();bubble('رجّعت الأزرار لأماكنها الأصلية.','bot');return}
+    const rb=relBetween(message);if(rb){ev&&ev.preventDefault&&ev.preventDefault();input.value='';bubble(message,'user');runRel(rb);return}
    const loc=localAnswer(message);
    if(loc){ev&&ev.preventDefault&&ev.preventDefault();input.value='';bubble(message,'user');loc.run();return}
   }catch(e){console.log('ftAi',e)}
   return orig.call(this,ev)
  };
- window.ftAiX={parseAdd,cands,pickList,isAdd,parseRel,localAnswer,fill};
+ window.ftAiX={parseAdd,cands,pickList,isAdd,parseRel,localAnswer,fill,parseExport,relLines};
  /* تنسيق الأزرار */
  const st=document.createElement('style');st.textContent='.ftAiPicks{display:flex;flex-direction:column;gap:8px;margin:2px 0 10px}.ftAiPick{border:1px solid #2f9e5a;background:#173a2b;color:#fff;border-radius:14px;padding:10px 12px;font:600 14px/1.6 inherit;text-align:right;cursor:pointer}.ftAiPick.no{background:transparent;border-color:currentColor;color:inherit;opacity:.9}.ftAiMsg{white-space:pre-wrap}';document.head.appendChild(st);
+
+ /* ===== أزرار قابلة للسحب: ✨ وأزرار الإظهار ⚙ وأزرار التكبير/التنقل. اسحب أي زر (أو اضغط مطولًا على المجموعات) وضعه حيث تريد ===== */
+ const POSK='ftpos1';
+ const posLoad=()=>{try{return JSON.parse(localStorage.getItem(POSK)||'{}')||{}}catch(e){return{}}};
+ const posSave=o=>{try{localStorage.setItem(POSK,JSON.stringify(o))}catch(e){}};
+ const imp=(el,k,v)=>el.style.setProperty(k,v,'important');
+ function applyPos(el){const o=posLoad()[el.id];if(!o)return;const w=el.offsetWidth||44,h=el.offsetHeight||44;
+  const x=Math.min(Math.max(0,o.x*(innerWidth-w)),Math.max(0,innerWidth-w)),y=Math.min(Math.max(0,o.y*(innerHeight-h)),Math.max(0,innerHeight-h));
+  imp(el,'position','fixed');imp(el,'left',x+'px');imp(el,'top',y+'px');imp(el,'right','auto');imp(el,'bottom','auto');imp(el,'transform','none');imp(el,'margin','0')}
+ function movable(el,long){
+  if(!el||el.__mv)return;el.__mv=1;
+  let sx=0,sy=0,ox=0,oy=0,t=null,drag=false,pid=null;
+  const begin=()=>{drag=true;el.classList.add('ftMoving');try{el.setPointerCapture(pid)}catch(e){}
+   const r=el.getBoundingClientRect();ox=r.left;oy=r.top;imp(el,'position','fixed');imp(el,'right','auto');imp(el,'bottom','auto');imp(el,'transform','none');imp(el,'margin','0');imp(el,'left',ox+'px');imp(el,'top',oy+'px');
+   try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}};
+  el.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;pid=e.pointerId;sx=e.clientX;sy=e.clientY;drag=false;clearTimeout(t);try{el.setPointerCapture(pid)}catch(_){}if(long)t=setTimeout(begin,480)},{passive:true});
+  el.addEventListener('pointermove',e=>{
+   if(e.pointerId!==pid)return;
+   if(!drag){if(Math.hypot(e.clientX-sx,e.clientY-sy)<=(long?10:8))return;if(long){clearTimeout(t);return}begin()}
+   const w=el.offsetWidth,h=el.offsetHeight,nx=Math.min(Math.max(0,ox+e.clientX-sx),Math.max(0,innerWidth-w)),ny=Math.min(Math.max(0,oy+e.clientY-sy),Math.max(0,innerHeight-h));
+   imp(el,'left',nx+'px');imp(el,'top',ny+'px');e.preventDefault()});
+  const end=e=>{clearTimeout(t);if(!drag)return;drag=false;el.classList.remove('ftMoving');
+   const r=el.getBoundingClientRect(),w=el.offsetWidth,h=el.offsetHeight,o=posLoad();
+   o[el.id]={x:innerWidth-w>0?r.left/(innerWidth-w):0,y:innerHeight-h>0?r.top/(innerHeight-h):0};posSave(o);
+   const sup=ev=>{ev.stopImmediatePropagation();ev.preventDefault()};el.addEventListener('click',sup,{capture:true,once:true});setTimeout(()=>el.removeEventListener('click',sup,true),500)};
+  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+  el.style.touchAction='none'
+ }
+ const MOVABLE=[['ftAiFab',false],['zns',false],['zbs',false],['bfs',false],['zb',true],['bf',true]];
+ function attachAll(force){for(const [id,long] of MOVABLE){const el=$(id);if(!el)continue;movable(el,long);if(force||!el.__ap){el.__ap=1;applyPos(el)}}}
+ window.ftPosReset=function(){try{localStorage.removeItem(POSK)}catch(e){}for(const [id] of MOVABLE){const el=$(id);if(!el)continue;['position','left','top','right','bottom','transform','margin'].forEach(k=>el.style.removeProperty(k));el.__ap=0}};
+ let raf=0;const sched=f=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;attachAll(f)})};
+ new MutationObserver(()=>sched(false)).observe(document.body,{childList:true,subtree:true});
+ new MutationObserver(()=>sched(true)).observe(document.body,{attributes:true,attributeFilter:['class']});
+ addEventListener('resize',()=>sched(true));addEventListener('orientationchange',()=>setTimeout(()=>sched(true),250));
+ attachAll(true);
+ const st2=document.createElement('style');st2.textContent='#ftAiFab#ftAiFab{width:54px;height:54px;min-width:0;padding:0;border-radius:50%;display:grid;place-items:center;font-size:26px;line-height:1}.ftMoving{opacity:.85;outline:2px dashed #fff;box-shadow:0 8px 24px #0006!important}#ftAiFab,#zns,#zbs,#bfs{touch-action:none;-webkit-user-select:none;user-select:none}';document.head.appendChild(st2);
 })();
+
 
 </script>
 
+<script id="aw-zoom-js">
+/* معاينة اللوحة: تكبير بالأصابع + أزرار حجم الأوراق والأسماء (تعيد رسم اللوحة مباشرة وتبقي مكان التكبير) */
+(function(){
+ let busy=false;
+ window.awSz=async function(t,k){
+  if(busy||AWM!=="poster")return;busy=true;
+  try{
+   if(t==="r"){window.AWLS=1;window.AWNS=1}
+   else{const key=t==="l"?"AWLS":"AWNS",v=(+window[key]||1)*k;window[key]=Math.max(.6,Math.min(2.2,Math.round(v*100)/100))}
+   const im=document.getElementById("awimg"),bx=document.getElementById("awbox");
+   const sv={w:im&&im.style.width,x:0,y:0};
+   if(bx){const mx=bx.scrollWidth-bx.clientWidth,my=bx.scrollHeight-bx.clientHeight;sv.x=mx?bx.scrollLeft/mx:0;sv.y=my?bx.scrollTop/my:0}
+   const top=stk[stk.length-1];if(top&&top.t==="المعاينة")stk.pop();
+   await window.awGo();
+   const i2=document.getElementById("awimg"),b2=document.getElementById("awbox");
+   if(i2&&sv.w)i2.style.width=sv.w;
+   if(b2)requestAnimationFrame(()=>{b2.scrollLeft=sv.x*(b2.scrollWidth-b2.clientWidth);b2.scrollTop=sv.y*(b2.scrollHeight-b2.clientHeight)});
+  }catch(e){toast("تعذر التعديل: "+(e.message||e))}finally{busy=false}};
+ let pz=null;
+ const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+ document.addEventListener("touchstart",e=>{
+  const bx=e.target.closest&&e.target.closest("#awbox");
+  if(!bx||e.touches.length!==2){pz=null;return}
+  const im=document.getElementById("awimg");if(!im)return;
+  const a=im.getBoundingClientRect(),mx=(e.touches[0].clientX+e.touches[1].clientX)/2,my=(e.touches[0].clientY+e.touches[1].clientY)/2;
+  pz={bx,im,d:dist(e.touches),w:parseFloat(im.style.width)||100,fx:(mx-a.left)/a.width,fy:(my-a.top)/a.height}
+ },{passive:true});
+ document.addEventListener("touchmove",e=>{
+  if(!pz||e.touches.length!==2)return;e.preventDefault();
+  const w=Math.max(100,Math.min(1200,pz.w*dist(e.touches)/pz.d)),mx=(e.touches[0].clientX+e.touches[1].clientX)/2,my=(e.touches[0].clientY+e.touches[1].clientY)/2;
+  pz.im.style.width=w+"%";
+  const a=pz.im.getBoundingClientRect();
+  pz.bx.scrollLeft+=(a.left+pz.fx*a.width)-mx;pz.bx.scrollTop+=(a.top+pz.fy*a.height)-my;
+ },{passive:false});
+ const end=e=>{if(e.touches.length<2)pz=null};
+ document.addEventListener("touchend",end,{passive:true});document.addEventListener("touchcancel",end,{passive:true});
+})();
+</script>
 </body>
 </html>
