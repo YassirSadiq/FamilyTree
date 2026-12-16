@@ -1852,28 +1852,28 @@ async function awPosterCanvas(c,hideF){
  const byD=[];all.forEach(n=>{if(n.d>0)(byD[n.d]||(byD[n.d]=[])).push(n)});
  /* الأجداد (سلسلة النسب) */
  const anc=[];{const sn=new Set([c]);let p=P[u.father]||P[u.mother];while(p&&!sn.has(p.code)&&anc.length<40){sn.add(p.code);anc.push(p);p=P[p.father]||P[p.mother]}}
- let fs,rad,Rmax,medR,S1=1,S2=1,ZF=false;const NS=Math.max(.6,Math.min(2.5,+window.AWNS||1)),LS=Math.max(.6,Math.min(2.5,+window.AWLS||1));
+ let fs,rad,Rmax,medR,S1=1,S2=1,ZF=false;const cl3=(v,a,b)=>Math.max(a,Math.min(b,+v||1)),NS=cl3(window.AWNS,.6,3),LS=cl3(window.AWLS,.6,2.5),G1=cl3(window.AWG1,.6,2.5),G2=cl3(window.AWG2,.6,4),GD=cl3(window.AWGD,.2,2),GS=cl3(window.AWGS,.9,2.5),GC=cl3(window.AWGC,.2,2);
  /* حساب أنصاف الأقطار؛ sc = تكبير أوراق الجيل الأول (أبناء الفرد) إذا كانت الصورة غير مزدحمة */
  const lay=(fv,sc,sc2,sc3)=>{cm.font=`700 ${fv*(ZF?NS:1)}px ${FF}`;all.forEach(n=>{n.sc=n.d===1?sc:n.d===2?(sc2||1):n.d>=3?(sc3||1):1;n.w=(cm.measureText(n.p.name).width+fv*1.3*(ZF?LS:1))*n.sc});
-  const th0=fv*(CMP?(AT.th||1.3):1.75)*(ZF?Math.max(1,NS)*LS:1),lm=byD.map(a=>a?Math.max(...a.map(n=>n.w)):0),mR=Math.max(62,fv*3.1),rd=[0],bw=[0],kk=[0],gp=d=>lm[d]/2+lm[d+1]/2+fv*(CMP?.4:.8);
+  const th0=fv*(CMP?(AT.th||1.3):1.75)*(ZF?Math.max(1,NS)*LS:1),lm=byD.map(a=>a?Math.max(...a.map(n=>n.w)):0),mR=Math.max(62,fv*3.1),rd=[0],bw=[0],kk=[0],gp=d=>lm[d]/2+lm[d+1]/2+fv*(CMP?.4:.8)*(ZF?GD:1);
   for(let d=1;d<=maxD;d++){
    const arr=byD[d].slice().sort((x,y)=>x.a-y.a),thd=th0*(d===1?sc:d===2?(sc2||1):(sc3||1));
-   const r0=d===1?mR*1.8+lm[1]/2:rd[d-1]+bw[d-1]+lm[d-1]/2+lm[d]/2+fv*(CMP?.4:.8);
+   const r0=d===1?mR*1.8*(ZF?GC:1)+lm[1]/2:rd[d-1]+bw[d-1]+lm[d-1]/2+lm[d]/2+fv*(CMP?.4:.8)*(ZF?GD:1);
    let md=1e9;for(let i=1;i<arr.length;i++)md=Math.min(md,(arr[i].a-arr[i-1].a)*mf((arr[i].a+arr[i-1].a)/2));
-   const need=arr.length>1&&md>1e-6?thd*(CMP?1.0:1.08)/md:0,step=lm[d]*.6;
+   const need=arr.length>1&&md>1e-6?thd*(CMP?1.0:1.08)*(ZF?GS:1)/md:0,step=lm[d]*.6;
    let bk=1,br0=Math.max(r0,need),be=br0;
    if(d>=2)for(let k=2;k<=(CMP?6:3);k++){const rk=Math.max(r0,need/k),e=rk+(k-1)*step;if(e<be-1){be=e;bk=k;br0=rk}}
    rd[d]=br0;kk[d]=bk;bw[d]=(bk-1)*step;
    arr.forEach((n,i)=>{n.row=bk>1?i%bk:0;n.stp=step})}
   const Rt0=rd[maxD]+bw[maxD]+lm[maxD]/2,fr=[0,.3,.5,.68,.8,.88];
-  for(let d=maxD-1;d>=1;d--){const lim=rd[d+1]-bw[d]-gp(d),want=Math.min((fr[d]||.9)*Rt0,lim);if(want>rd[d])rd[d]=want}
+  for(let d=maxD-1;d>=1;d--){const lim=rd[d+1]-bw[d]-gp(d),want=Math.min((fr[d]||.9)*Rt0*(ZF?Math.min(1,d===1?GC:GD):1),lim);if(want>rd[d])rd[d]=want}
   let R=0;all.forEach(n=>{if(!n.d)return;n.r=rd[n.d]+n.row*n.stp;R=Math.max(R,n.r+n.w/2)});
   return{mR,rd,R}};
  let L0;for(fs=CMP?100:N>600?18:N>300?23:N>150?29:N>60?35:42;;fs--){L0=lay(fs,1,1);if(L0.R<=(CMP?4200:3400)||fs<=11)break}
  if(!CMP){const Rlim=Math.min(3400,Math.max(L0.R*1.12,720));for(const c of[2.4,2.1,1.8,1.55,1.35,1.2]){if(lay(fs,c,1).R<=Rlim){S1=c;break}}
   const Rl2=Math.min(3600,Math.max(L0.R*1.3,780));for(const c of[2,1.75,1.5,1.3,1.15]){if(lay(fs,S1,c).R<=Rl2){S2=c;break}}}
  let S3=1;if(!CMP){const R3=lay(fs,S1,S2,1).R,Rl3=Math.min(3700,Math.max(R3*1.2,800));for(const c of[1.25,1.18,1.12,1.08]){if(lay(fs,S1,S2,c).R<=Rl3){S3=c;break}}}
- ZF=true;{const LF=lay(fs,S1,S2,S3);medR=LF.mR;rad=LF.rd;Rmax=LF.R}
+ ZF=true;{const LF=lay(fs,S1*G1,S2*G2,S3*G2);medR=LF.mR;rad=LF.rd;Rmax=LF.R}
  const th=fs*(CMP?(AT.th||1.3):1.75)*Math.max(1,NS)*LS;
  let Rx=Rmax,Ru=Rmax,Rd=Rmax*Math.sin(.3*PI);
  if(CMP){Rx=0;Ru=0;Rd=0;all.forEach(n=>{if(!n.d)return;const a=n.a,rr=n.r*gf(a),hl=n.w/2+fs*.2*(n.sc||1),hh=th*(n.sc||1)*.5,th2=Math.atan2(-EY*Math.sin(a),EX*Math.cos(a)),ca=Math.cos(th2),sa=-Math.sin(th2),cxn=EX*rr*Math.cos(a),cyn=-EY*rr*Math.sin(a),hx=hl*Math.abs(ca)+hh*Math.abs(sa),hy=hl*Math.abs(sa)+hh*Math.abs(ca);Rx=Math.max(Rx,Math.abs(cxn)+hx);Ru=Math.max(Ru,-cyn+hy);Rd=Math.max(Rd,cyn+hy)})}
@@ -2008,7 +2008,7 @@ async function awPosterCanvas(c,hideF){
 
 function awSheet(){cl();let m="";try{m=localStorage.getItem("meP")||""}catch(e){}AWP=[m,typeof ME!=="undefined"?ME:"",egoOf,sel].find(c=>c&&P[c])||defEgo();AWM="ego";
  scn("تصدير الشجرة إلى صورة",awBody,()=>'<button class="btn" onclick="awGo()">🖼️ إنشاء الصورة</button>')}
-function posterSheet(){AWPR=null;window.AWLS=window.AWNS=1;cl();let m="";try{m=localStorage.getItem("meP")||""}catch(e){}AWP=[m,typeof ME!=="undefined"?ME:"",egoOf,sel].find(c=>c&&P[c])||defEgo();AWM="poster";
+function posterSheet(){AWPR=null;window.AWLS=window.AWNS=window.AWG1=window.AWG2=window.AWGD=window.AWGS=window.AWGC=1;cl();let m="";try{m=localStorage.getItem("meP")||""}catch(e){}AWP=[m,typeof ME!=="undefined"?ME:"",egoOf,sel].find(c=>c&&P[c])||defEgo();AWM="poster";
  scn("تصدير الشجرة إلى لوحة",awBody,()=>'<button class="btn" onclick="awGo()">🖼️ إنشاء اللوحة</button>')}
 function awBody(){const o=(v,t,d)=>`<label class="opt" style="align-items:flex-start"><input type="radio" name="awm" value="${v}"${AWM===v?" checked":""} onchange="awMode('${v}')"><span style="flex:1"><b>${t}</b><div class="mu" style="font-size:12.5px;margin-top:2px">${d}</div></span></label>`;
  return`<div class="cd"><h3>${AWM==="poster"?"محتوى اللوحة":"محتوى الصورة"}</h3>${AWM==="poster"?o("poster","لوحة (شجرة مزخرفة)","الفرد في رأس الجذع وأجداده داخل الجذع، وذريته أوراق على أغصان شجرة كبيرة بإطار مزخرف، مناسبة للطباعة والتعليق"):o("ego","شجرة شخص","الأجداد والأعمام والأخوال في الأعلى، ثم الشخص وإخوانه في الوسط، وتحتهم أبناؤهم وأحفادهم، والرضاعة في أسفل الصورة")+o("desc","فرد محدد وذريته","الفرد في الوسط وأبناؤه وأحفاده على الجانبين")}</div>
@@ -2032,7 +2032,7 @@ async function awGo(){try{toast("جاري التجهيز…");if(AWM!=="all"&&!P
  let u="";try{u=r.cv.toDataURL("image/png")}catch(e){}
  if(!u||u.length<100){const t=document.createElement("canvas"),k=Math.min(1,1600/r.cv.width);t.width=Math.round(r.cv.width*k);t.height=Math.round(r.cv.height*k);t.getContext("2d").drawImage(r.cv,0,0,t.width,t.height);u=t.toDataURL("image/jpeg",.9)}
  const zw=100;
- scr("المعاينة",`<div class="row" style="margin:0 0 8px"><button class="btn o" onclick="awZ(1.4)">＋ تكبير</button><button class="btn o" onclick="awZ(.7)">－ تصغير</button><button class="btn o" onclick="awZ(0)">ملاءمة</button></div>${AWM==="poster"?`<div class="row" style="margin:0 0 8px"><button class="btn o" onclick="awSz('l',1.15)">🍃 أكبر الأوراق ${(+window.AWLS||1).toFixed(1)}×</button><button class="btn o" onclick="awSz('n',1.15)">🔤 أكبر الأسماء ${(+window.AWNS||1).toFixed(1)}×</button></div><div class="row" style="margin:0 0 8px"><button class="btn o" onclick="awSz('l',1/1.15)">أصغر الأوراق</button><button class="btn o" onclick="awSz('n',1/1.15)">أصغر الأسماء</button><button class="btn o" onclick="awSz('r',0)">الأصل</button></div>`:""}<div class="mu" style="font-size:12.5px;margin:0 4px 8px">هذه الصورة كاملة بكل الأفراد. اضغط ＋ تكبير لقراءة الأسماء ثم اسحب لتتحرك. إذا ما نزلت بزر الحفظ اضغط عليها مطولاً. واتساب يضغط الصور ويقلل دقتها، فللحفاظ على الدقة استخدم «إرسال كملف».</div><div id="awbox" style="touch-action:pan-x pan-y;overflow:auto;max-height:66vh;border-radius:12px;border:1px solid var(--ln);background:#fff"><img id="awimg" src="${u}" style="width:${zw}%;display:block" onerror="this.outerHTML='<div class=cd>تعذّر عرض المعاينة، لكن الصورة جاهزة: اضغط حفظ / مشاركة.</div>'"></div>`,'<button class="btn" onclick="expSave()">⬇ حفظ / مشاركة كصورة</button><button class="btn o" style="margin-top:8px" onclick="awFile(\'pdf\')">📎 إرسال كملف PDF (بدون ضغط)</button><button class="btn o" style="margin-top:8px" onclick="awFile(\'png\')">📎 إرسال الصورة كملف (PNG أصلي)</button>')}catch(e){toast("ما قدرت أجهّز: "+(e.message||e))}}
+ scr("المعاينة",`${window.awCtl?awCtl():""}<div class="mu" style="font-size:12.5px;margin:0 4px 8px">هذه الصورة كاملة بكل الأفراد. كبّر بإصبعين لقراءة الأسماء ثم اسحب لتتحرك. إذا ما نزلت بزر الحفظ اضغط عليها مطولاً. واتساب يضغط الصور ويقلل دقتها، فللحفاظ على الدقة استخدم «إرسال كملف».</div><div id="awbox" style="touch-action:pan-x pan-y;overflow:auto;max-height:66vh;border-radius:12px;border:1px solid var(--ln);background:#fff"><img id="awimg" src="${u}" style="width:${zw}%;display:block" onerror="this.outerHTML='<div class=cd>تعذّر عرض المعاينة، لكن الصورة جاهزة: اضغط حفظ / مشاركة.</div>'"></div>`,'<button class="btn" onclick="expSave()">⬇ حفظ / مشاركة كصورة</button><button class="btn o" style="margin-top:8px" onclick="awFile(\'pdf\')">📎 إرسال كملف PDF (بدون ضغط)</button><button class="btn o" style="margin-top:8px" onclick="awFile(\'png\')">📎 إرسال الصورة كملف (PNG أصلي)</button>')}catch(e){toast("ما قدرت أجهّز: "+(e.message||e))}}
 
 /* ===== شكل إطار البطاقة ===== */
 function setShape(v){try{localStorage.setItem("shape",v)}catch(e){}document.body.className=document.body.className.replace(/\bsh-\w+/g,"").trim();if(v&&v!=="none")document.body.classList.add("sh-"+v)}
@@ -5899,23 +5899,37 @@ window.undoAsk=function(){if(!UJ.length)return undoLast();
 </script>
 
 <script id="aw-zoom-js">
-/* معاينة اللوحة: تكبير بالأصابع + أزرار حجم الأوراق والأسماء (تعيد رسم اللوحة مباشرة وتبقي مكان التكبير) */
+/* معاينة اللوحة: تكبير بالأصابع + أشرطة تخصيص تعيد رسم اللوحة مباشرة وتبقي مكان التكبير */
 (function(){
- let busy=false;
- window.awSz=async function(t,k){
-  if(busy||AWM!=="poster")return;busy=true;
-  try{
-   if(t==="r"){window.AWLS=1;window.AWNS=1}
-   else{const key=t==="l"?"AWLS":"AWNS",v=(+window[key]||1)*k;window[key]=Math.max(.6,Math.min(2.2,Math.round(v*100)/100))}
-   const im=document.getElementById("awimg"),bx=document.getElementById("awbox");
-   const sv={w:im&&im.style.width,x:0,y:0};
-   if(bx){const mx=bx.scrollWidth-bx.clientWidth,my=bx.scrollHeight-bx.clientHeight;sv.x=mx?bx.scrollLeft/mx:0;sv.y=my?bx.scrollTop/my:0}
-   const top=stk[stk.length-1];if(top&&top.t==="المعاينة")stk.pop();
-   await window.awGo();
-   const i2=document.getElementById("awimg"),b2=document.getElementById("awbox");
-   if(i2&&sv.w)i2.style.width=sv.w;
-   if(b2)requestAnimationFrame(()=>{b2.scrollLeft=sv.x*(b2.scrollWidth-b2.clientWidth);b2.scrollTop=sv.y*(b2.scrollHeight-b2.clientHeight)});
-  }catch(e){toast("تعذر التعديل: "+(e.message||e))}finally{busy=false}};
+ let busy=false,again=null;
+ const CT=[
+  ["AWG1","🍃 حجم أوراق الأبناء",.6,2.5,.05],
+  ["AWG2","🌿 حجم أوراق الأحفاد (وما بعدهم)",.6,4,.05],
+  ["AWNS","🔤 حجم الأسماء",.6,3,.05],
+  ["AWGD","↔ الفراغ بين الابن والحفيد",.2,2,.05],
+  ["AWGS","⋯ الفراغ بين الأبناء",.9,2.5,.05],
+  ["AWGC","◎ الفراغ في الوسط (حول الجذع)",.2,2,.05]];
+ window.awCtl=function(){
+  if(typeof AWM==="undefined"||AWM!=="poster")return"";
+  const open=window.AWDO===false?"":" open";
+  return `<details${open} ontoggle="window.AWDO=this.open" style="margin:0 0 10px"><summary style="cursor:pointer;font-weight:700;padding:8px 4px">🎚 تخصيص اللوحة</summary><div class="cd" style="margin:0">`
+   +CT.map(c=>{const v=+window[c[0]]||1;return `<div style="margin:0 0 10px"><div style="display:flex;justify-content:space-between;font-size:13.5px"><span>${c[1]}</span><b id="${c[0]}v">${v.toFixed(2)}×</b></div><input type="range" min="${c[2]}" max="${c[3]}" step="${c[4]}" value="${v}" style="width:100%" oninput="document.getElementById('${c[0]}v').textContent=(+this.value).toFixed(2)+'×'" onchange="awSl('${c[0]}',this.value)"><div style="display:flex;justify-content:space-between;font-size:11px;opacity:.65"><span>${c[2]}×</span><span>الحد الأقصى ${c[3]}×</span></div></div>`}).join("")
+   +`<button class="btn o" style="width:100%" onclick="awSl('r',0)">↺ الأصل</button></div></details>`};
+ async function redraw(){
+  const im=document.getElementById("awimg"),bx=document.getElementById("awbox");
+  const sv={w:im&&im.style.width,x:0,y:0};
+  if(bx){const mx=bx.scrollWidth-bx.clientWidth,my=bx.scrollHeight-bx.clientHeight;sv.x=mx?bx.scrollLeft/mx:0;sv.y=my?bx.scrollTop/my:0}
+  const top=stk[stk.length-1];if(top&&top.t==="المعاينة")stk.pop();
+  await window.awGo();
+  const i2=document.getElementById("awimg"),b2=document.getElementById("awbox");
+  if(i2&&sv.w)i2.style.width=sv.w;
+  if(b2)requestAnimationFrame(()=>{b2.scrollLeft=sv.x*(b2.scrollWidth-b2.clientWidth);b2.scrollTop=sv.y*(b2.scrollHeight-b2.clientHeight)})}
+ window.awSl=async function(k,v){
+  if(AWM!=="poster")return;
+  if(k==="r")CT.forEach(c=>window[c[0]]=1);else window[k]=+v;
+  if(busy){again=1;return}
+  busy=true;
+  try{do{again=null;await redraw()}while(again)}catch(e){toast("تعذر التعديل: "+(e.message||e))}finally{busy=false}};
  let pz=null;
  const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
  document.addEventListener("touchstart",e=>{
