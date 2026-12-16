@@ -1852,7 +1852,7 @@ async function awPosterCanvas(c,hideF){
  const byD=[];all.forEach(n=>{if(n.d>0)(byD[n.d]||(byD[n.d]=[])).push(n)});
  /* الأجداد (سلسلة النسب) */
  const anc=[];{const sn=new Set([c]);let p=P[u.father]||P[u.mother];while(p&&!sn.has(p.code)&&anc.length<40){sn.add(p.code);anc.push(p);p=P[p.father]||P[p.mother]}}
- let fs,rad,Rmax,medR,S1=1,S2=1,ZF=false;const cl3=(v,a,b)=>Math.max(a,Math.min(b,+v||1)),NS=cl3(window.AWNS,.6,3),LS=cl3(window.AWLS,.6,2.5),G1=cl3(window.AWG1,.6,2.5),G2=cl3(window.AWG2,.6,4),GD=cl3(window.AWGD,.2,2),GS=cl3(window.AWGS,.9,2.5),GC=cl3(window.AWGC,.2,2);
+ let fs,rad,Rmax,medR,S1=1,S2=1,ZF=false;const cl3=(v,a,b)=>Math.max(a,Math.min(b,+v||1)),NS=cl3(window.AWNS,.6,3),LS=cl3(window.AWLS,.6,2.5),G1=cl3(window.AWG1,.6,2.5),G2=cl3(window.AWG2,.6,4),GD=cl3(window.AWGD,.2,2),GS=cl3(window.AWGS,.9,2.5),GC=cl3(window.AWGC,.2,2),TR=cl3(window.AWTR,.3,1.5),TW=NAT?cl3(window.AWTW,.5,2):1,TU=NAT?Math.max(0,Math.min(1,window.AWTU==null?.75:+window.AWTU)):0,B1=NAT?cl3(window.AWB1,.3,3):1,B2=NAT?cl3(window.AWB2,.3,3):1,B3=NAT?cl3(window.AWB3,.3,3):1,BM=d=>d<=1?B1:d===2?B2:B3;
  /* حساب أنصاف الأقطار؛ sc = تكبير أوراق الجيل الأول (أبناء الفرد) إذا كانت الصورة غير مزدحمة */
  const lay=(fv,sc,sc2,sc3)=>{cm.font=`700 ${fv*(ZF?NS:1)}px ${FF}`;all.forEach(n=>{n.sc=n.d===1?sc:n.d===2?(sc2||1):n.d>=3?(sc3||1):1;n.w=(cm.measureText(n.p.name).width+fv*1.3*(ZF?LS:1))*n.sc});
   const th0=fv*(CMP?(AT.th||1.3):1.75)*(ZF?Math.max(1,NS)*LS:1),lm=byD.map(a=>a?Math.max(...a.map(n=>n.w)):0),mR=Math.max(62,fv*3.1),rd=[0],bw=[0],kk=[0],gp=d=>lm[d]/2+lm[d+1]/2+fv*(CMP?.4:.8)*(ZF?GD:1);
@@ -1866,7 +1866,7 @@ async function awPosterCanvas(c,hideF){
    rd[d]=br0;kk[d]=bk;bw[d]=(bk-1)*step;
    arr.forEach((n,i)=>{n.row=bk>1?i%bk:0;n.stp=step})}
   const Rt0=rd[maxD]+bw[maxD]+lm[maxD]/2,fr=[0,.3,.5,.68,.8,.88];
-  for(let d=maxD-1;d>=1;d--){const lim=rd[d+1]-bw[d]-gp(d),want=Math.min((fr[d]||.9)*Rt0*(ZF?Math.min(1,d===1?GC:GD):1),lim);if(want>rd[d])rd[d]=want}
+  for(let d=maxD-1;d>=1;d--){const lim=rd[d+1]-bw[d]-gp(d),want0=Math.min((fr[d]||.9)*Rt0*(ZF&&d===1?Math.min(1,GC):1),lim);let want=want0;if(ZF&&GD<1)want+=(lim-want0)*Math.min(1,(1-GD)/.8);if(want>rd[d])rd[d]=want}
   let R=0;all.forEach(n=>{if(!n.d)return;n.r=rd[n.d]+n.row*n.stp;R=Math.max(R,n.r+n.w/2)});
   return{mR,rd,R}};
  let L0;for(fs=CMP?100:N>600?18:N>300?23:N>150?29:N>60?35:42;;fs--){L0=lay(fs,1,1);if(L0.R<=(CMP?4200:3400)||fs<=11)break}
@@ -1877,9 +1877,9 @@ async function awPosterCanvas(c,hideF){
  const th=fs*(CMP?(AT.th||1.3):1.75)*Math.max(1,NS)*LS;
  let Rx=Rmax,Ru=Rmax,Rd=Rmax*Math.sin(.3*PI);
  if(CMP){Rx=0;Ru=0;Rd=0;all.forEach(n=>{if(!n.d)return;const a=n.a,rr=n.r*gf(a),hl=n.w/2+fs*.2*(n.sc||1),hh=th*(n.sc||1)*.5,th2=Math.atan2(-EY*Math.sin(a),EX*Math.cos(a)),ca=Math.cos(th2),sa=-Math.sin(th2),cxn=EX*rr*Math.cos(a),cyn=-EY*rr*Math.sin(a),hx=hl*Math.abs(ca)+hh*Math.abs(sa),hy=hl*Math.abs(sa)+hh*Math.abs(ca);Rx=Math.max(Rx,Math.abs(cxn)+hx);Ru=Math.max(Ru,-cyn+hy);Rd=Math.max(Rd,cyn+hy)})}
- const TK=NEW?(NAT?Math.max(1.8,Math.min(3,1.1+root.kids.length*.1)):Math.max(2,Math.min(4.6,1.4+root.kids.length*.18))):1,tw=NAT?Rmax*Math.max(.1,Math.min(.15,.07+root.kids.length*.006)):TK*.72*Math.max(medR*1.35,Math.min(.04*Rmax,medR*1.6)),rows=Math.min(anc.length,26),secMin=Math.max(58,fs*2.2),secMax=Math.max(secMin,tw*(NEW?1.25:1.5)),rootZ=Math.max(150,tw*(NEW||CMP?.6:1.2));
+ const TK=NEW?(NAT?Math.max(1.8,Math.min(3,1.1+root.kids.length*.1)):Math.max(2,Math.min(4.6,1.4+root.kids.length*.18))):1,tw=NAT?Rmax*Math.max(.1,Math.min(.15,.07+root.kids.length*.006))*TW:TK*.72*Math.max(medR*1.35,Math.min(.04*Rmax,medR*1.6)),rows=Math.min(anc.length,26),secMin=Math.max(58,fs*2.2),secMax=Math.max(secMin,tw*(NEW?1.25:1.5)),rootZ=Math.max(150,tw*(NEW||CMP?.6:1.2));
  /* الجذع أقسام: الفرد في الأعلى (الأصغر)، وكل جد أكبر من اللي فوقه، وأكبرها الجد الأقدم في الأسفل */
- const Ht0=Math.max(520,(rows+1)*secMin+rootZ+60,Rmax*(NEW?.4:CMP?.2:.3)),secH=Math.max(secMin,Math.min(secMax,(Ht0-rootZ)/(rows+1))),Ht=Math.max(Ht0,(rows+1)*secH+rootZ),rowH=secH;
+ const Ht0=Math.max(520*Math.min(1,TR),(rows+1)*secMin+rootZ+60,Rmax*(NEW?.4:CMP?.2:.3)*TR),secH=Math.max(secMin,Math.min(secMax,(Ht0-rootZ)/(rows+1))),Ht=Math.max(Ht0,(rows+1)*secH+rootZ),rowH=secH;
  const secW=q=>tw*(1+1.1*(1-Math.exp(-q/3.5)));
  const W0=2*Rmax+520,kt=Math.max(1,Math.min(CMP?5:2.6,W0/1700)),W=Math.max(1500,Math.ceil(2*Rx+(CMP?(AT.wpad||170):300)*kt));
  const HD=Math.round((CMP?215:300)*kt),Dc=Rd+th*.4,cyC=HD+Ru+(CMP?30:70)*kt,cy0=cyC+Dc,cx=W/2,baseY=cy0+Ht,FT=Math.round((CMP?130:150)*kt);
@@ -1909,7 +1909,7 @@ async function awPosterCanvas(c,hideF){
  /* الجذع والجذور */
  const hw=t=>{const y=t*Ht,sf=y/secH-.5,yE=(rows+1)*secH;let w;if(sf<=0)w=tw;else{const a=Math.min(rows,Math.floor(sf)),b=Math.min(rows,a+1),f=Math.min(1,sf-a);w=secW(a)*(1-f)+secW(b)*f}
   if(y>yE){const q=Math.min(1,(y-yE)/Math.max(1,Ht-yE));w=secW(rows)+tw*1.3*q*q}return w};
-  const Zt=NEW?Math.min(Dc*1.0,tw*10):Math.min(Dc*.42,tw*3.4),yT=cy0-Zt,thw=y=>{if(y>=cy0)return hw((y-cy0)/Ht);const v=Math.max(0,(y-yT)/Zt);return hw(0)*((NAT?.4:NEW?.72:.3)+(NAT?.6:NEW?.28:.7)*Math.sin(v*PI/2))};
+  const Zt0=NEW?Math.min(Dc*1.0,tw*10):Math.min(Dc*.42,tw*3.4),Zt=NAT&&TU>0?Zt0+Math.max(0,Dc+((rad&&rad[1])||0)*.7-Zt0)*TU:Zt0,yT=cy0-Zt,thw=y=>{if(y>=cy0)return hw((y-cy0)/Ht);const v=Math.max(0,(y-yT)/Zt);return hw(0)*((NAT?.4-.28*TU:NEW?.72:.3)+(NAT?.6+.28*TU:NEW?.28:.7)*Math.sin(v*PI/2))};
  {const g=x.createLinearGradient(cx-tw*2.8,0,cx+tw*2.8,0);g.addColorStop(0,NEW?"#4a2c14":"#4b1722");g.addColorStop(.5,NEW?"#9c6b3a":"#85303f");g.addColorStop(1,NEW?"#4a2c14":"#4b1722");
   x.lineCap="round";x.strokeStyle=NEW?"#4a2c14":"#4b1722";for(const sg of[-1,1])for(let i=0;i<4;i++){const ox=cx+sg*hw(1)*(.3+i*.28),ex=cx+sg*(hw(1)+tw*(.5+i*.75)*(NAT?.55:1)),ey=baseY+(30+i*26)*kt;x.lineWidth=Math.max(8,(tw*.32-i*tw*.06)*(NAT?.7:1));x.beginPath();x.moveTo(ox,baseY-30*kt);x.bezierCurveTo(ox+sg*tw*.3,baseY+10*kt,ex-sg*tw*.4,ey,ex,ey);x.stroke()}
   x.beginPath();x.moveTo(cx-thw(yT),yT);for(let y=yT+Zt/14;y<cy0;y+=Zt/14)x.lineTo(cx-thw(y),y);for(let t=0;t<=1.0001;t+=.02)x.lineTo(cx-hw(t),cy0+Ht*t);for(let t=1;t>=-.0001;t-=.02)x.lineTo(cx+hw(t),cy0+Ht*t);for(let y=cy0-Zt/14;y>=yT;y-=Zt/14)x.lineTo(cx+thw(y),y);x.closePath();x.fillStyle=g;x.fill();x.strokeStyle=NEW?"#2e1a0b":"#33101a";x.lineWidth=4*kt;x.stroke();if(NEW){const rt=thw(yT+4);x.beginPath();x.ellipse(cx,yT+2,rt,rt*.6,0,0,7);x.fillStyle="#6b4423";x.fill()}
@@ -1939,7 +1939,7 @@ async function awPosterCanvas(c,hideF){
   else if(!pr){const sa=Math.sin(n.a),ca=Math.cos(n.a),u=Math.pow(Math.min(1,Math.max(0,1-sa*.9)),1.15);Y0=yT+(cy0-.1*secH-yT)*u;X0=cx+Math.sign(ca||1)*thw(Y0)*.8*Math.min(1,Math.abs(ca)*1.6);
    const up=Math.max(70*kt,(Y0-Y1)*.38);c1x=X0+(X1-X0)*.06;c1y=Y0-up;[c2x,c2y]=pos(r*.7,n.a)}
   else{[X0,Y0]=pos(pr,pa);const da=n.a-pa;[c1x,c1y]=pos(pr+(r-pr)*.45,pa+da*.12);[c2x,c2y]=pos(pr+(r-pr)*.8,n.a-da*.12)}
-  const w0=WT(n.d-1),w1=n.kids.length?WT(n.d):Math.max(2.4,Math.min(WT(n.d),th*(n.sc||1)*.3));
+  const mb=BM(n.d),w0=Math.max(1.4,WT(n.d-1)*mb),w1=n.kids.length?Math.max(1.4,WT(n.d)*mb):Math.max(2.4*Math.min(1,mb),Math.min(WT(n.d)*mb,th*(n.sc||1)*.3*Math.max(1,mb)));
    x.fillStyle=NEW?(n.d%2?"#6b4423":"#80552d"):(n.d%2?"#6d2a44":"#7b3550");taper(X0,Y0,c1x,c1y,c2x,c2y,X1,Y1,w0,Math.min(w0,w1));if(NEW){x.strokeStyle="rgba(45,25,8,.5)";x.lineWidth=Math.max(.8,kt*.8);x.stroke()}deco(X0,Y0,c1x,c1y,c2x,c2y,X1,Y1,n.d*97+Math.round(X1+Y1));n.kids.forEach(k=>br(k,r,n.a))};
   const AT1=new Map();
   if(NAT){const info=root.kids.map(n=>{const[X,Y]=pos(n.r,n.a);return{n,X,Y,dx:X-cx}}),gap=WT1*1.25,yLo=cy0-WT1*.5,yHi=yT+WT1*.55,tw0=thw(yT+4);
@@ -1958,7 +1958,15 @@ async function awPosterCanvas(c,hideF){
    x.restore();
    x.save();x.translate(X,Y);if(Math.cos(a)<0)a+=PI;x.rotate(a);x.font=`700 ${fs*sc*NS}px ${FF}`;x.fillStyle=n.ml&&awMl()?"#fff":"#2b2410";x.fillText(n.p.name,0,fs*.33*sc,n.w);x.restore()})}
  /* أقسام الجذع: الفرد ثم آباؤه، كل قسم بحجمه واسمه واضح */
- {x.strokeStyle="rgba(30,8,14,.4)";x.lineWidth=3*kt;for(let q=1;q<=rows+1;q++){const y=cy0+q*secH,w=hw((q*secH)/Ht);x.beginPath();x.moveTo(cx-w+2*kt,y);x.quadraticCurveTo(cx,y+8*kt,cx+w-2*kt,y);x.stroke()}
+ if(NAT){/* الشكل الطبيعي: النسب مكتوب بالطول على امتداد الجذع كسطر واحد (فلان بن فلان ...) بدل مربعات منفصلة */
+   const chain=[u,...anc.slice(0,rows)],segs=chain.map((q,i)=>q.name+(i<chain.length-1?" "+(q.sex==="F"?"بنت":"بن")+" ":""));
+   x.font=`800 100px ${FF}`;const ws=segs.map(t=>x.measureText(t).width),tot=ws.reduce((a,b)=>a+b,0),y0=cy0+Ht*.05,La=Ht*.86,half=Math.min(hw(.08),hw(.5));
+   let best=null;for(let c=1;c<=3;c++){const ch=[[]],sw=[0];let cur=0;segs.forEach((t,i)=>{if(cur>=tot/c-1&&ch.length<c){ch.push([]);sw.push(0);cur=0}ch[ch.length-1].push(i);sw[sw.length-1]+=ws[i];cur+=ws[i]});
+    const mx=Math.max(...sw),f=Math.min(2*half*.86/(1.25*ch.length),La*100/mx,170*kt);if(!best||f>best.f*1.05)best={f,ch}}
+   const f=best.f,pitch=f*1.25,yc=y0+La/2;x.textAlign="center";x.lineJoin="round";
+   best.ch.forEach((idx,k)=>{const txt=idx.map(i=>segs[i]).join("").trim(),xk=cx+(k-(best.ch.length-1)/2)*pitch;
+    x.save();x.translate(xk,yc);x.rotate(-PI/2);x.font=`800 ${f}px ${FF}`;x.lineWidth=Math.max(2,f*.16);x.strokeStyle="rgba(40,22,8,.9)";x.strokeText(txt,0,f*.33,La);x.fillStyle="#fff4d6";x.fillText(txt,0,f*.33,La);x.restore()})}
+ else{x.strokeStyle="rgba(30,8,14,.4)";x.lineWidth=3*kt;for(let q=1;q<=rows+1;q++){const y=cy0+q*secH,w=hw((q*secH)/Ht);x.beginPath();x.moveTo(cx-w+2*kt,y);x.quadraticCurveTo(cx,y+8*kt,cx+w-2*kt,y);x.stroke()}
   for(let q=0;q<=rows;q++){const person=q===0?u:anc[q-1],y=cy0+q*secH+secH*.12,ph=secH*.76,wc=secW(q),w=NEW?2*Math.min(hw((q*secH+secH*.12)/Ht),hw((q*secH+secH*.88)/Ht))-24*kt:wc*2-34*kt,bx=cx-w/2;
    awRR(x,bx,y,w,ph,ph/2.4);x.fillStyle=NEW?(q===0&&TRB?"#e6dbf8":NAT?"#fffefb":"#fffaf0"):q===0?(TRB?"#e6dbf8":"#fbe8a6"):"#f6e9c8";x.fill();x.strokeStyle=NEW?(q===0&&TRB?"#7c4dcc":"#cdb88a"):q===0?(TRB?"#7c4dcc":"#9a6a2c"):"#cfa75a";x.lineWidth=(q===0?3.4:2.4)*kt;x.stroke();
    let f3=NEW?100:Math.min(ph*.58,wc*.4,52);x.font=`800 ${f3}px ${FF}`;const nm=person.name,tw2=x.measureText(nm).width;if(NEW)f3=Math.min(ph*.7,f3*(w-40*kt)/tw2);else if(tw2>w-24)f3*=(w-24)/tw2;x.font=`800 ${f3}px ${FF}`;x.fillStyle=q===0?"#5a1f2b":"#4a2b12";x.textAlign="center";x.fillText(nm,cx,y+ph/2+f3*.34,w-20)}}
@@ -2008,7 +2016,7 @@ async function awPosterCanvas(c,hideF){
 
 function awSheet(){cl();let m="";try{m=localStorage.getItem("meP")||""}catch(e){}AWP=[m,typeof ME!=="undefined"?ME:"",egoOf,sel].find(c=>c&&P[c])||defEgo();AWM="ego";
  scn("تصدير الشجرة إلى صورة",awBody,()=>'<button class="btn" onclick="awGo()">🖼️ إنشاء الصورة</button>')}
-function posterSheet(){AWPR=null;window.AWLS=window.AWNS=window.AWG1=window.AWG2=window.AWGD=window.AWGS=window.AWGC=1;cl();let m="";try{m=localStorage.getItem("meP")||""}catch(e){}AWP=[m,typeof ME!=="undefined"?ME:"",egoOf,sel].find(c=>c&&P[c])||defEgo();AWM="poster";
+function posterSheet(){AWPR=null;window.AWLS=window.AWNS=window.AWG1=window.AWG2=window.AWGD=window.AWGS=window.AWGC=window.AWTR=1;window.AWTU=window.AWTW=window.AWB1=window.AWB2=window.AWB3=undefined;cl();let m="";try{m=localStorage.getItem("meP")||""}catch(e){}AWP=[m,typeof ME!=="undefined"?ME:"",egoOf,sel].find(c=>c&&P[c])||defEgo();AWM="poster";
  scn("تصدير الشجرة إلى لوحة",awBody,()=>'<button class="btn" onclick="awGo()">🖼️ إنشاء اللوحة</button>')}
 function awBody(){const o=(v,t,d)=>`<label class="opt" style="align-items:flex-start"><input type="radio" name="awm" value="${v}"${AWM===v?" checked":""} onchange="awMode('${v}')"><span style="flex:1"><b>${t}</b><div class="mu" style="font-size:12.5px;margin-top:2px">${d}</div></span></label>`;
  return`<div class="cd"><h3>${AWM==="poster"?"محتوى اللوحة":"محتوى الصورة"}</h3>${AWM==="poster"?o("poster","لوحة (شجرة مزخرفة)","الفرد في رأس الجذع وأجداده داخل الجذع، وذريته أوراق على أغصان شجرة كبيرة بإطار مزخرف، مناسبة للطباعة والتعليق"):o("ego","شجرة شخص","الأجداد والأعمام والأخوال في الأعلى، ثم الشخص وإخوانه في الوسط، وتحتهم أبناؤهم وأحفادهم، والرضاعة في أسفل الصورة")+o("desc","فرد محدد وذريته","الفرد في الوسط وأبناؤه وأحفاده على الجانبين")}</div>
@@ -5903,17 +5911,23 @@ window.undoAsk=function(){if(!UJ.length)return undoLast();
 (function(){
  let busy=false,again=null;
  const CT=[
-  ["AWG1","🍃 حجم أوراق الأبناء",.6,2.5,.05],
-  ["AWG2","🌿 حجم أوراق الأحفاد (وما بعدهم)",.6,4,.05],
-  ["AWNS","🔤 حجم الأسماء",.6,3,.05],
-  ["AWGD","↔ الفراغ بين الابن والحفيد",.2,2,.05],
-  ["AWGS","⋯ الفراغ بين الأبناء",.9,2.5,.05],
-  ["AWGC","◎ الفراغ في الوسط (حول الجذع)",.2,2,.05]];
+  ["AWG1","🍃 حجم أوراق الأبناء",.6,2.5,.05,1],
+  ["AWG2","🌿 حجم أوراق الأحفاد (وما بعدهم)",.6,4,.05,1],
+  ["AWNS","🔤 حجم الأسماء",.6,3,.05,1],
+  ["AWGD","↔ الفراغ بين الابن والحفيد",.2,2,.05,1],
+  ["AWGS","⋯ الفراغ بين الأبناء",.9,2.5,.05,1],
+  ["AWGC","◎ الفراغ في الوسط (حول الجذع)",.2,2,.05,1],
+  ["AWTR","⬇ طول الجذع تحت الشجرة (قلّله ترتفع الشجرة)",.3,1.5,.05,1],
+  ["AWTU","🌳 الجذع يكمل لفوق داخل الشجرة",0,1,.05,.75,1],
+  ["AWTW","↔ عرض الجذع الكبير",.5,2,.05,1,1],
+  ["AWB1","🪵 سماكة الأغصان من الجذع للأبناء",.3,3,.05,1,1],
+  ["AWB2","🪵 سماكة الخط من الابن للحفيد",.3,3,.05,1,1],
+  ["AWB3","🪵 سماكة الخط من الحفيد لأبنائه وما بعد",.3,3,.05,1,1]];
  window.awCtl=function(){
   if(typeof AWM==="undefined"||AWM!=="poster")return"";
   const open=window.AWDO===false?"":" open";
   return `<details${open} ontoggle="window.AWDO=this.open" style="margin:0 0 10px"><summary style="cursor:pointer;font-weight:700;padding:8px 4px">🎚 تخصيص اللوحة</summary><div class="cd" style="margin:0">`
-   +CT.map(c=>{const v=+window[c[0]]||1;return `<div style="margin:0 0 10px"><div style="display:flex;justify-content:space-between;font-size:13.5px"><span>${c[1]}</span><b id="${c[0]}v">${v.toFixed(2)}×</b></div><input type="range" min="${c[2]}" max="${c[3]}" step="${c[4]}" value="${v}" style="width:100%" oninput="document.getElementById('${c[0]}v').textContent=(+this.value).toFixed(2)+'×'" onchange="awSl('${c[0]}',this.value)"><div style="display:flex;justify-content:space-between;font-size:11px;opacity:.65"><span>${c[2]}×</span><span>الحد الأقصى ${c[3]}×</span></div></div>`}).join("")
+   +CT.filter(c=>!c[6]||(typeof awSt==="function"&&awSt()==="natural")).map(c=>{const v=window[c[0]]==null?c[5]:+window[c[0]];return `<div style="margin:0 0 10px"><div style="display:flex;justify-content:space-between;font-size:13.5px"><span>${c[1]}</span><b id="${c[0]}v">${v.toFixed(2)}×</b></div><input type="range" min="${c[2]}" max="${c[3]}" step="${c[4]}" value="${v}" style="width:100%" oninput="document.getElementById('${c[0]}v').textContent=(+this.value).toFixed(2)+'×'" onchange="awSl('${c[0]}',this.value)"><div style="display:flex;justify-content:space-between;font-size:11px;opacity:.65"><span>${c[2]}×</span><span>الحد الأقصى ${c[3]}×</span></div></div>`}).join("")
    +`<button class="btn o" style="width:100%" onclick="awSl('r',0)">↺ الأصل</button></div></details>`};
  async function redraw(){
   const im=document.getElementById("awimg"),bx=document.getElementById("awbox");
@@ -5926,7 +5940,7 @@ window.undoAsk=function(){if(!UJ.length)return undoLast();
   if(b2)requestAnimationFrame(()=>{b2.scrollLeft=sv.x*(b2.scrollWidth-b2.clientWidth);b2.scrollTop=sv.y*(b2.scrollHeight-b2.clientHeight)})}
  window.awSl=async function(k,v){
   if(AWM!=="poster")return;
-  if(k==="r")CT.forEach(c=>window[c[0]]=1);else window[k]=+v;
+  if(k==="r")CT.forEach(c=>window[c[0]]=c[5]);else window[k]=+v;
   if(busy){again=1;return}
   busy=true;
   try{do{again=null;await redraw()}while(again)}catch(e){toast("تعذر التعديل: "+(e.message||e))}finally{busy=false}};
